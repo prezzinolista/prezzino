@@ -355,6 +355,7 @@ ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;bo
 <div class="sheet" id="shMerc" hidden role="dialog" aria-modal="true" aria-labelledby="tMerc"><form class="box" id="fMerc">
   <div class="bh"><h2 id="tMerc">Novo mercado</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
   <input type="hidden" id="mEdit">
+  <p class="dica" id="mNota" hidden></p>
   <input id="mNome" placeholder="Nome do mercado" required aria-label="Nome do mercado">
   <div class="f2"><select id="mTipo" aria-label="Tipo"><option value="mercado">Supermercado</option><option value="atacarejo">Atacarejo</option><option value="atacado">Atacado</option></select><input id="mLocal" placeholder="Bairro" aria-label="Bairro e cidade"></div>
   <div class="lbl">Localização</div>
@@ -423,6 +424,7 @@ ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;bo
   <div id="notaInfo"></div>
   <div class="lbl">De qual mercado é esta nota?</div>
   <select id="notaMerc" aria-label="Mercado da nota"></select>
+  <button type="button" class="link" id="bNotaNovoMerc" style="justify-self:start">O mercado não está na lista? Cadastrar mercado</button>
   <button type="button" class="pri" id="bNotaOk">Informar preços desta nota</button>
   <a id="notaLink" target="_blank" rel="noopener noreferrer" hidden>Abrir a nota no site da Sefaz</a>
 </div></div>
@@ -790,7 +792,9 @@ function renderMercados(){
     '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
   $('#admBox').hidden = !S.canEdit;
 }
-function modoMerc(m){
+function modoMerc(m, nota){
+  S.notaPendente = nota || null; const mn = $('#mNota'); mn.hidden = !nota;
+  if (nota) mn.innerHTML = 'Cadastrando o mercado da nota fiscal (CNPJ ' + esc(fmtCnpj(nota.cnpj)) + '). Ao salvar, você já informa os preços da nota. Se estiver no mercado, toque em <b>Estou no mercado agora</b>.';
   $('#mEdit').value = m ? m.id : ''; $('#tMerc').textContent = m ? 'Ajustar local' : 'Novo mercado'; $('#bMercSalvar').textContent = m ? 'Salvar local' : 'Salvar mercado';
   $('#mNome').value = m ? m.nome : ''; $('#mTipo').value = m && ['mercado','atacarejo','atacado'].includes(m.tipo) ? m.tipo : 'mercado'; $('#mLocal').value = m ? (m.local || '') : '';
   $('#mReg').value = ''; $('#mCoord').value = m && temGeo(m) && !m.geoAprox ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : '';
@@ -816,7 +820,13 @@ $('#fMerc').addEventListener('submit', async e => {
   const edit = $('#mEdit').value;
   try {
     if (edit) { await S.db.doc('mercados/' + edit).update(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim()}, geo)); toast('Local salvo'); }
-    else { const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6); await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, geo)); toast('Mercado cadastrado'); }
+    else {
+      const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6), nota = S.notaPendente;
+      await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, nota ? {cnpj: nota.cnpj} : {}, geo)); toast('Mercado cadastrado');
+      S.notaPendente = null; fechar($('#shMerc'));
+      if (nota) { S.nota = {mercadoId: id, t: Date.now()}; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100)); if (visivel(S.merc.get(id))) abrirPreco({mercadoId: id}); else toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
+      return;
+    }
     fechar($('#shMerc'));
   } catch (err) { erroGravar(err); }
 });
@@ -990,15 +1000,22 @@ function abrirNota(nf){
   const agora = new Date(), meses = (agora.getFullYear() % 100 - nf.aa) * 12 + (agora.getMonth() + 1 - nf.mm), mesTxt = String(nf.mm).padStart(2, '0') + '/20' + String(nf.aa).padStart(2, '0');
   if (meses > 1 || meses < 0) { toast('Esta nota é de ' + mesTxt + '. Use notas deste mês ou do anterior.'); return; }
   const ms = mercVis().sort((a,b) => dist(a) - dist(b));
-  if (!ms.length) { toast('Cadastre o mercado primeiro.'); modoMerc(null); return; }
+  if (!ms.length) { if (!S.logado) { pedirLogin('Entre para cadastrar o mercado desta nota.'); return; } toast('Nenhum mercado por perto ainda. Cadastre o desta nota.'); modoMerc(null, nf); return; }
   const doCnpj = ms.find(m => m.cnpj === nf.cnpj);
   S.notaLida = nf;
   $('#notaInfo').innerHTML = '<div class="lbl">CNPJ do emissor</div><div class="nm" style="font-size:18px">' + esc(fmtCnpj(nf.cnpj)) + '</div><div class="muted">Emitida em ' + esc(mesTxt) + (doCnpj ? ' · ' + esc(doCnpj.nome) : '') + '</div><p class="dica" style="margin-top:8px">Os preços que você informar agora saem com o selo <b>Com nota fiscal</b>. Abra a nota para conferir os valores.</p>';
   $('#notaMerc').innerHTML = ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
   $('#notaMerc').value = doCnpj ? doCnpj.id : ms[0].id;
+  $('#bNotaNovoMerc').hidden = !!doCnpj;
+  if (!doCnpj) $('#notaInfo').insertAdjacentHTML('beforeend', '<p class="muted" style="margin:8px 0 0">Este CNPJ ainda não está ligado a nenhum mercado. Escolha o mercado na lista ou cadastre um novo.</p>');
   const a = $('#notaLink'); a.hidden = !nf.url; if (nf.url) a.href = nf.url;
   abrir('shNota');
 }
+$('#bNotaNovoMerc').addEventListener('click', () => {
+  const nf = S.notaLida; if (!nf) return;
+  if (!S.logado) { pedirLogin('Entre para cadastrar o mercado desta nota.'); return; }
+  fechar($('#shNota')); modoMerc(null, nf);
+});
 $('#bNotaOk').addEventListener('click', async () => {
   const mid = $('#notaMerc').value, m = S.merc.get(mid), nf = S.notaLida; if (!m || !nf) return;
   if (m.cnpj && m.cnpj !== nf.cnpj) { toast('Esse mercado tem outro CNPJ. Escolha o mercado certo.'); return; }
