@@ -93,6 +93,7 @@ ul.items{list-style:none;margin:0;padding:0}
   <div class="card resumo" id="resumo"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
+  <div class="card" id="cxInstalar" hidden style="margin-bottom:16px"></div>
   <div class="card">
     <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
     <form class="add" id="fAdd">
@@ -136,9 +137,10 @@ ul.items{list-style:none;margin:0;padding:0}
 
 <section id="v-mais" hidden>
   <div class="card sec" id="cxConta"></div>
-  <div class="card sec">
+  <div class="card sec" id="cxInstMais">
     <div class="hdi"><h2>Instalar no celular</h2><button type="button" class="info" data-info="ajInst" aria-expanded="false" aria-controls="ajInst" aria-label="Como instalar">i</button></div>
     <p class="muted" style="margin:8px 0 0">Coloque o Prezzino na tela inicial e abra como um app, em tela cheia.</p>
+    <div id="instMaisBtn"></div>
     <p class="dica" id="ajInst" hidden><b>iPhone:</b> no Safari, toque em Compartilhar › Adicionar à Tela de Início. <b>Android:</b> no Chrome, toque nos três pontos › Instalar app (ou Adicionar à tela inicial).</p>
   </div>
   <div class="card sec" id="cxGastos"></div>
@@ -290,6 +292,8 @@ a.mapa.pri .seta{color:#fff}
 .sug .muted{white-space:nowrap}
 .top h1{white-space:nowrap}
 @media(max-width:420px){.top h1,.top h1.marca{font-size:22px}.chip{padding:0 10px}}
+.passos{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.passos svg{width:18px;height:18px;vertical-align:-3px;color:var(--acc)}
 button.info{width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;flex:none;display:inline-grid;place-items:center;font:italic 700 18px Georgia,'Times New Roman',serif;color:var(--acc);background:var(--acc2)}
 button.info[aria-expanded=true]{background:var(--brand);color:#fff}
 ul.vant{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -595,7 +599,7 @@ function gps(ok, falha){
 $('#bGps').addEventListener('click', () => gps((lat, lng) => setLoc({lat, lng, nome: regPerto(lat, lng) || 'Sua localização', aprox: false}),
   () => { const m = $('#locMsg'); m.textContent = 'Não recebemos sua localização. Libere a localização do celular (iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização; Android: Configurações › Local) e permita para o navegador. Se ainda assim não funcionar, escolha sua região abaixo.'; m.hidden = false; $('#locReg').focus(); }));
 
-function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderProdutos(); renderMercados(); renderImport(); renderMais(); }
+function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); }
 
 function renderLista(){
   const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || String(a.nome).localeCompare(b.nome));
@@ -920,6 +924,7 @@ $('#cxAlertas').addEventListener('click', e => { const b = e.target.closest('[da
 
 // aba Mais: gastos, alertas, painel do piloto
 function renderMais(){
+  $('#cxInstMais').hidden = ehStandalone(); $('#instMaisBtn').innerHTML = pedidoInstalar ? '<button type="button" class="pri" data-instalar style="width:100%;margin-top:10px">Instalar app</button>' : '';
   $('#cxConta').innerHTML = S.logado
     ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p><details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
     : '<div class="hd"><h2>Sua conta</h2></div><p class="muted" style="margin-top:0">Você está usando sem conta. Sua lista fica guardada neste aparelho.</p><button type="button" class="pri" data-login style="width:100%">Entrar ou criar conta</button>';
@@ -1341,6 +1346,35 @@ async function aoMudarConta(u){
   auth.onAuthStateChanged(aoMudarConta);
   render();
 })();
+
+
+// ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
+let pedidoInstalar = null;
+const ehStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const icoShare = '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
+function instFechado(){ try { const v = localStorage.getItem('lc-inst'); if (v === 'instalado') return true; return !!v && Date.now() - +v < 14 * 864e5; } catch (e) { return false; } }
+function marcarInst(v){ try { localStorage.setItem('lc-inst', v); } catch (e) {} }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; render(); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; marcarInst('instalado'); toast('Prezzino instalado na tela inicial!'); render(); });
+// aparece só depois do primeiro item na lista, fora do app instalado, e some por 14 dias se a pessoa fechar
+function renderInstalar(){
+  const el = $('#cxInstalar'), modo = pedidoInstalar ? 'a' : 'i';
+  const mostrar = !ehStandalone() && !instFechado() && S.itens.size > 0 && (!!pedidoInstalar || ehIOS);
+  el.hidden = !mostrar; if (!mostrar || el.dataset.modo === modo) return;
+  el.dataset.modo = modo;
+  el.innerHTML = '<div class="hd" style="margin-bottom:6px"><h2 style="font-size:19px">Instale o Prezzino</h2><button type="button" class="ic" data-inst-fechar aria-label="Agora não">✕</button></div>' +
+    '<p class="muted" style="margin:0 0 10px">Abre em tela cheia direto da tela inicial e funciona mesmo sem internet no mercado.</p>' +
+    (pedidoInstalar ? '<button type="button" class="pri" data-instalar style="width:100%">Instalar app</button>'
+      : '<ol class="passos"><li>Toque em <b>Compartilhar</b> ' + icoShare + ' no navegador</li><li>Toque em <b>Adicionar à Tela de Início</b> (role a lista, se precisar)</li><li>Toque em <b>Adicionar</b></li></ol>');
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-inst-fechar]')) { marcarInst(String(Date.now())); $('#cxInstalar').dataset.modo = ''; render(); return; }
+  if (!e.target.closest('[data-instalar]') || !pedidoInstalar) return;
+  const p = pedidoInstalar; pedidoInstalar = null;
+  try { await p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'dismissed') marcarInst(String(Date.now())); } catch (x) {}
+  $('#cxInstalar').dataset.modo = ''; render();
+});
 
 // ===== tela de login =====
 function pedirLogin(motivo){ const p = $('#loginMotivo'); p.textContent = motivo || ''; p.hidden = !motivo; abrir('shLogin'); }
