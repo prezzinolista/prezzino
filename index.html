@@ -109,6 +109,7 @@ ul.items{list-style:none;margin:0;padding:0}
 
 <style>
 .busca{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:8px;margin-bottom:8px}
+.pi{display:flex;align-items:center;gap:10px;min-width:0}.pi>div{min-width:0}.fp{width:44px;height:44px;flex:none;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;font-weight:400;min-height:56px}
 .row:first-child{border-top:0}
 .row .r{text-align:right;font-variant-numeric:tabular-nums}
@@ -163,6 +164,7 @@ ul.items{list-style:none;margin:0;padding:0}
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
     <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
     <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Nenhum dado individual é vendido.</p>
+    <p><b>Catálogo de produtos:</b> inclui nomes e fotos do <a href="https://br.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base colaborativa aberta (licença ODbL; fotos CC BY-SA).</p>
     <p class="muted" style="margin-bottom:0">Pedidos sobre seus dados: fale com o responsável pelo Prezzino.</p>
   </div>
 </section>
@@ -498,7 +500,11 @@ const segId = s => String(s).trim().replace(/[^A-Za-z0-9_\-.~:@+]/g, '-').slice(
 const S = {prod:new Map(), preco:new Map(), merc:new Map(), patro:new Map(), itens:new Map(), uid:null, canEdit:false, sel:null, db:null};
 let csvRows = [], scanAlvo = 'lista';
 const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca)});
+const termosBusca = (nome, marca) => [...new Set((norm(nome) + ' ' + norm(marca)).split(/[^a-z0-9]+/).filter(w => w.length >= 3 || /^\d+$/.test(w)))].slice(0, 20);
+const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca), termos: termosBusca(nome, marca)});
+// foto do produto (Open Food Facts guarda só o caminho)
+const fotoProd = p => p && p.img ? (/^https:/.test(p.img) ? p.img : 'https://images.openfoodfacts.org/images/products/' + p.img) : '';
+const imgProd = p => { const u = fotoProd(p); return u ? '<img class="fp" src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; };
 S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
 
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3000); }
@@ -732,7 +738,7 @@ function renderProdutos(){
   else { const cods = new Set([...S.preco.values()].map(p => p.codigo)); ps = [...cods].map(c => S.prod.get(segId(c))).filter(Boolean).sort((a,b) => a.nome.localeCompare(b.nome)); }
   $('#listaProd').innerHTML = (q.length < 2 && ps.length ? '<div class="muted" style="padding-bottom:6px">Produtos com preço perto de você. Busque para ver todo o catálogo.</div>' : '') + (ps.length ? ps.map(p => {
     const pt = pertoDe(p.codigo), pr = pt.length ? pt : precosDe(p.codigo), x = pr[0], m = x && S.merc.get(x.mercadoId);
-    return '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div><div class="r">' +
+    return '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div class="pi">' + imgProd(p) + '<div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div></div><div class="r">' +
       (x ? '<b>' + esc(brl(x.preco)) + '</b><div class="muted">' + esc(m.nome) + '</div>' : '<span class="muted">sem preço</span>') + '</div></button>';
   }).join('') : '<div class="empty">' + (q.length >= 2 ? (S.busca ? 'Nenhum produto encontrado.' : 'Buscando…') : S.loc ? 'Nenhum preço perto de você ainda.<br>Busque um produto para ver o catálogo.' : 'Informe sua localização ou busque um produto.') + '</div>');
   if (!$('#shProd').hidden) renderPainel();
@@ -741,11 +747,14 @@ function renderProdutos(){
 async function buscarCatalogo(q){
   const n = norm(q); if (!S.db || n.length < 2) return [];
   const col = S.db.collection('produtos'), fim = n + '\uf8ff';
+  const pals = n.split(/[^a-z0-9]+/).filter(w => w.length >= 3).sort((a, b) => b.length - a.length);
   const qs = [col.where('busca', '>=', n).where('busca', '<', fim).limit(30), col.where('buscaMarca', '>=', n).where('buscaMarca', '<', fim).limit(15)];
+  // por palavra: "integral" acha "Leite integral"; com várias palavras, filtra as que têm todas
+  if (pals.length) qs.push(col.where('termos', 'array-contains', pals[0]).limit(pals.length > 1 ? 120 : 40));
   if (/^[0-9]{6,14}$/.test(q.trim())) qs.push(col.where('codigo', '==', q.trim()).limit(1));
   const res = await Promise.all(qs.map(x => x.get().catch(() => null)));
   const out = new Map();
-  for (const snap of res) if (snap) for (const d of snap.docs) { const v = Object.assign({id: d.id}, d.data()); S.prod.set(d.id, v); out.set(d.id, v); }
+  for (const snap of res) if (snap) for (const d of snap.docs) { const v = Object.assign({id: d.id}, d.data()); S.prod.set(d.id, v); const t = norm(nomeProd(v)); if (pals.length < 2 || pals.every(w => t.includes(w))) out.set(d.id, v); }
   // também acha pelo meio do nome ("integral" acha "Leite integral"), sempre sem ligar para acentos
   for (const p of S.prod.values()) if (p && p.nome && norm(nomeProd(p)).includes(n)) out.set(p.id || segId(p.codigo), p);
   return [...out.values()].sort((a,b) => (norm(b.nome).startsWith(n) - norm(a.nome).startsWith(n)) || a.nome.localeCompare(b.nome));
@@ -989,6 +998,7 @@ function renderMais(){
     '<div><b>' + esc(pro) + '</b><span class="muted">lojas Pro ativas</span></div>' +
     '<div><b>' + esc(S.leads.length) + '</b><span class="muted">mercados interessados</span></div></div>' +
     '<button type="button" id="bSeed" style="width:100%;margin-top:12px">Carregar dados iniciais (seed.json)</button>' +
+    '<button type="button" id="bOff" style="width:100%;margin-top:8px">' + esc(textoOff()) + '</button>' +
     (S.leads.length ? '<div class="lbl" style="margin-top:12px">Interessados</div>' + S.leads.slice(0, 30).map(l => '<div class="linha"><span><b>' + esc(l.mercado) + '</b> <span class="muted">· ' + esc(l.plano) + ' · ' + esc(l.responsavel) + ' · ' + esc(l.contato) + (l.local ? ' · ' + esc(l.local) : '') + '</span></span><span class="muted">' + esc(String(l.dia || '').split('-').reverse().join('/')) + '</span></div>').join('') : '');
 }
 
@@ -1655,6 +1665,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-login]')) { pedirLogin(''); return; }
   if (e.target.id === 'bSair' && auth) { auth.signOut(); toast('Voc\u00ea saiu da conta.'); return; }
   if (e.target.id === 'bSeed') carregarSeed();
+  if (e.target.id === 'bOff') importarOff();
 });
 // carga inicial (s\u00f3 administradores): grava produtos, mercados e pre\u00e7os do arquivo seed.json
 async function carregarSeed(){
@@ -1674,6 +1685,41 @@ async function carregarSeed(){
     }
     toast('Dados iniciais carregados: ' + n + ' registros.');
   } catch (e) { erroGravar(e); }
+}
+// ===== catálogo Open Food Facts (produtos-off.json): importação pela equipe, em partes =====
+// O plano gratuito do Firebase grava até 20 mil documentos por dia; a importação para em 18 mil e continua no dia seguinte.
+const OFF_DIA = 18000;
+function progOff(){ try { return JSON.parse(localStorage.getItem('lc-off') || '{}'); } catch (e) { return {}; } }
+function textoOff(){ const g = progOff(); return g.fim ? 'Catálogo Open Food Facts importado (' + g.fim.toLocaleString('pt-BR') + ' produtos)' : g.feitos ? 'Continuar importação do catálogo (' + g.feitos.toLocaleString('pt-BR') + ' feitos)' : 'Importar catálogo Open Food Facts (28 mil produtos)'; }
+async function importarOff(){
+  if (!S.canEdit || importarOff.rodando) return;
+  const g = progOff();
+  if (g.fim) { toast('O catálogo já foi importado.'); return; }
+  if (g.dia === hoje() && (g.hoje || 0) >= OFF_DIA) { toast('Limite de gravações de hoje atingido. Continue amanhã.'); return; }
+  if (!importarOff.ok) { importarOff.ok = true; toast('Toque de novo para confirmar a importação do catálogo.'); return; }
+  importarOff.ok = false; importarOff.rodando = true;
+  try {
+    const lista = await (await fetch('produtos-off.json')).json();
+    let i = g.feitos || 0, hojeN = g.dia === hoje() ? (g.hoje || 0) : 0;
+    // na primeira parte, atualiza também os termos de busca dos produtos que já estavam na base
+    if (!i) {
+      const sd = await (await fetch('seed.json')).json(), ent = Object.entries(sd.produtos || {});
+      for (let k = 0; k < ent.length; k += 400) { const b = S.db.batch(); for (const [id, v] of ent.slice(k, k + 400)) b.set(S.db.collection('produtos').doc(id), {termos: termosBusca(v.nome, v.marca)}, {merge: true}); await b.commit(); hojeN += Math.min(400, ent.length - k); }
+    }
+    while (i < lista.length && hojeN < OFF_DIA) {
+      const b = S.db.batch(), parte = lista.slice(i, i + 400);
+      for (const [codigo, nome, marca, qtd, un, categoria, img] of parte) {
+        const v = Object.assign({codigo, nome, marca, qtd, un, categoria, origem: 'openfoodfacts'}, camposBusca(nome, marca));
+        if (img) v.img = img;
+        b.set(S.db.collection('produtos').doc(segId(codigo)), v, {merge: true});
+      }
+      await b.commit(); i += parte.length; hojeN += parte.length;
+      localStorage.setItem('lc-off', JSON.stringify({feitos: i, dia: hoje(), hoje: hojeN, ...(i >= lista.length ? {fim: lista.length} : {})}));
+      toast('Importando catálogo: ' + i.toLocaleString('pt-BR') + ' de ' + lista.length.toLocaleString('pt-BR') + '…'); clearTimeout(toast.t);
+    }
+    toast(i >= lista.length ? 'Catálogo importado: ' + lista.length.toLocaleString('pt-BR') + ' produtos.' : 'Parte de hoje concluída (' + i.toLocaleString('pt-BR') + ' de ' + lista.length.toLocaleString('pt-BR') + '). Continue amanhã.');
+  } catch (e) { erroGravar(e); }
+  importarOff.rodando = false; render();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 renderSeg(); render();
