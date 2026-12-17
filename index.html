@@ -10,11 +10,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Prezzino</title>
+<script>try { const t = localStorage.getItem('lc-tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20180%22%20role%3D%22img%22%20aria-label%3D%22Prezzino%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%230B7A4B%22/%3E%3Cg%20transform%3D%22translate%2853.6%2030%29%20scale%281.4%29%22%3E%3Cpath%20d%3D%22M7%2026.5%20H45%20L9%2061.5%20H47%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2213%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M27%208%20V80%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="theme-color" content="#0B7A4B">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1A18" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0d1722);--card:light-dark(#ffffff,#152333);--line:light-dark(#e6ebf0,#24364a);--ink:light-dark(#122033,#e8eff7);--ink2:light-dark(#5d6d80,#9fb1c4);--acc:#0B7A4B;--acc2:light-dark(#e6f4ec,#10301f);--ok:light-dark(#0f7a52,#5fd0a2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -90,6 +91,7 @@ ul.items{list-style:none;margin:0;padding:0}
 </style>
 <main class="wrap">
 <section id="v-lista">
+  <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem compra, perto de você</p></div>
   <div class="card resumo" id="resumo"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
@@ -97,9 +99,9 @@ ul.items{list-style:none;margin:0;padding:0}
   <div class="card">
     <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
     <form class="add" id="fAdd">
-      <input id="addNome" data-limpar role="combobox" aria-controls="sugAdd" aria-autocomplete="list" placeholder="Adicionar produto ou código" aria-label="Produto" autocomplete="off">
+      <input id="addNome" data-limpar role="combobox" aria-controls="sugAdd" aria-autocomplete="list" placeholder="Adicionar produto" aria-label="Produto ou código de barras" autocomplete="off">
       <span class="ic btnlike" id="bScanLista" data-alvo="lista"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="lista" aria-label="Escanear código de barras (foto)"></span>
-      <button class="pri" type="submit">Adicionar</button>
+      <button class="pri addb" type="submit" aria-label="Adicionar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     </form>
     <div id="sugAdd" class="sug" role="listbox" aria-label="Sugestões de produtos" hidden></div>
     <ul class="items" id="ulItens"></ul>
@@ -138,6 +140,15 @@ ul.items{list-style:none;margin:0;padding:0}
 
 <section id="v-mais" hidden>
   <div class="card sec" id="cxConta"></div>
+  <div class="card sec" id="cxTema">
+    <div class="hd" style="margin-bottom:10px"><h2>Aparência</h2></div>
+    <div class="seg" role="group" aria-label="Tema do app">
+      <button type="button" data-tema="auto" aria-pressed="true">Automático</button>
+      <button type="button" data-tema="light" aria-pressed="false">Claro</button>
+      <button type="button" data-tema="dark" aria-pressed="false">Escuro</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">No automático, o app segue o modo claro ou escuro do celular.</p>
+  </div>
   <div class="card sec" id="cxInstMais">
     <div class="hdi"><h2>Instalar no celular</h2><button type="button" class="info" data-info="ajInst" aria-expanded="false" aria-controls="ajInst" aria-label="Como instalar">i</button></div>
     <p class="muted" style="margin:8px 0 0">Coloque o Prezzino na tela inicial e abra como um app, em tela cheia.</p>
@@ -178,9 +189,11 @@ nav.tabs button[aria-pressed=true]{color:var(--acc)}
 <nav class="tabs" aria-label="Seções">
   <button data-v="lista" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista</button>
   <button data-v="produtos" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Preços</button>
+  <button type="button" class="fab" data-fab aria-label="Adicionar à lista"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="mercados" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg>Mercados</button>
   <button data-v="mais" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mais</button>
 </nav>
+
 
 <style>
 .sheet{position:fixed;inset:0;z-index:10;background:rgba(5,12,22,.5);display:flex;align-items:flex-end;justify-content:center}
@@ -319,6 +332,102 @@ ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;bo
 .top h1.marca::before{content:none;display:none}
 .marca svg{width:1.0833em;height:.8958em;vertical-align:-.1875em;margin:0 .017em}
 </style>
+<style>
+/* ===== visual 2027: verde petróleo + âmbar, cartões arredondados, Poppins ===== */
+:root{--brand:#1D4D44;--brand2:#2A6A5C;--amb:#F4B53F;--amb-ink:#3A2A06;--creme:light-dark(#FFF1DA,#3a2f1c);--menta:light-dark(#E3EFEA,#1b2e29);
+  --bg:light-dark(#F4F1EA,#0F1A18);--card:light-dark(#FFFFFF,#17241F);--line:light-dark(#ECE7DD,#263832);--ink:light-dark(#17302B,#EEF4F1);--ink2:light-dark(#6B7A74,#A4B6AF);
+  --acc:light-dark(#1D4D44,#8FD3BE);--acc2:light-dark(#E3EFEA,#1b2e29);--ok:light-dark(#1F7A5A,#6FD4AE);--zz:light-dark(#1D4D44,#ffffff);--tom:#F4B53F;
+  --sh:0 1px 2px rgba(23,48,43,.04),0 12px 30px rgba(23,48,43,.08);--glass:light-dark(rgba(244,241,234,.86),rgba(15,26,24,.86))}
+body{font-family:Poppins,system-ui,sans-serif;font-size:15px;letter-spacing:-.005em}
+h1,h2,h3,.resumo .tot,.big,.kpi b{font-family:Poppins,system-ui,sans-serif}
+h2{font-weight:600;font-size:19px}
+.hd h2{font-size:19px}
+.card{border:0;border-radius:26px;box-shadow:var(--sh);padding:20px}
+.card+.card,.sec{margin-top:16px}
+button{border-radius:14px}
+button.pri,.btnlike.pri{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(29,77,68,.22)}
+button.link{color:var(--acc)}
+.ambar,button.ambar{background:var(--amb);border:0;color:var(--amb-ink);border-radius:999px;font-weight:600;min-height:46px;padding:0 22px;box-shadow:0 8px 18px rgba(244,181,63,.35)}
+input,select{border-color:var(--line);border-radius:14px}
+.top{border-bottom:0}
+.top h1::before{background-color:var(--brand)}
+.chip{border:0;box-shadow:var(--sh)}
+/* saudação */
+.ola{padding:6px 4px 14px}
+.ola h2{font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.ola h2 span{color:var(--amb)}
+.ola p{margin:6px 0 0;color:var(--ink2);font-size:14px}
+/* cartão principal: estimativa */
+.resumo{background:var(--brand);color:#fff;position:relative;overflow:hidden;gap:14px}
+.resumo::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;border:28px solid rgba(255,255,255,.05);pointer-events:none}
+.resumo .lbl,.resumo .muted,.resumo .dica{color:rgba(255,255,255,.72)}
+.resumo h2{color:#fff}
+.resumo .tot{font-size:42px;font-weight:700;letter-spacing:-.03em;margin:4px 0 4px}
+.resumo .linha{border-top-color:rgba(255,255,255,.14)}
+.resumo .dist{color:var(--amb)}
+.resumo button.link,.resumo details summary{color:var(--amb)}
+.resumo .mk{border-top-color:rgba(255,255,255,.14)}
+.resumo .bar{background:rgba(255,255,255,.15)}.resumo .bar i{background:rgba(255,255,255,.5)}.resumo .mk.best .bar i{background:var(--amb)}
+.resumo .tag.ver{background:rgba(255,255,255,.15);color:#fff}
+.resumo button.pri{background:var(--amb);border-color:var(--amb);color:var(--amb-ink);box-shadow:none;border-radius:999px}
+.resumo .info{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.resumo .vant li::marker{color:var(--amb)}
+.resumo .ambar{justify-self:start;position:relative;z-index:1}
+.heroi{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.anel{--p:0;flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amb) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+.anel span{width:64px;height:64px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-weight:600;font-size:16px}
+/* adicionar */
+.add{grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px}
+.add input{background:var(--bg);border-color:transparent;border-radius:999px;min-height:48px;padding:0 18px}
+.add .btnlike{border-radius:50%;min-height:48px;background:var(--menta);border-color:transparent;color:var(--acc)}
+.add .addb{width:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--amb);border-color:var(--amb);color:var(--amb-ink);box-shadow:0 8px 18px rgba(244,181,63,.35)}
+/* itens da lista em blocos */
+ul.items{display:grid;gap:8px;margin-top:10px}
+.item{background:var(--bg);border:0;border-radius:18px;padding:12px 14px}
+.item:nth-child(3n+2){background:var(--creme)}
+.item:nth-child(3n+3){background:var(--menta)}
+.item input[type=checkbox]{border-color:light-dark(#b9c6c0,#3a4f48);background:var(--card)}
+.item .sub .muted{font-size:13px}
+.step{background:var(--card)}
+/* preços e mercados */
+.row{border-top:0;border-radius:18px;padding:12px;margin-top:6px;background:var(--bg)}
+.row:first-child{margin-top:0}
+.fp{border-radius:14px;border:0}
+#listaMerc .mk{border-top:0;border-radius:20px;padding:14px 16px;margin-top:10px;background:var(--creme)}
+#listaMerc .mk:nth-child(even){background:var(--menta)}
+#listaMerc .mk:first-child{margin-top:0}
+#listaMerc .mk .t{font-size:16px}
+#listaMerc .mk .dist{color:var(--acc)}
+#listaMerc .mk>div:last-child{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#listaMerc .mk button.link{background:var(--card);border-radius:999px;padding:0 14px;min-height:36px;font-size:14px}
+#listaMerc .mk button.link[data-rota]{background:var(--brand);color:#fff}
+.busca input{border-radius:999px;background:var(--bg);border-color:transparent;padding:0 18px}
+.busca .btnlike,.busca button{border-radius:50%}
+.btnlike{border-radius:16px}
+.plano{border-radius:18px;background:var(--bg);border:0}
+.plano.dest{background:var(--creme)}
+.badge,.tag{border-radius:999px}
+/* barra inferior com botão central */
+nav.tabs{background:var(--card);border:0;border-radius:30px;box-shadow:0 14px 34px rgba(23,48,43,.16);align-items:center;padding:6px 8px}
+nav.tabs button[data-v]{min-height:56px;background:none;font-size:11px;font-weight:500;color:var(--ink2);position:relative}
+nav.tabs button[data-v][aria-pressed=true]{background:none;color:var(--acc);font-weight:600}
+nav.tabs button[data-v][aria-pressed=true]::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--amb)}
+nav.tabs .fab{flex:none;width:58px;height:58px;min-height:58px;padding:0;border-radius:50%;border:5px solid var(--card);margin:-30px 4px 0;background:var(--amb);color:var(--amb-ink);display:grid;place-items:center;box-shadow:0 10px 22px rgba(244,181,63,.45)}
+nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
+/* folhas */
+.sheet .box{border-radius:30px 30px 0 0}
+@media(min-width:700px){.sheet .box{border-radius:30px}}
+.sheet h2{font-size:20px}
+#toast{background:var(--brand);color:#fff}
+#cxTema .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.resumo .linha>span:first-child{flex:1;min-width:0}.dist{white-space:nowrap}
+#listaMerc .mk .t{gap:12px}
+.item .sub>:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .sub>:last-child{flex:none}
+#v-produtos .card>.btnlike{background:var(--creme);border-color:transparent;border-radius:999px;min-height:48px;color:var(--ink)}
+#v-produtos .cta{border-radius:999px;min-height:50px}
+@media (prefers-contrast:more){.item:nth-child(n),#listaMerc .mk:nth-child(n){background:var(--card);outline:1px solid var(--line)}}
+</style>
+
 <!-- localização -->
 <div class="sheet" id="shLoc" hidden role="dialog" aria-modal="true" aria-labelledby="tLoc"><div class="box">
   <div class="bh"><h2 id="tLoc">Onde você está?</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
@@ -542,9 +651,22 @@ document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e =
 addEventListener('keydown', e => { if (e.key === 'Escape') { const s = [...document.querySelectorAll('.sheet')].find(x => !x.hidden); if (s) fechar(s); } });
 const icoX = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
 
+// aparência: automático (segue o celular), claro ou escuro
+function aplicarTema(t){
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('#cxTema [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === (t || 'auto'))));
+  const escuro = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.removeAttribute('media'); m.content = escuro ? '#0F1A18' : '#F4F1EA'; });
+}
+let temaSalvo = 'auto'; try { temaSalvo = localStorage.getItem('lc-tema') || 'auto'; } catch (e) {}
+aplicarTema(temaSalvo);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { let t = 'auto'; try { t = localStorage.getItem('lc-tema') || 'auto'; } catch (e) {} aplicarTema(t); });
+$('#cxTema').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; try { localStorage.setItem('lc-tema', b.dataset.tema); } catch (err) {} aplicarTema(b.dataset.tema); });
+
 // navegação
-document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+document.querySelector('nav.tabs [data-fab]').addEventListener('click', () => { const t = document.querySelector('nav.tabs button[data-v=lista]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); setTimeout(() => { const i = $('#addNome'); i.scrollIntoView({block: 'center', behavior: 'smooth'}); i.focus(); }, 60); });
+document.querySelectorAll('nav.tabs button[data-v]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'v-' + b.dataset.v);
   scrollTo(0, 0);
 }));
@@ -662,8 +784,10 @@ function renderResumo(itens){
     '<button type="button" class="pri" data-loc>Informar localização</button>'; return; }
   let tot = 0, min = 0, max = 0, com = 0;
   for (const it of itens) { if (!it.codigo) continue; const ps = precosUsar(it.codigo); if (!ps.length) continue; com++; tot += mediana(ps) * it.qtd; min += ps[0].preco * it.qtd; max += ps[ps.length-1].preco * it.qtd; }
-  let h = '<div><div class="lbl">Estimativa da compra</div><div class="tot">' + esc(brl(tot)) + '</div><div class="muted">' +
-    (itens.length ? esc(com) + ' de ' + esc(itens.length) + ' itens com preço' + (com ? ' · de ' + esc(brl(min)) + ' a ' + esc(brl(max)) : '') : 'Adicione itens para estimar') + '</div></div>';
+  const pc = itens.length ? Math.round(100 * com / itens.length) : 0;
+  let h = '<div class="heroi"><div><div class="lbl">Estimativa da compra</div><div class="tot">' + esc(brl(tot)) + '</div><div class="muted">' +
+    (itens.length ? esc(com) + ' de ' + esc(itens.length) + ' itens com preço' + (com ? '<br>de ' + esc(brl(min)) + ' a ' + esc(brl(max)) : '') : 'Adicione itens para estimar') + '</div></div>' +
+    '<div class="anel" style="--p:' + pc + '" role="img" aria-label="' + pc + '% dos itens com preço"><span>' + pc + '%</span></div></div>';
   const fis = mercVis().sort((a,b) => dist(a) - dist(b));
   const comPreco = itens.filter(it => it.codigo && precosDe(it.codigo).length);
   const tot1 = m => { let t = 0, n = 0; for (const it of comPreco) { const p = S.preco.get(segId(it.codigo) + '__' + m.id); if (p && precosDe(it.codigo).includes(p)) { t += p.preco * it.qtd; n++; } } return {m, t, n, d: dist(m)}; };
@@ -677,6 +801,7 @@ function renderResumo(itens){
   else if (comPreco.length && !linhas.length) h += '<div class="linha"><span class="muted">Sem preços até ' + esc(S.raio) + ' km.</span><button type="button" class="link" data-loc>Aumentar</button></div>';
   if (linhas.length > 1) { const mx = Math.max(...linhas.map(r => r.t)) || 1; h += '<details><summary>Comparar ' + esc(linhas.length) + ' mercados</summary>' + linhas.map((r,i) => '<div class="mk' + (i ? '' : ' best') + '"><div class="t"><span>' + esc(r.m.nome) + (ehLojaPro(r.m.id) ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span>' + esc(brl(r.t)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(r.d)) + '</span> · ' + esc(r.n) + ' de ' + esc(comPreco.length) + ' itens</div><div class="bar"><i style="width:' + (100*r.t/mx).toFixed(1) + '%"></i></div></div>').join('') + '</details>'; }
   if (itens.some(it => it.marcado)) h += '<div class="linha"><span class="muted">Terminou as compras?</span><button type="button" class="link" data-concluir>Concluir compra</button></div>';
+  if (fis.length) h += '<button type="button" class="ambar" data-ir="mercados">Ver mercados por perto</button>';
   el.innerHTML = h;
 }
 async function concluirCompra(){
