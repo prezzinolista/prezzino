@@ -8,3 +8,5 @@ window.LC_FIREBASE = {
   messagingSenderId: "821747852452",
   appId: "1:821747852452:web:defaddc63f71719bad3231"
 };
+
+window.LC_NOTA_API = "https://prezzino-nota.prezzinolista.workers.dev";

@@ -294,6 +294,12 @@ a.mapa.pri .seta{color:#fff}
 @media(max-width:420px){.top h1,.top h1.marca{font-size:22px}.chip{padding:0 10px}}
 .passos{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
 .passos svg{width:18px;height:18px;vertical-align:-3px;color:var(--acc)}
+.itn{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.itn:first-child{border-top:0}
+.itn .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.itn .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.itn select{min-height:42px;font-size:15px}
+.itn.ok select{border-color:var(--ok)}
 button.info{width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;flex:none;display:inline-grid;place-items:center;font:italic 700 18px Georgia,'Times New Roman',serif;color:var(--acc);background:var(--acc2)}
 button.info[aria-expanded=true]{background:var(--brand);color:#fff}
 ul.vant{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -416,6 +422,15 @@ ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;bo
   <label class="chk" id="rotaLembrarBox"><input type="checkbox" id="rotaLembrar" checked><span>Usar sempre este app de mapas</span></label>
   <button type="button" class="link" id="rotaTrocar" hidden>Escolher outro app de mapas</button>
   <p class="muted" style="margin:0;font-size:13px">O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
+</div></div>
+
+<!-- itens da nota (lidos da SEFAZ) -->
+<div class="sheet" id="shItens" hidden role="dialog" aria-modal="true" aria-labelledby="tItens"><div class="box">
+  <div class="bh"><h2 id="tItens">Itens da nota</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div id="itensInfo" class="muted" style="margin-top:-6px"></div>
+  <div id="itensLista"></div>
+  <button type="button" class="pri" id="bItensSalvar">Salvar preços</button>
+  <button type="button" class="link" id="bItensManual">Informar os preços manualmente</button>
 </div></div>
 
 <!-- nota fiscal -->
@@ -824,7 +839,7 @@ $('#fMerc').addEventListener('submit', async e => {
       const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6), nota = S.notaPendente;
       await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, nota ? {cnpj: nota.cnpj} : {}, geo)); toast('Mercado cadastrado');
       S.notaPendente = null; fechar($('#shMerc'));
-      if (nota) { S.nota = {mercadoId: id, t: Date.now()}; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100)); if (visivel(S.merc.get(id))) abrirPreco({mercadoId: id}); else toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
+      if (nota) { S.nota = {mercadoId: id, t: Date.now()}; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100)); if (visivel(S.merc.get(id))) seguirNota(id, nota); else toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
       return;
     }
     fechar($('#shMerc'));
@@ -1021,8 +1036,83 @@ $('#bNotaOk').addEventListener('click', async () => {
   if (m.cnpj && m.cnpj !== nf.cnpj) { toast('Esse mercado tem outro CNPJ. Escolha o mercado certo.'); return; }
   if (!m.cnpj && S.podeEscrever !== false) { try { await S.db.doc('mercados/' + mid).update({cnpj: nf.cnpj}); } catch (e) {} }
   S.nota = {mercadoId: mid, t: Date.now()};
-  fechar($('#shNota')); abrirPreco({mercadoId: mid});
+  fechar($('#shNota')); seguirNota(mid, nf);
 });
+
+// ===== itens da nota lidos automaticamente da SEFAZ (servidor Prezzino no Cloudflare) =====
+// O servidor devolve só a loja e os itens; o app sugere o produto de cada item e lembra a ligação por loja.
+const ABREV = {tp: 'tipo', tp1: 'tipo 1', int: 'integral', integ: 'integral', desn: 'desnatado', semidesn: 'semidesnatado', refrig: 'refrigerante', refri: 'refrigerante', bisc: 'biscoito', choc: 'chocolate', achoc: 'achocolatado', marg: 'margarina', mant: 'manteiga', requeij: 'requeijao', queij: 'queijo', mussarela: 'mucarela', mozarela: 'mucarela', frgo: 'frango', frang: 'frango', carn: 'carne', cx: 'caixa', pct: 'pacote', lt: 'lata', gf: 'garrafa', sab: 'sabonete', deterg: 'detergente', amac: 'amaciante', desinf: 'desinfetante', pap: 'papel', hig: 'higienico', past: 'pasta', cr: 'creme', dent: 'dental', leit: 'leite', cond: 'condensado', ext: 'extrato', tom: 'tomate', molh: 'molho', macarr: 'macarrao', fei: 'feijao', feij: 'feijao', carioc: 'carioca', acuc: 'acucar', refin: 'refinado', crist: 'cristal', oleo: 'oleo', soj: 'soja'};
+const tokensNota = n => norm(n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean).flatMap(t => (ABREV[t] || t).split(' ')).filter(t => t.length >= 3 && !/^\d/.test(t));
+const qtdNota = n => { const m = norm(n).replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|l|lt|ml|un)\b/); if (!m) return null; let v = +m[1], u = m[2]; if (u === 'gr') u = 'g'; if (u === 'lt') u = 'l'; return {v, u}; };
+function pontuar(item, p){
+  const alvo = norm(nomeProd(p)); let s = 0;
+  for (const t of tokensNota(item.nome)) if (alvo.includes(t)) s += t.length > 4 ? 2 : 1;
+  const q = qtdNota(item.nome), pq = parseFloat(String(p.qtd || '').replace(',', '.')), pu = String(p.un || '').toLowerCase();
+  if (q && pq && q.v === pq && (q.u === pu || (q.u === 'l' && pu === 'l'))) s += 3;
+  if (!q && /^(kg)$/i.test(item.un) && pu === 'kg' && pq === 1) s += 2;
+  return s;
+}
+async function candidatos(item, cnpj){
+  const out = new Map();
+  try { const v = await S.db.doc('vinculos/' + cnpj + '__' + segId(item.codigo || norm(item.nome))).get(); if (v.exists) { const p = await carregarProduto(v.data().produto); if (p) out.set(p.codigo, {p, s: 99}); } } catch (e) {}
+  if (/^\d{8,14}$/.test(item.codigo || '') && digitoOk(item.codigo)) { const p = await carregarProduto(item.codigo); if (p) out.set(p.codigo, {p, s: 90}); }
+  const tk = tokensNota(item.nome).slice(0, 2);
+  for (const t of tk) for (const p of await buscarCatalogo(t)) if (!out.has(p.codigo)) out.set(p.codigo, {p, s: pontuar(item, p)});
+  return [...out.values()].filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6);
+}
+let notaItens = null;
+async function seguirNota(mid, nf){
+  const api = window.LC_NOTA_API;
+  if (!api || !nf || !nf.url) { abrirPreco({mercadoId: mid}); return; }
+  toast('Buscando os itens da nota na SEFAZ…'); clearTimeout(toast.t);
+  let d = null;
+  try { const ctl = new AbortController(), tt = setTimeout(() => ctl.abort(), 20000); const r = await fetch(api + '?url=' + encodeURIComponent(nf.url), {signal: ctl.signal}); clearTimeout(tt); d = await r.json(); } catch (e) { d = {erro: 'rede'}; }
+  if (!d || d.erro || !Array.isArray(d.itens) || !d.itens.length) {
+    toast(d && d.erro === 'verificacao' ? 'A SEFAZ pediu verificação. Informe os preços pela nota.' : d && d.erro === 'estado' ? 'Leitura automática só para notas do DF por enquanto.' : 'Não deu para ler os itens. Informe os preços pela nota.');
+    abrirPreco({mercadoId: mid}); return;
+  }
+  $('#toast').hidden = true;
+  const m = S.merc.get(mid);
+  $('#itensInfo').textContent = (m ? m.nome : (d.loja || 'Mercado')) + ' · ' + d.itens.length + (d.itens.length === 1 ? ' item' : ' itens') + (d.data ? ' · ' + d.data.split('-').reverse().join('/') : '');
+  $('#itensLista').innerHTML = '<div class="muted">Procurando os produtos…</div>';
+  abrir('shItens');
+  notaItens = {mid, cnpj: nf.cnpj, itens: d.itens.map(it => Object.assign({}, it, {cands: []}))};
+  for (const it of notaItens.itens) it.cands = await candidatos(it, nf.cnpj);
+  renderItens();
+}
+function renderItens(){
+  if (!notaItens) return;
+  $('#itensLista').innerHTML = '<p class="dica" style="margin:0 0 6px">Confira o produto de cada item. Os preços saem com o selo <b>Com nota fiscal</b>, e o app lembra suas escolhas para as próximas notas desta loja.</p>' + notaItens.itens.map((it, i) => {
+    const top = it.cands[0], pre = top && top.s >= 3 ? top.p.codigo : '';
+    const novo = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo) && !it.cands.some(c => c.p.codigo === it.codigo);
+    return '<div class="itn' + (pre ? ' ok' : '') + '"><div class="t"><span>' + esc(it.nome) + '</span><span>' + esc(brl(it.vUnit || 0)) + (it.un && it.un !== 'UN' ? '/' + esc(it.un.toLowerCase()) : '') + '</span></div>' +
+      '<select data-i="' + i + '" aria-label="Produto para ' + esc(it.nome) + '"><option value="">Não salvar este item</option>' +
+      it.cands.map(c => '<option value="' + esc(c.p.codigo) + '"' + (c.p.codigo === pre ? ' selected' : '') + '>' + esc(nomeProd(c.p)) + '</option>').join('') +
+      (novo ? '<option value="__novo">Cadastrar como produto novo (código ' + esc(it.codigo) + ')</option>' : '') + '</select></div>';
+  }).join('');
+  contarItens();
+}
+function contarItens(){ const n = [...document.querySelectorAll('#itensLista select')].filter(x => x.value).length; $('#bItensSalvar').textContent = n ? 'Salvar ' + n + (n === 1 ? ' preço' : ' preços') : 'Escolha ao menos um produto'; $('#bItensSalvar').disabled = !n; document.querySelectorAll('#itensLista select').forEach(x => x.closest('.itn').classList.toggle('ok', !!x.value)); }
+$('#itensLista').addEventListener('change', contarItens);
+$('#bItensManual').addEventListener('click', () => { const mid = notaItens && notaItens.mid; fechar($('#shItens')); if (mid) abrirPreco({mercadoId: mid}); });
+$('#bItensSalvar').addEventListener('click', async () => {
+  if (!notaItens || !S.logado) { pedirLogin('Entre para salvar os preços da nota.'); return; }
+  const b = $('#bItensSalvar'), {mid, cnpj, itens} = notaItens; b.disabled = true; let n = 0;
+  try {
+    for (const sel of document.querySelectorAll('#itensLista select')) {
+      if (!sel.value) continue;
+      const it = itens[+sel.dataset.i]; let cod = sel.value;
+      if (!(it.vUnit > 0)) continue;
+      if (cod === '__novo') { cod = it.codigo; const ex = await S.db.doc('produtos/' + segId(cod)).get(); if (!ex.exists) await S.db.doc('produtos/' + segId(cod)).set(Object.assign({codigo: cod, nome: it.nome.slice(0, 120), marca: '', qtd: '', un: (it.un || 'un').toLowerCase() === 'kg' ? 'kg' : 'un', criado: Date.now(), por: S.uid || '', origem: 'nota'}, camposBusca(it.nome, ''))); }
+      await salvarPreco(cod, mid, it.vUnit, 'nota');
+      try { await S.db.doc('vinculos/' + cnpj + '__' + segId(it.codigo || norm(it.nome))).set({cnpj, codigoLoja: it.codigo || '', nomeNota: it.nome.slice(0, 120), produto: cod, por: S.uid, em: hoje()}); } catch (e) {}
+      n++; b.textContent = 'Salvando ' + n + '…';
+    }
+    fechar($('#shItens')); toast(n + (n === 1 ? ' preço salvo' : ' preços salvos') + ' com o selo Com nota fiscal. Obrigado!'); notaItens = null;
+  } catch (err) { erroGravar(err); }
+  finally { b.disabled = false; contarItens(); }
+});
+
 const notaAtiva = mid => !!(S.nota && S.nota.mercadoId === mid && Date.now() - S.nota.t < 60 * 60e3);
 const lerPreco = t => { t = String(t || '').trim().replace(/[^0-9.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
 function abrirPreco(o = {}){
