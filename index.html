@@ -292,6 +292,11 @@ a.mapa.pri .seta{color:#fff}
 .sug .muted{white-space:nowrap}
 .top h1{white-space:nowrap}
 @media(max-width:420px){.top h1,.top h1.marca{font-size:22px}.chip{padding:0 10px}}
+#shFoto .btnlike.pri{background:var(--brand);border-color:var(--brand);color:#fff;width:100%;display:flex;justify-content:center;gap:8px;font-weight:600}
+.itn .pz{width:110px;min-height:38px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;padding:0 10px}
+.itn .t{align-items:center}
+.itn .avs{color:var(--warn,#B45309);font-size:13px}
+.ocrbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}.ocrbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
 .passos{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
 .passos svg{width:18px;height:18px;vertical-align:-3px;color:var(--acc)}
 .itn{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
@@ -424,11 +429,21 @@ ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;bo
   <p class="muted" style="margin:0;font-size:13px">O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
 </div></div>
 
+<!-- itens da nota: leitura do texto da foto do cupom, no próprio celular -->
+<div class="sheet" id="shFoto" hidden role="dialog" aria-modal="true" aria-labelledby="tFoto"><div class="box">
+  <div class="bh"><h2 id="tFoto">Ler os itens do cupom</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <p class="dica" id="fotoDica">Fotografe a parte do cupom com a lista de produtos: de perto, reto, com boa luz e sem sombra. Cupom comprido? Tire uma foto por trecho.</p>
+  <div id="ocrEstado" hidden><div class="muted" id="ocrTxt">Lendo o cupom…</div><div class="ocrbar"><i id="ocrBar"></i></div></div>
+  <span class="btnlike pri" id="bFotoItens"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>Fotografar os itens<input type="file" class="foto" id="fotoItens" accept="image/*" data-alvo="itens" aria-label="Fotografar os itens do cupom"></span>
+  <button type="button" class="link" id="bFotoManual">Informar os preços manualmente</button>
+</div></div>
+
 <!-- itens da nota (lidos da SEFAZ) -->
 <div class="sheet" id="shItens" hidden role="dialog" aria-modal="true" aria-labelledby="tItens"><div class="box">
   <div class="bh"><h2 id="tItens">Itens da nota</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
   <div id="itensInfo" class="muted" style="margin-top:-6px"></div>
   <div id="itensLista"></div>
+  <span class="btnlike" id="bItensMais" style="width:100%;display:flex;justify-content:center;font-weight:600">Adicionar outra foto do cupom<input type="file" class="foto" accept="image/*" data-alvo="itens" aria-label="Adicionar outra foto do cupom"></span>
   <button type="button" class="pri" id="bItensSalvar">Salvar preços</button>
   <button type="button" class="link" id="bItensManual">Informar os preços manualmente</button>
 </div></div>
@@ -1039,8 +1054,8 @@ $('#bNotaOk').addEventListener('click', async () => {
   fechar($('#shNota')); seguirNota(mid, nf);
 });
 
-// ===== itens da nota lidos automaticamente da SEFAZ (servidor Prezzino no Cloudflare) =====
-// O servidor devolve só a loja e os itens; o app sugere o produto de cada item e lembra a ligação por loja.
+// ===== itens da nota: o app lê a foto do cupom no próprio celular (reconhecimento de texto) =====
+// Nada da foto sai do aparelho; o app sugere o produto de cada item e lembra a ligação por loja.
 const ABREV = {tp: 'tipo', tp1: 'tipo 1', int: 'integral', integ: 'integral', desn: 'desnatado', semidesn: 'semidesnatado', refrig: 'refrigerante', refri: 'refrigerante', bisc: 'biscoito', choc: 'chocolate', achoc: 'achocolatado', marg: 'margarina', mant: 'manteiga', requeij: 'requeijao', queij: 'queijo', mussarela: 'mucarela', mozarela: 'mucarela', frgo: 'frango', frang: 'frango', carn: 'carne', cx: 'caixa', pct: 'pacote', lt: 'lata', gf: 'garrafa', sab: 'sabonete', deterg: 'detergente', amac: 'amaciante', desinf: 'desinfetante', pap: 'papel', hig: 'higienico', past: 'pasta', cr: 'creme', dent: 'dental', leit: 'leite', cond: 'condensado', ext: 'extrato', tom: 'tomate', molh: 'molho', macarr: 'macarrao', fei: 'feijao', feij: 'feijao', carioc: 'carioca', acuc: 'acucar', refin: 'refinado', crist: 'cristal', oleo: 'oleo', soj: 'soja'};
 const tokensNota = n => norm(n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean).flatMap(t => (ABREV[t] || t).split(' ')).filter(t => t.length >= 3 && !/^\d/.test(t));
 const qtdNota = n => { const m = norm(n).replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|l|lt|ml|un)\b/); if (!m) return null; let v = +m[1], u = m[2]; if (u === 'gr') u = 'g'; if (u === 'lt') u = 'l'; return {v, u}; };
@@ -1060,35 +1075,133 @@ async function candidatos(item, cnpj){
   for (const t of tk) for (const p of await buscarCatalogo(t)) if (!out.has(p.codigo)) out.set(p.codigo, {p, s: pontuar(item, p)});
   return [...out.values()].filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6);
 }
-let notaItens = null;
-async function seguirNota(mid, nf){
-  const api = window.LC_NOTA_API;
-  if (!api || !nf || !nf.url) { abrirPreco({mercadoId: mid}); return; }
-  toast('Buscando os itens da nota na SEFAZ…'); clearTimeout(toast.t);
-  let d = null;
-  try { const ctl = new AbortController(), tt = setTimeout(() => ctl.abort(), 20000); const r = await fetch(api + '?url=' + encodeURIComponent(nf.url), {signal: ctl.signal}); clearTimeout(tt); d = await r.json(); } catch (e) { d = {erro: 'rede'}; }
-  if (!d || d.erro || !Array.isArray(d.itens) || !d.itens.length) {
-    toast(d && d.erro === 'verificacao' ? 'A SEFAZ pediu verificação. Informe os preços pela nota.' : d && d.erro === 'estado' ? 'Leitura automática só para notas do DF por enquanto.' : 'Não deu para ler os itens. Informe os preços pela nota.');
-    abrirPreco({mercadoId: mid}); return;
+let notaItens = null, notaFoto = null, ctxFoto = null;
+// leitura dos itens a partir do texto reconhecido na foto do cupom (OCR) — tolerante a erros de leitura
+function lerCupom(texto){
+  const num = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isFinite(v) ? v : null; };
+  const ean = c => { if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false; const d = c.split('').map(Number), k = d.pop(); let s = 0; d.reverse().forEach((x, i) => s += x * (i % 2 ? 1 : 3)); return (10 - s % 10) % 10 === k; };
+  const TROCA = {O: '0', o: '0', D: '0', Q: '0', I: '1', l: '1', i: '1', j: '1', '|': '1', '!': '1', Z: '2', z: '2', S: '5', s: '5', B: '8', G: '6', T: '7', '?': '7'};
+  // conserta um código de barras lido com letras no lugar de números, conferindo o dígito verificador
+  function codigo(bruto){
+    const c = bruto.replace(/\s/g, '');
+    const base = c.split('').map(ch => /\d/.test(ch) ? ch : (TROCA[ch] || '?')).join('');
+    if (!base.includes('?') && ean(base)) return base;
+    const lista = base.includes('?') ? '0123456789'.split('').map(d => base.replace(/\?/g, d)) : [];
+    return lista.find(ean) || (/^\d+$/.test(base) ? base : '');
   }
-  $('#toast').hidden = true;
+  const linhas = String(texto || '').split(/\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const blocos = [];
+  // começo de item: (nº do item) + código com 6 a 14 caracteres quase todos números + descrição
+  const inicio = /^(?:\S{1,5}\s+)?([0-9OoIlijSZBDQ|!?]{6,14})\s+([A-Za-zÀ-ú].{2,})$/;
+  for (const l of linhas) {
+    const m = l.match(inicio);
+    if (m && (m[1].match(/\d/g) || []).length >= m[1].length - 2) blocos.push({cod: m[1], nome: m[2], resto: []});
+    else if (blocos.length && !/TOTAL|PAGAR|PAGAMENTO|TROCO|CART[AÃ]O|DINHEIRO|PIX/i.test(l)) blocos[blocos.length - 1].resto.push(l);
+    else if (blocos.length) blocos[blocos.length - 1].fim = true;
+  }
+  const UN = 'UN|UND|UNID|KG|GF|CX|PC|PCT|LT|FD|DZ|BD|SC|PT|L';
+  const itens = [];
+  for (const b of blocos) {
+    // a descrição pode terminar com quantidade e valores, quando o cupom põe tudo numa linha só
+    const resto = b.resto.filter(l => !/DESCONTO|ACR[EÉ]SCIMO/i.test(l)), iv = resto.findIndex(l => /\d\s?[,.]\s?\d{2}(?!\d)/.test(l));
+    let nome = b.nome, linhaValores = (iv >= 0 ? resto.slice(0, iv + 1) : resto).join(' ');
+    const fimNome = nome.match(new RegExp('^(.*)\\s+(\\d{1,4}(?:[.,]\\d{1,3})?\\s*(?:' + UN + ')\\b.*)$', 'i'));
+    if (fimNome && /\d[.,]\d{2}/.test(fimNome[2])) { nome = fimNome[1]; linhaValores = fimNome[2] + ' ' + linhaValores; }
+    nome = nome.replace(/[^A-Za-zÀ-ú0-9 .,/%-]+.*$/, '').replace(/\s+[a-z]{1,3}\s*[,.]?$/, '').replace(/[\s,.-]+$/, '').trim();
+    linhaValores = linhaValores.replace(/\S+/g, w => /\d/.test(w) && /[,.]/.test(w) && /^[\dOoIl!|S,.º]+$/.test(w) ? w.replace(/[Oo]/g, '0').replace(/[Il!|]/g, '1').replace(/S/g, '5').replace(/º/g, '') : w);
+    const valores = [...linhaValores.matchAll(/(\d{1,4}(?:\.\d{3})*)\s?[,.]\s?(\d{2})(?!\d|%)/g)].map(m => num(m[1] + ',' + m[2])).filter(v => v > 0);
+    const qm = linhaValores.match(new RegExp('(?:^|\\s)(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(' + UN + ')\\s+(?:R\\$\\s*)?\\d+\\s?[.,]\\s?\\d{2}', 'i')) || linhaValores.match(new RegExp('(?:^|\\s)(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(' + UN + ')\\b', 'i'));
+    let q = qm ? num(qm[1]) : null, un = qm ? qm[2].toUpperCase() : 'UN', v = null, tot = null;
+    const vs = qm ? valores.filter(x => x !== q) : valores;
+    if (vs.length >= 2) { v = vs[0]; tot = vs[vs.length - 1]; if (!q || Math.abs(q * v - tot) > Math.max(0.06, tot * 0.02)) { const r = tot / v; if (Math.abs(r - Math.round(r)) < 0.02 && Math.round(r) >= 1) q = Math.round(r); else if (!q) q = 1; } }
+    else if (vs.length === 1) { v = vs[0]; tot = v * (q || 1); }
+    if (!v || !/[A-Za-zÀ-ú]{3}/.test(nome)) continue;
+    itens.push({nome: nome.slice(0, 90), codigo: codigo(b.cod), qtd: q || 1, un, vUnit: Math.round(v * 100) / 100, vTotal: tot, conferir: !(tot && Math.abs((q || 1) * v - tot) <= Math.max(0.06, tot * 0.02))});
+  }
+  return itens;
+}
+// reconhecimento de texto (Tesseract, português) carregado só quando alguém usa
+const OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', OCR_LANG = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por@1.0.0/4.0.0_best_int';
+let ocrWorker = null;
+function ocrProgresso(f, txt){ $('#ocrEstado').hidden = false; $('#ocrBar').style.width = Math.round(f * 100) + '%'; if (txt) $('#ocrTxt').textContent = txt; }
+async function motorOcr(){
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = OCR_JS; s.onload = ok; s.onerror = () => no(new Error('ocr')); document.head.appendChild(s); });
+  ocrWorker = (async () => {
+    const w = await Tesseract.createWorker('por', 1, {langPath: OCR_LANG, gzip: true, logger: m => { if (m.status === 'recognizing text') ocrProgresso(0.15 + m.progress * 0.85, 'Lendo o cupom… ' + Math.round(m.progress * 100) + '%'); else if (/load|initializ/.test(m.status)) ocrProgresso(0.08, 'Preparando a leitura (só na primeira vez)…'); }});
+    await w.setParameters({tessedit_pageseg_mode: '6', preserve_interword_spaces: '1'});
+    return w;
+  })();
+  try { return await ocrWorker; } catch (e) { ocrWorker = null; throw e; }
+}
+// prepara a foto: cinza, contraste esticado e largura boa para leitura
+async function prepararFoto(file){
+  let img;
+  try { img = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+  catch (e) { img = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; }); }
+  const k = Math.min(2400 / img.width, Math.sqrt(9e6 / (img.width * img.height)), 2);
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  const cx = cv.getContext('2d', {willReadFrequently: true}); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, cv.width, cv.height); soltarImg(img);
+  const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data, hist = new Uint32Array(256);
+  for (let i = 0; i < px.length; i += 4) { const g = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000 | 0; px[i] = g; hist[g]++; }
+  const tot = px.length / 4; let lo = 0, hi = 255, acc = 0;
+  for (; lo < 255; lo++) { acc += hist[lo]; if (acc > tot * 0.01) break; }
+  acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > tot * 0.05) break; }
+  const esc2 = 255 / Math.max(1, hi - lo);
+  for (let i = 0; i < px.length; i += 4) { const g = Math.max(0, Math.min(255, (px[i] - lo) * esc2)); px[i] = px[i + 1] = px[i + 2] = g; }
+  cx.putImageData(d, 0, 0);
+  return cv;
+}
+async function lerItensFoto(file){
+  const cv = await prepararFoto(file);
+  const w = await motorOcr();
+  const r = await w.recognize(cv);
+  cv.width = cv.height = 0;
+  return lerCupom(r.data.text);
+}
+function seguirNota(mid, nf){
+  ctxFoto = {mid, cnpj: nf ? nf.cnpj : ''};
+  $('#ocrEstado').hidden = true;
+  if (notaFoto) { const f = notaFoto; notaFoto = null; abrir('shFoto'); processarFotoItens(f, true); }
+  else abrir('shFoto');
+}
+async function processarFotoItens(file, daNota){
+  if (!ctxFoto) return;
+  const somar = !!(notaItens && !$('#shItens').hidden);
+  if (!somar) { $('#bFotoItens').hidden = true; ocrProgresso(0.03, daNota ? 'Procurando os itens na foto da nota…' : 'Lendo o cupom…'); }
+  else toast('Lendo a outra foto…'), clearTimeout(toast.t);
+  let itens = [];
+  try { itens = await lerItensFoto(file); }
+  catch (e) { toast(e && e.message === 'ocr' ? 'A leitura do cupom não carregou. Confira a internet e tente de novo.' : 'Não consegui ler essa foto. Tente de novo, mais de perto.'); }
+  $('#bFotoItens').hidden = false; $('#ocrEstado').hidden = true;
+  if (somar) {
+    const ja = new Set(notaItens.itens.map(i => (i.codigo || i.nome) + '|' + i.vUnit)), novos = itens.filter(i => !ja.has((i.codigo || i.nome) + '|' + i.vUnit));
+    if (!novos.length) { toast('Não achei itens novos nessa foto.'); return; }
+    for (const it of novos) { const x = Object.assign({}, it, {cands: await candidatos(it, notaItens.cnpj)}); notaItens.itens.push(x); }
+    $('#toast').hidden = true; renderItens(); toast(novos.length + (novos.length === 1 ? ' item adicionado.' : ' itens adicionados.')); return;
+  }
+  if (!itens.length) { if (daNota) $('#fotoDica').innerHTML = 'Não achei a lista de produtos na foto do QR Code. <b>Fotografe a parte do cupom com os itens</b>: de perto, reto, com boa luz. Cupom comprido? Tire uma foto por trecho.'; else toast('Não achei itens nessa foto. Fotografe a lista de produtos de perto, reto e com luz.'); return; }
+  fechar($('#shFoto')); mostrarItens(ctxFoto.mid, ctxFoto.cnpj, itens);
+}
+$('#bFotoManual').addEventListener('click', () => { const mid = ctxFoto && ctxFoto.mid; fechar($('#shFoto')); if (mid) abrirPreco({mercadoId: mid}); });
+async function mostrarItens(mid, cnpj, itens){
   const m = S.merc.get(mid);
-  $('#itensInfo').textContent = (m ? m.nome : (d.loja || 'Mercado')) + ' · ' + d.itens.length + (d.itens.length === 1 ? ' item' : ' itens') + (d.data ? ' · ' + d.data.split('-').reverse().join('/') : '');
+  $('#itensInfo').textContent = (m ? m.nome : 'Mercado') + ' · ' + itens.length + (itens.length === 1 ? ' item' : ' itens');
   $('#itensLista').innerHTML = '<div class="muted">Procurando os produtos…</div>';
   abrir('shItens');
-  notaItens = {mid, cnpj: nf.cnpj, itens: d.itens.map(it => Object.assign({}, it, {cands: []}))};
-  for (const it of notaItens.itens) it.cands = await candidatos(it, nf.cnpj);
+  notaItens = {mid, cnpj, itens: itens.map(it => Object.assign({}, it, {cands: []}))};
+  for (const it of notaItens.itens) it.cands = await candidatos(it, cnpj);
   renderItens();
 }
 function renderItens(){
   if (!notaItens) return;
-  $('#itensLista').innerHTML = '<p class="dica" style="margin:0 0 6px">Confira o produto de cada item. Os preços saem com o selo <b>Com nota fiscal</b>, e o app lembra suas escolhas para as próximas notas desta loja.</p>' + notaItens.itens.map((it, i) => {
+  $('#itensLista').innerHTML = '<p class="dica" style="margin:0 0 6px">Confira o produto e o preço de cada item. Os preços saem com o selo <b>Com nota fiscal</b>, e o app lembra suas escolhas para as próximas notas desta loja.</p>' + notaItens.itens.map((it, i) => {
     const top = it.cands[0], pre = top && top.s >= 3 ? top.p.codigo : '';
     const novo = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo) && !it.cands.some(c => c.p.codigo === it.codigo);
-    return '<div class="itn' + (pre ? ' ok' : '') + '"><div class="t"><span>' + esc(it.nome) + '</span><span>' + esc(brl(it.vUnit || 0)) + (it.un && it.un !== 'UN' ? '/' + esc(it.un.toLowerCase()) : '') + '</span></div>' +
+    return '<div class="itn' + (pre || novo ? ' ok' : '') + '"><div class="t"><span>' + esc(it.nome) + (it.qtd > 1 ? ' <span class="muted">· ' + esc(String(it.qtd).replace('.', ',')) + ' ' + esc((it.un || 'un').toLowerCase()) + '</span>' : '') + '</span><input class="pz" inputmode="decimal" data-pz="' + i + '" value="' + esc((it.vUnit || 0).toFixed(2).replace('.', ',')) + '" aria-label="Preço de ' + esc(it.nome) + (it.un && it.un !== 'UN' ? ' por ' + esc(it.un.toLowerCase()) : '') + '"></div>' + (it.conferir ? '<div class="avs">Confira o preço: a leitura ficou incerta.</div>' : '') +
       '<select data-i="' + i + '" aria-label="Produto para ' + esc(it.nome) + '"><option value="">Não salvar este item</option>' +
       it.cands.map(c => '<option value="' + esc(c.p.codigo) + '"' + (c.p.codigo === pre ? ' selected' : '') + '>' + esc(nomeProd(c.p)) + '</option>').join('') +
-      (novo ? '<option value="__novo">Cadastrar como produto novo (código ' + esc(it.codigo) + ')</option>' : '') + '</select></div>';
+      (novo ? '<option value="__novo"' + (pre ? '' : ' selected') + '>Cadastrar como produto novo (código ' + esc(it.codigo) + ')</option>' : '') + '</select></div>';
   }).join('');
   contarItens();
 }
@@ -1102,6 +1215,7 @@ $('#bItensSalvar').addEventListener('click', async () => {
     for (const sel of document.querySelectorAll('#itensLista select')) {
       if (!sel.value) continue;
       const it = itens[+sel.dataset.i]; let cod = sel.value;
+      const pz = document.querySelector('#itensLista [data-pz="' + sel.dataset.i + '"]'); if (pz) it.vUnit = lerPreco(pz.value);
       if (!(it.vUnit > 0)) continue;
       if (cod === '__novo') { cod = it.codigo; const ex = await S.db.doc('produtos/' + segId(cod)).get(); if (!ex.exists) await S.db.doc('produtos/' + segId(cod)).set(Object.assign({codigo: cod, nome: it.nome.slice(0, 120), marca: '', qtd: '', un: (it.un || 'un').toLowerCase() === 'kg' ? 'kg' : 'un', criado: Date.now(), por: S.uid || '', origem: 'nota'}, camposBusca(it.nome, ''))); }
       await salvarPreco(cod, mid, it.vUnit, 'nota');
@@ -1220,6 +1334,8 @@ function marcarPendente(v){ fotoPendente = v; try { v ? sessionStorage.setItem('
 async function aoEscolherFoto(inp){
   const f = inp.files && inp.files[0]; if (!f || inp.dataset.lido === '1') return;
   inp.dataset.lido = '1'; marcarPendente(false); scanAlvo = inp.dataset.alvo;
+  if (scanAlvo === 'itens') { try { await processarFotoItens(f, false); } finally { try { inp.value = ''; } catch (e) {} } return; }
+  if (scanAlvo === 'nota') notaFoto = f;
   try { await processarFoto(f); }
   finally { try { inp.value = ''; } catch (e) {} }   // solta o arquivo da foto assim que a leitura termina
 }
