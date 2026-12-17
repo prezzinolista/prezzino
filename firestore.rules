@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // pessoa com conta (Google ou e-mail); o uso sem conta é "anônimo"
+    function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // administradores: quem tem um documento em /admins com o próprio código de usuário
+    function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function texto(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+
+    match /produtos/{id} {
+      allow read: if true;
+      allow create, update: if admin() || (logado() && texto(request.resource.data.nome, 160) && request.resource.data.codigo is string);
+      allow delete: if admin();
+    }
+    match /mercados/{id} {
+      allow read: if true;
+      allow create, update: if admin() || (logado() && texto(request.resource.data.nome, 120)
+        && request.resource.data.lat is number && request.resource.data.lng is number);
+      allow delete: if admin();
+    }
+    match /precos/{id} {
+      allow read: if true;
+      // clientes só gravam preços próprios, com valor válido; selo de loja só pela equipe
+      allow create, update: if admin() || (logado()
+        && request.resource.data.preco is number && request.resource.data.preco > 0 && request.resource.data.preco < 100000
+        && request.resource.data.fonte in ['usuario', 'nota']
+        && request.resource.data.por == request.auth.uid);
+      allow delete: if admin();
+    }
+    match /patrocinio/{id} { allow read: if true; allow write: if admin(); }
+    match /ofertas/{id}    { allow read: if true; allow write: if admin(); }
+    match /interesse/{uid} {
+      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if logado() && request.auth.uid == uid;
+      allow delete: if admin();
+    }
+    // estatística anônima: qualquer pessoa conectada grava, só a equipe lê
+    match /eventos/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['tipo', 'dia', 'itens', 'comPreco', 'regiao']);
+      allow read: if admin();
+    }
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // lista, histórico e alertas: só a própria pessoa
+    match /data/users/{uid}/{doc=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

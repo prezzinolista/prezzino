@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Lista de compras que estima quanto a compra vai custar e mostra o mercado mais barato e o mais perto de você.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prezzino">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Prezzino</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20180%22%20role%3D%22img%22%20aria-label%3D%22Prezzino%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%230B7A4B%22/%3E%3Cg%20transform%3D%22translate%2853.6%2030%29%20scale%281.4%29%22%3E%3Cpath%20d%3D%22M7%2026.5%20H45%20L9%2061.5%20H47%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2213%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M27%208%20V80%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#0B7A4B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0d1722);--card:light-dark(#ffffff,#152333);--line:light-dark(#e6ebf0,#24364a);--ink:light-dark(#122033,#e8eff7);--ink2:light-dark(#5d6d80,#9fb1c4);--acc:#0B7A4B;--acc2:light-dark(#e6f4ec,#10301f);--ok:light-dark(#0f7a52,#5fd0a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.link{border:0;background:none;padding:0 4px;min-height:36px;color:var(--acc);font-weight:600}
+button.ic{width:44px;padding:0;display:inline-grid;place-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--ink2);font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--acc2);color:var(--acc);vertical-align:middle}
+.dist{color:var(--ok);font-weight:600}
+.empty{color:var(--ink2);text-align:center;padding:28px 8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.top h1{font-size:22px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;max-width:62vw}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.off{background:var(--acc);border-color:var(--acc);color:#fff}
+#aviso{font-size:14px;padding:8px 16px;background:var(--acc2);color:light-dark(#0a5233,#b5ecd0);text-align:center}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1 class="marca" aria-label="Prezzino"><span aria-hidden="true">Pre</span><svg aria-hidden="true" viewBox="0 0 104 86"><path d="M5 26.5 H43 L7 61.5 H45 M57 26.5 H95 L59 61.5 H97" fill="none" stroke="var(--zz)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M25 6 V12 M25 75 V81 M77 6 V12 M77 75 V81" fill="none" stroke="var(--tom)" stroke-width="7" stroke-linecap="round"/></svg><span aria-hidden="true">ino</span></h1>
+    <button class="chip" id="bLoc" type="button" aria-label="Sua localização"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="locTxt">Onde você está?</span></button>
+  </div>
+</header>
+<div id="aviso" hidden></div>
+
+<style>
+main.wrap{padding-top:16px;padding-bottom:24px}
+.resumo{display:grid;gap:12px;margin-bottom:16px}
+.resumo .tot{font-family:Outfit,sans-serif;font-size:44px;font-weight:700;line-height:1}
+.linha{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+.linha b{font-weight:600}
+.linha .v{white-space:nowrap;font-weight:700}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;list-style:none;min-height:36px;display:flex;align-items:center}
+details summary::-webkit-details-marker{display:none}
+.mk{padding:10px 0;border-top:1px solid var(--line)}
+.mk .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink2)}
+.mk.best .bar i{background:var(--acc)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:8px;margin-bottom:6px}
+ul.items{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--ok);margin:0}
+.item.done .nm{text-decoration:line-through;color:var(--ink2)}
+.nm{font-weight:600}
+.item .pr{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.item .sub{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.step button{border:0;background:none;min-height:34px;width:38px;padding:0;font-size:18px}
+.step span{min-width:22px;text-align:center;font-weight:600;font-size:15px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.hd h2{font-size:22px}
+</style>
+<main class="wrap">
+<section id="v-lista">
+  <div class="card resumo" id="resumo"></div>
+  <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
+  <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
+  <div class="card">
+    <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
+    <form class="add" id="fAdd">
+      <input id="addNome" data-limpar role="combobox" aria-controls="sugAdd" aria-autocomplete="list" placeholder="Adicionar produto ou código" aria-label="Produto" autocomplete="off">
+      <span class="ic btnlike" id="bScanLista" data-alvo="lista"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="lista" aria-label="Escanear código de barras (foto)"></span>
+      <button class="pri" type="submit">Adicionar</button>
+    </form>
+    <div id="sugAdd" class="sug" role="listbox" aria-label="Sugestões de produtos" hidden></div>
+    <ul class="items" id="ulItens"></ul>
+    <div style="text-align:right"><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
+  </div>
+</section>
+
+<style>
+.busca{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:8px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;font-weight:400;min-height:56px}
+.row:first-child{border-top:0}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}
+.row .r b{font-size:17px}
+</style>
+<section id="v-produtos" hidden>
+  <div class="card">
+    <button type="button" class="pri cta" data-informar style="width:100%;margin-bottom:10px">Informar um preço</button>
+    <span class="btnlike" style="width:100%;margin-bottom:10px;font-weight:600;display:flex;gap:8px;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 17h3v3"/></svg>Ler QR Code da nota fiscal<input type="file" class="foto" accept="image/*" data-alvo="nota" aria-label="Ler QR Code da nota fiscal (foto)"></span>
+    <div class="busca">
+      <input id="busca" type="search" data-limpar placeholder="Buscar produto, marca ou código" aria-label="Buscar produto">
+      <span class="ic btnlike" id="bScanProd" data-alvo="prod"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="prod" aria-label="Escanear código de barras (foto)"></span>
+      <button type="button" class="ic pri" id="bNovoProd" aria-label="Cadastrar produto"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="listaProd"></div>
+  </div>
+</section>
+
+<section id="v-mercados" hidden>
+  <div class="card">
+    <div class="hd"><h2>Mercados perto de você</h2><button type="button" class="ic pri" id="bNovoMerc" aria-label="Cadastrar mercado"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="listaMerc"></div>
+    <div id="admBox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button type="button" id="bAbrirImp">Importar catálogo de loja (Loja Pro)</button></div>
+  </div>
+</section>
+
+<section id="v-mais" hidden>
+  <div class="card sec" id="cxConta"></div>
+  <div class="card sec">
+    <div class="hdi"><h2>Instalar no celular</h2><button type="button" class="info" data-info="ajInst" aria-expanded="false" aria-controls="ajInst" aria-label="Como instalar">i</button></div>
+    <p class="muted" style="margin:8px 0 0">Coloque o Prezzino na tela inicial e abra como um app, em tela cheia.</p>
+    <p class="dica" id="ajInst" hidden><b>iPhone:</b> no Safari, toque em Compartilhar › Adicionar à Tela de Início. <b>Android:</b> no Chrome, toque nos três pontos › Instalar app (ou Adicionar à tela inicial).</p>
+  </div>
+  <div class="card sec" id="cxGastos"></div>
+  <div class="card sec" id="cxMeusAlertas"></div>
+  <div class="card sec" id="cxPainel" hidden></div>
+  <div class="card sec">
+    <div class="hd"><h2>Para mercados</h2></div>
+    <p class="muted" style="margin-top:0">Mostre seus preços oficiais para quem monta a lista perto da sua loja.</p>
+    <div style="display:grid;gap:8px">
+      <div class="plano"><b>Loja Básica · grátis</b><span class="muted">Corrigir os dados da loja e acompanhar os preços informados.</span></div>
+      <div class="plano dest"><b>Loja Pro · R$ 149/mês por loja</b><span class="muted">Catálogo importado, selo de preço verificado, ofertas da semana e relatório de buscas na região. 3 meses grátis para os 10 primeiros.</span></div>
+      <div class="plano"><b>Rede · a partir de R$ 990/mês</b><span class="muted">Várias lojas, integração com planilha ou sistema e atendimento dedicado.</span></div>
+    </div>
+    <button type="button" class="pri" id="bQueroParceiro" style="width:100%;margin-top:12px">Quero ser parceiro</button>
+  </div>
+  <div class="card sec">
+    <div class="hd"><h2>Privacidade e anúncios</h2></div>
+    <p style="margin-top:0"><b>O ranking não é pago.</b> O menor preço, a loja mais barata e a estimativa da compra nunca são vendidos. Lojas e marcas só compram espaço marcado como “Patrocinado”, e o preço mostrado é sempre o real.</p>
+    <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
+    <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
+    <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
+    <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Nenhum dado individual é vendido.</p>
+    <p class="muted" style="margin-bottom:0">Pedidos sobre seus dados: fale com o responsável pelo Prezzino.</p>
+  </div>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:200px;border:0;border-radius:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink2)}
+nav.tabs button[aria-pressed=true]{color:var(--acc)}
+</style>
+<nav class="tabs" aria-label="Seções">
+  <button data-v="lista" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista</button>
+  <button data-v="produtos" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Preços</button>
+  <button data-v="mercados" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg>Mercados</button>
+  <button data-v="mais" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mais</button>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(5,12,22,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px;padding-bottom:20px}}
+.sheet .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:var(--card);padding:10px 0 4px}
+.sheet h2{font-size:21px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg button{padding:0;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{font-size:13px;font-weight:600;color:var(--ink2)}
+.btnlike{position:relative;display:inline-grid;place-items:center;width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.btnlike input.foto{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;min-height:0;padding:0;border:0}
+.btnlike:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.campo{position:relative;display:block}
+.campo input{padding-right:44px}
+.campo input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.campo .limpar{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:40px;min-height:40px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--ink2)}
+.campo .limpar[hidden]{display:none}
+.dica{margin:0;font-size:14px;background:var(--acc2);border-radius:12px;padding:10px 12px}
+#shScan,#modal{z-index:12}
+#prSel{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#prRes .row{min-height:48px;padding:8px 0}
+#prInfo.alerta{color:light-dark(#9a3b00,#ffb27a);font-weight:600}
+.item .nm[data-c]{cursor:pointer}
+.big{font-family:Outfit,sans-serif;font-size:32px;font-weight:700;line-height:1.05}
+.f2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;font-size:15px}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.ver{background:light-dark(#e3f5ec,#123828);color:var(--ok)}
+.tag.nota{background:light-dark(#e8f0fe,#16284a);color:light-dark(#1a56c4,#8fb4ff)}
+.tag.usr{background:var(--line);color:var(--ink2)}
+.velho{color:light-dark(#9a3b00,#ffb27a)}
+.oferta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pat{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.plano{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:4px}
+.plano.dest{border-color:var(--acc)}
+.sec{margin-bottom:16px}
+.sec p{line-height:1.5}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi b{display:block;font-family:Outfit,sans-serif;font-size:24px}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+label.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+#notaLink{color:var(--acc);font-weight:600;text-align:center;padding:8px}
+/* ===== visual 2026: conteúdo em superfícies sólidas, vidro só na navegação ===== */
+:root{--brand:#0B7A4B;--acc:light-dark(#0B7A4B,#5fd0a2);--acc2:light-dark(#e6f4ec,#10301f);--zz:light-dark(#0B7A4B,#ffffff);--tom:#E5533D;--bg:light-dark(#f2f4f7,#0b121b);--card:light-dark(#ffffff,#131e2b);--line:light-dark(#e3e8ee,#223246);--ink:light-dark(#0f1a2a,#eef3f9);--ink2:light-dark(#566578,#a6b5c7);--ok:light-dark(#0b7a4f,#5fd0a2);--sh:0 1px 2px rgba(15,26,42,.04),0 10px 28px rgba(15,26,42,.07);--glass:light-dark(rgba(255,255,255,.74),rgba(19,30,43,.74))}
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+h2{letter-spacing:-.01em}
+button{transition:transform .12s ease,background-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(11,122,75,.22)}
+input:focus,select:focus{border-color:var(--acc)}
+.card{border-radius:24px;box-shadow:var(--sh);padding:18px}
+.top{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.top h1{font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.top h1::before{content:"";width:26px;height:26px;border-radius:8px;flex:none;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+.chip{background:var(--card)}
+.chip.off{background:var(--brand);border-color:var(--brand)}
+.resumo{background:linear-gradient(165deg,light-dark(#eef8f2,#0f2219) 0%,var(--card) 55%)}
+.resumo .tot{font-size:54px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.linha .v{font-variant-numeric:tabular-nums}
+.add input,.add button,.add .btnlike{border-radius:999px}
+.add input{background:var(--bg);border-color:transparent}
+.item{padding:14px 0}
+.item input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid light-dark(#c3ccd7,#3a4d63);background:var(--card);cursor:pointer;transition:background-color .15s,border-color .15s}
+.item input[type=checkbox]:checked{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat;border-color:var(--ok);animation:pop .28s ease}
+@keyframes pop{50%{transform:scale(1.18)}}
+.item.done{opacity:.62}
+.step{background:var(--bg);border-color:transparent}
+.mk .bar{height:8px;border-radius:4px}
+.mk.best .bar i{background:var(--brand)}
+.badge{background:var(--acc2);color:var(--acc)}
+.row{border-radius:12px;transition:background-color .15s}
+@media (hover:hover){.row:hover{background:var(--bg)}}
+.empty{padding:32px 12px}
+.empty::before{content:"";display:block;width:60px;height:60px;margin:0 auto 12px;border-radius:20px;background:var(--acc2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7A4B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.4'/%3E%3Ccircle cx='18' cy='20' r='1.4'/%3E%3Cpath d='M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6'/%3E%3C/svg%3E") center/30px no-repeat}
+/* barra de abas flutuante, em vidro */
+nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px));border-radius:30px;border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 32px rgba(15,26,42,.16);padding:6px;gap:2px}
+nav.tabs button{min-height:56px;max-width:none;border-radius:24px;transition:background-color .2s,color .2s}
+nav.tabs button[aria-pressed=true]{background:var(--acc2);color:var(--acc)}
+#toast{bottom:calc(98px + env(safe-area-inset-bottom));border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+/* folhas com alça e entrada suave */
+.sheet{background:rgba(5,12,22,.45)}
+.sheet .box{border-radius:28px 28px 0 0;animation:sobe .3s cubic-bezier(.2,.9,.3,1.05)}
+.sheet .box::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto -4px}
+@media(min-width:700px){.sheet .box{border-radius:28px}.sheet .box::before{display:none}}
+@keyframes sobe{from{transform:translateY(48px);opacity:0}}
+main section:not([hidden]){animation:entra .22s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+/* acessibilidade */
+@media (prefers-reduced-transparency:reduce){.top,nav.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--line:light-dark(#8e9bab,#5f7590);--ink2:light-dark(#2f3d4f,#d6e0eb)}.top,nav.tabs{background:var(--card);backdrop-filter:none}.tag.usr{color:var(--ink)}}
+/* modo mercado: itens maiores, tela acesa, sem distrações */
+body.loja .item{grid-template-columns:40px minmax(0,1fr) auto;padding:18px 0}
+body.loja .nm{font-size:19px}
+body.loja .item input[type=checkbox]{width:34px;height:34px}
+body.loja #cxOfertas,body.loja #cxAlertas{display:none!important}
+a.mapa{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
+a.mapa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a.mapa .pin{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--acc2);color:var(--acc)}
+a.mapa .seta{margin-left:auto;color:var(--ink2)}
+a.mapa.pri{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(11,122,75,.22)}
+a.mapa.pri .pin{background:rgba(255,255,255,.2);color:#fff}
+a.mapa.pri .seta{color:#fff}
+.sug{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh);margin:2px 0 10px;overflow:hidden}
+.sug button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:0;background:none;text-align:left;font-weight:400;min-height:50px;padding:8px 14px;border-top:1px solid var(--line)}
+.sug button:first-child{border-top:0}
+.sug button:active,.sug button:focus-visible{background:var(--bg);outline-offset:-3px}
+.sug .muted{white-space:nowrap}
+.top h1{white-space:nowrap}
+@media(max-width:420px){.top h1,.top h1.marca{font-size:22px}.chip{padding:0 10px}}
+button.info{width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;flex:none;display:inline-grid;place-items:center;font:italic 700 18px Georgia,'Times New Roman',serif;color:var(--acc);background:var(--acc2)}
+button.info[aria-expanded=true]{background:var(--brand);color:#fff}
+ul.vant{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.vant li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+ul.vant li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--acc2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7A4B' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.hdi{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bModoMerc[aria-pressed=true]{background:var(--acc2);border-radius:999px;padding:0 12px}
+/* marca Prezzino: logotipo com o zz em cifrão */
+.top h1.marca{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.top h1.marca::before{content:none;display:none}
+.marca svg{width:1.0833em;height:.8958em;vertical-align:-.1875em;margin:0 .017em}
+</style>
+<!-- localização -->
+<div class="sheet" id="shLoc" hidden role="dialog" aria-modal="true" aria-labelledby="tLoc"><div class="box">
+  <div class="bh"><h2 id="tLoc">Onde você está?</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="hdi"><span class="lbl">Com sua localização, o app:</span><button type="button" class="info" data-info="ajS" aria-expanded="false" aria-controls="ajS" aria-label="Como liberar a localização">i</button></div>
+  <ul class="vant"><li>Estima o valor da sua compra com preços dos mercados perto de você</li><li>Mostra o mercado mais barato e o mais perto, com a distância</li><li>Traz ofertas e alertas só de lojas a até 30 km</li><li>Guarda a localização só neste aparelho, e você pode apagá-la quando quiser</li></ul>
+  <p class="dica" id="ajS" hidden><b>Como liberar:</b> no iPhone, Ajustes › Privacidade e Segurança › Serviços de Localização (ative) e, logo abaixo, Safari (ou o navegador que você usa) › “Ao Usar o App”. No Android, Configurações › Local (ative) e permita para o app. Depois toque em “Usar minha localização” e aceite o pedido. Se preferir não usar o GPS, escolha sua região abaixo.</p>
+  <button type="button" class="pri" id="bGps">Usar minha localização</button>
+  <div class="muted dica" id="locMsg" hidden></div>
+  <select id="locReg" aria-label="Região"></select>
+  <details><summary>Usar coordenadas do Google Maps</summary>
+    <div style="display:grid;gap:8px;margin-top:6px"><input id="locCoord" placeholder="-15.7942, -47.8822" inputmode="decimal" aria-label="Coordenadas"><div class="muted">No Google Maps, toque e segure no local e copie os números.</div></div>
+  </details>
+  <div class="lbl">Buscar mercados até</div>
+  <div class="seg" id="segRaio"></div>
+  <button type="button" class="pri" id="bLocOk">Salvar</button>
+  <button type="button" class="link" id="bLocLimpar">Esquecer minha localização</button>
+</div></div>
+
+<!-- produto: detalhe -->
+<div class="sheet" id="shProd" hidden role="dialog" aria-modal="true" aria-labelledby="tProd"><div class="box" id="painelProd"></div></div>
+
+<!-- produto: cadastro -->
+<div class="sheet" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mdT"><form class="box" id="fProd">
+  <div class="bh"><h2 id="mdT">Novo produto</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <input type="hidden" id="pEdit"><input id="pCod" placeholder="Código de barras" required aria-label="Código" inputmode="numeric">
+  <p class="dica" id="pSug" hidden></p>
+  <input id="pNome" placeholder="Nome, ex.: Arroz branco tipo 1" required aria-label="Nome">
+  <input id="pMarca" placeholder="Marca" aria-label="Marca">
+  <div class="f2"><input id="pQtd" placeholder="Conteúdo, ex.: 5" inputmode="decimal" aria-label="Conteúdo"><select id="pUn" aria-label="Unidade"><option>un</option><option>kg</option><option>g</option><option>L</option><option>ml</option><option>pct</option></select></div>
+  <button class="pri" type="submit" id="bProdSalvar">Salvar produto</button>
+</form></div>
+
+<!-- resultado da leitura do código -->
+<div class="sheet" id="shScan" hidden role="dialog" aria-modal="true" aria-labelledby="tScan"><div class="box">
+  <div class="bh"><h2 id="tScan">Código lido</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <canvas id="scanCv" style="width:100%;height:auto;border-radius:12px;background:#000"></canvas>
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="big" id="scanCod" style="font-variant-numeric:tabular-nums;letter-spacing:.02em"></div><span id="scanValido" class="muted"></span></div>
+  <div id="scanProd"></div>
+  <button type="button" class="pri" id="bScanOk"></button>
+  <div class="f2" style="grid-template-columns:1fr 1fr">
+    <button type="button" id="bScanErrado">Não é este produto</button>
+    <span class="btnlike" style="width:auto;padding:0 12px;font-weight:600">Ler outra foto<input type="file" class="foto" id="fotoDeNovo" accept="image/*" data-alvo="lista" aria-label="Ler outra foto"></span>
+  </div>
+</div></div>
+
+<!-- mercado -->
+<div class="sheet" id="shMerc" hidden role="dialog" aria-modal="true" aria-labelledby="tMerc"><form class="box" id="fMerc">
+  <div class="bh"><h2 id="tMerc">Novo mercado</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <input type="hidden" id="mEdit">
+  <input id="mNome" placeholder="Nome do mercado" required aria-label="Nome do mercado">
+  <div class="f2"><select id="mTipo" aria-label="Tipo"><option value="mercado">Supermercado</option><option value="atacarejo">Atacarejo</option><option value="atacado">Atacado</option></select><input id="mLocal" placeholder="Bairro" aria-label="Bairro e cidade"></div>
+  <div class="lbl">Localização</div>
+  <button type="button" id="bMercAqui">Estou no mercado agora</button>
+  <select id="mReg" aria-label="Região do mercado"></select>
+  <details><summary>Usar coordenadas do Google Maps</summary><input id="mCoord" style="margin-top:6px" placeholder="-15.7942, -47.8822" inputmode="decimal" aria-label="Coordenadas do mercado"></details>
+  <button class="pri" type="submit" id="bMercSalvar">Salvar mercado</button>
+</form></div>
+
+<!-- informar preço -->
+<div class="sheet" id="shPreco" hidden role="dialog" aria-modal="true" aria-labelledby="tPreco"><form class="box" id="fPreco2" novalidate>
+  <div class="bh"><h2 id="tPreco">Informar preço</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="lbl">Produto</div>
+  <div id="prSel" hidden></div>
+  <div id="prBuscaBox" style="display:grid;gap:8px">
+    <div class="busca" style="margin:0"><input id="prBusca" type="search" data-limpar placeholder="Nome, marca ou código" aria-label="Buscar produto" autocomplete="off"><span class="ic btnlike" id="bScanPreco" data-alvo="preco"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="preco" aria-label="Escanear código de barras (foto)"></span><button type="button" class="ic" id="bPrNovo" aria-label="Cadastrar produto novo"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="prRes"></div>
+  </div>
+  <div class="lbl">Mercado</div>
+  <select id="prMerc2" aria-label="Mercado"></select>
+  <div class="lbl">Preço que você viu</div>
+  <div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2)">R$</span><input id="prVal2" inputmode="decimal" placeholder="0,00" aria-label="Preço em reais" style="padding-left:40px;font-size:22px;font-weight:700;min-height:54px"></div>
+  <div id="prInfo" class="muted"></div>
+  <button class="pri" type="submit" id="bPrSalvar">Salvar preço</button>
+</form></div>
+
+<!-- importação (admin) -->
+<div class="sheet" id="shImp" hidden role="dialog" aria-modal="true" aria-labelledby="tImp"><div class="box">
+  <div class="bh"><h2 id="tImp">Importar catálogo</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <p class="muted" style="margin:0">Arquivo CSV com as colunas <b>codigo; nome; marca; unidade; preco</b>. Os preços saem com o selo <b>Verificado pela loja</b>.</p>
+  <select id="impMerc" aria-label="Mercado do catálogo"></select>
+  <input type="file" id="impArq" accept=".csv,text/csv,text/plain" aria-label="Arquivo CSV">
+  <div id="impPrev" class="muted"></div>
+  <button class="pri" type="button" id="bImp" disabled>Importar</button>
+</div></div>
+
+<!-- login -->
+<div class="sheet" id="shLogin" hidden role="dialog" aria-modal="true" aria-labelledby="tLogin"><div class="box">
+  <div class="bh"><h2 id="tLogin">Entrar no Prezzino</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <p class="dica" id="loginMotivo" hidden></p>
+  <ul class="vant"><li>Informe preços e ajude quem compra perto de você</li><li>Guarde o histórico de gastos e crie alertas de preço</li><li>Sua lista continua a mesma depois de entrar</li></ul>
+  <button type="button" class="pri" id="bGoogle">Entrar com Google</button>
+  <div class="lbl" style="text-align:center">ou com e-mail</div>
+  <form id="fEmail" style="display:grid;gap:8px" novalidate>
+    <input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="Seu e-mail" aria-label="E-mail">
+    <input id="lgSenha" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha">
+    <div class="f2" style="grid-template-columns:1fr 1fr"><button type="submit">Entrar</button><button type="button" id="bCriar">Criar conta</button></div>
+    <button type="button" class="link" id="bEsqueci">Esqueci minha senha</button>
+  </form>
+</div></div>
+
+<!-- rota até o mercado -->
+<div class="sheet" id="shRota" hidden role="dialog" aria-modal="true" aria-labelledby="tRota"><div class="box">
+  <div class="bh"><h2 id="tRota">Como chegar</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div id="rotaInfo" class="muted" style="margin-top:-6px"></div>
+  <div class="lbl" id="rotaLbl">Abrir a rota no</div>
+  <div id="rotaOpc" style="display:grid;gap:8px"></div>
+  <label class="chk" id="rotaLembrarBox"><input type="checkbox" id="rotaLembrar" checked><span>Usar sempre este app de mapas</span></label>
+  <button type="button" class="link" id="rotaTrocar" hidden>Escolher outro app de mapas</button>
+  <p class="muted" style="margin:0;font-size:13px">O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
+</div></div>
+
+<!-- nota fiscal -->
+<div class="sheet" id="shNota" hidden role="dialog" aria-modal="true" aria-labelledby="tNota"><div class="box">
+  <div class="bh"><h2 id="tNota">Nota fiscal lida</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div id="notaInfo"></div>
+  <div class="lbl">De qual mercado é esta nota?</div>
+  <select id="notaMerc" aria-label="Mercado da nota"></select>
+  <button type="button" class="pri" id="bNotaOk">Informar preços desta nota</button>
+  <a id="notaLink" target="_blank" rel="noopener noreferrer" hidden>Abrir a nota no site da Sefaz</a>
+</div></div>
+
+<!-- parceiro -->
+<div class="sheet" id="shLead" hidden role="dialog" aria-modal="true" aria-labelledby="tLead"><form class="box" id="fLead">
+  <div class="bh"><h2 id="tLead">Quero ser parceiro</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <input id="lNome" placeholder="Nome do mercado" required aria-label="Nome do mercado">
+  <input id="lResp" placeholder="Seu nome" required aria-label="Seu nome">
+  <input id="lContato" placeholder="WhatsApp ou e-mail" required aria-label="WhatsApp ou e-mail">
+  <div class="f2"><select id="lPlano" aria-label="Plano de interesse"><option>Loja Pro</option><option>Loja Básica</option><option>Rede</option></select><input id="lLocal" placeholder="Bairro e cidade" aria-label="Bairro e cidade"></div>
+  <label class="chk"><input type="checkbox" id="lOk"><span>Autorizo o contato do Prezzino sobre os planos. Estes dados ficam visíveis só para a equipe do app.</span></label>
+  <button class="pri" type="submit">Enviar</button>
+</form></div>
+
+<!-- oferta (editores) -->
+<div class="sheet" id="shOferta" hidden role="dialog" aria-modal="true" aria-labelledby="tOferta"><form class="box" id="fOferta">
+  <div class="bh"><h2 id="tOferta">Oferta</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <input type="hidden" id="ofMerc">
+  <input id="ofCod" placeholder="Código de barras do produto" required inputmode="numeric" aria-label="Código do produto">
+  <div class="f2"><input id="ofPreco" placeholder="Preço, ex.: 19,90" inputmode="decimal" required aria-label="Preço da oferta"><input id="ofAte" type="date" aria-label="Válida até"></div>
+  <input id="ofTitulo" placeholder="Destaque opcional, ex.: Leve 3 pague 2" maxlength="40" aria-label="Destaque">
+  <p class="dica">A oferta aparece só no espaço “Patrocinado”. O preço também entra na comparação como preço verificado, sem mudar a ordem do ranking.</p>
+  <button class="pri" type="submit">Publicar oferta</button>
+</form></div>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="zxing.min.js"></script>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const segId = s => String(s).trim().replace(/[^A-Za-z0-9_\-.~:@+]/g, '-').slice(0, 150) || 'x';
+const S = {prod:new Map(), preco:new Map(), merc:new Map(), patro:new Map(), itens:new Map(), uid:null, canEdit:false, sel:null, db:null};
+let csvRows = [], scanAlvo = 'lista';
+const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca)});
+S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3000); }
+// ajudas escondidas atrás do botão "i"; o estado sobrevive às atualizações da tela
+const abertos = new Set();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-info]'); if (!b) return;
+  const id = b.dataset.info, el = document.getElementById(id); if (!el) return;
+  const on = el.hidden; el.hidden = !on; b.setAttribute('aria-expanded', String(on));
+  on ? abertos.add(id) : abertos.delete(id);
+});
+function aviso(t){ const el = $('#aviso'); el.textContent = t || ''; el.hidden = !t; }
+function erroGravar(e){ const c = e && e.code; toast(c === 'resource-exhausted' ? 'Limite diário da base atingido. Tente amanhã.' : c === 'permission-denied' ? (S.logado ? 'Sem permissão para esta ação.' : 'Entre com sua conta para fazer isso.') : c === 'unavailable' ? 'Sem conexão. Tente de novo.' : 'Não foi possível salvar agora.'); }
+
+// botão "x" que apaga o campo inteiro
+document.querySelectorAll('input[data-limpar]').forEach(inp => {
+  const w = document.createElement('span'); w.className = 'campo'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'limpar'; b.hidden = true; b.setAttribute('aria-label', 'Apagar tudo');
+  b.innerHTML = '<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>';
+  w.appendChild(b);
+  const sync = () => { b.hidden = !inp.value; };
+  inp.addEventListener('input', sync);
+  b.addEventListener('click', () => { inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles: true})); sync(); inp.focus(); });
+});
+const limparCampo = id => { const i = $(id); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); };
+
+// folhas (sheets)
+let ultimoFoco = null;
+function abrir(id){ ultimoFoco = document.activeElement; const s = $('#' + id); s.hidden = false; const f = s.querySelector('input:not([type=hidden]),select,button.pri'); if (f) setTimeout(() => f.focus(), 30); }
+function fechar(s){ s.hidden = true; if (s.id === 'shScan') limparMiniatura(); if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus(); }
+// fotos de código de barras: nada é enviado nem guardado; a memória é liberada assim que a leitura acaba
+const soltarImg = x => { try { if (x && typeof x.close === 'function') x.close(); } catch (e) {} };
+function limparMiniatura(){ const cv = $('#scanCv'); if (cv) { cv.width = 0; cv.height = 0; } }
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-fechar]')) fechar(s); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') { const s = [...document.querySelectorAll('.sheet')].find(x => !x.hidden); if (s) fechar(s); } });
+const icoX = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+
+// navegação
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'v-' + b.dataset.v);
+  scrollTo(0, 0);
+}));
+
+// preços: último preço de cada mercado visível nos últimos 90 dias
+function precosDe(cod){
+  const lim = new Date(Date.now() - 90*864e5).toISOString().slice(0,10), out = [];
+  for (const p of S.preco.values()) if (p.codigo === cod && visivel(S.merc.get(p.mercadoId)) && (p.data || '') >= lim) out.push(p);
+  return out.sort((a,b) => a.preco - b.preco);
+}
+const pertoDe = cod => precosDe(cod).filter(p => noRaio(S.merc.get(p.mercadoId)));
+const precosUsar = cod => { const n = pertoDe(cod); return n.length ? n : precosDe(cod); };
+const mediana = a => { if (!a.length) return null; const v = a.map(x => x.preco).sort((x,y) => x-y), m = Math.floor(v.length/2); return v.length % 2 ? v[m] : (v[m-1]+v[m])/2; };
+const nomeProd = p => p ? [p.nome, p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') : '';
+// origem do preço: loja (verificado) > nota fiscal > cliente
+const FONTE = {loja: ['ver', 'Verificado pela loja'], patrocinador: ['ver', 'Verificado pela loja'], nota: ['nota', 'Com nota fiscal'], usuario: ['usr', 'Informado por cliente'], pesquisa: ['nota', 'Pesquisa pública de preços']};
+const tagFonte = f => { const x = FONTE[f] || FONTE.usuario; return '<span class="tag ' + x[0] + '">' + esc(x[1]) + '</span>'; };
+const diasDe = d => Math.floor((Date.parse(hoje()) - Date.parse(d || '1970-01-01')) / 864e5);
+const quando = d => { const n = diasDe(d); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias'; };
+const ehLojaPro = id => { const p = S.patro.get(id); return !!(p && p.ativo); };
+const somaDias = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+
+// localização
+const REG = [['Plano Piloto',-15.7939,-47.8828],['Asa Norte',-15.7630,-47.8830],['Asa Sul',-15.8140,-47.9000],['Lago Norte',-15.7330,-47.8460],['Lago Sul',-15.8420,-47.8420],['Sudoeste e Octogonal',-15.7990,-47.9260],['Cruzeiro',-15.7900,-47.9370],['SIA e Estrutural',-15.7840,-47.9970],['Guará',-15.8270,-47.9800],['Candangolândia',-15.8510,-47.9510],['Núcleo Bandeirante',-15.8710,-47.9680],['Park Way',-15.9000,-47.9600],['Águas Claras',-15.8390,-48.0270],['Vicente Pires',-15.8030,-48.0300],['Taguatinga',-15.8330,-48.0560],['Ceilândia',-15.8190,-48.1080],['Samambaia',-15.8760,-48.0870],['Riacho Fundo',-15.8830,-48.0170],['Riacho Fundo II',-15.9030,-48.0480],['Recanto das Emas',-15.9150,-48.0640],['Gama',-16.0170,-48.0650],['Santa Maria',-16.0190,-48.0130],['São Sebastião',-15.9020,-47.7720],['Jardim Botânico',-15.8700,-47.7900],['Paranoá',-15.7760,-47.7790],['Itapoã',-15.7480,-47.7690],['Sobradinho',-15.6530,-47.7900],['Sobradinho II',-15.6330,-47.8250],['Planaltina (DF)',-15.6200,-47.6480],['Brazlândia',-15.6700,-48.2000],['Valparaíso de Goiás',-16.0680,-47.9760],['Novo Gama',-16.0590,-48.0420],['Cidade Ocidental',-16.0760,-47.9250],['Luziânia',-16.2530,-47.9500],['Águas Lindas de Goiás',-15.7610,-48.2810],['Formosa',-15.5370,-47.3340],['Planaltina de Goiás',-15.4530,-47.6140],['Anápolis',-16.3281,-48.9534],['Goiânia',-16.6869,-49.2648],['São Paulo',-23.5505,-46.6333]];
+const hav = (a, b) => { const r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lng-a.lng)*r, h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 12742 * Math.asin(Math.sqrt(h)); };
+// distância geodésica no elipsoide WGS-84 (Vincenty); em km
+function km(a, b){
+  const A = 6378137, F = 1/298.257223563, B = A*(1-F), r = Math.PI/180;
+  const L = (b.lng-a.lng)*r, U1 = Math.atan((1-F)*Math.tan(a.lat*r)), U2 = Math.atan((1-F)*Math.tan(b.lat*r));
+  const sU1 = Math.sin(U1), cU1 = Math.cos(U1), sU2 = Math.sin(U2), cU2 = Math.cos(U2);
+  let l = L, lp, it = 0, sS, cS, sig, sA, c2A, c2m;
+  do {
+    const sl = Math.sin(l), cl = Math.cos(l);
+    sS = Math.sqrt((cU2*sl)**2 + (cU1*sU2 - sU1*cU2*cl)**2); if (sS === 0) return 0;
+    cS = sU1*sU2 + cU1*cU2*cl; sig = Math.atan2(sS, cS); sA = cU1*cU2*sl/sS; c2A = 1 - sA*sA;
+    c2m = c2A ? cS - 2*sU1*sU2/c2A : 0; const C = F/16*c2A*(4 + F*(4 - 3*c2A));
+    lp = l; l = L + (1-C)*F*sA*(sig + C*sS*(c2m + C*cS*(-1 + 2*c2m*c2m)));
+  } while (Math.abs(l - lp) > 1e-12 && ++it < 200);
+  if (it >= 200) return hav(a, b);
+  const u2 = c2A*(A*A - B*B)/(B*B), K = 1 + u2/16384*(4096 + u2*(-768 + u2*(320 - 175*u2))), Bb = u2/1024*(256 + u2*(-128 + u2*(74 - 47*u2)));
+  const dS = Bb*sS*(c2m + Bb/4*(cS*(-1 + 2*c2m*c2m) - Bb/6*c2m*(-3 + 4*sS*sS)*(-3 + 4*c2m*c2m)));
+  return B*K*(sig - dS)/1000;
+}
+const fmtKm = d => d < 1 ? Math.round(d*1000) + ' m' : d.toLocaleString('pt-BR', {maximumFractionDigits: d < 10 ? 1 : 0}) + ' km';
+const ehRef = m => /^refer/i.test(m?.tipo || '');
+const temGeo = m => m && typeof m.lat === 'number' && typeof m.lng === 'number';
+const dist = m => S.loc && temGeo(m) && !ehRef(m) ? km(S.loc, m) : null;
+const LIMITE_KM = 30; // nada além de 30 km (distância geodésica) é mostrado ao usuário
+const visivel = m => { const d = dist(m); return d != null && d <= LIMITE_KM; };
+const mercVis = () => [...S.merc.values()].filter(visivel);
+const noRaio = m => { const d = dist(m); return d != null && d <= Math.min(S.raio || LIMITE_KM, LIMITE_KM); };
+const regPerto = (lat, lng) => { let best = null, bd = 1e9; for (const [n,a,b] of REG) { const d = km({lat,lng},{lat:a,lng:b}); if (d < bd) { bd = d; best = n; } } return bd < 20 ? best : null; };
+function lerCoord(s){
+  const m = String(s || '').match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d{1,3}(?:[.,]\d+)?)/); if (!m) return null;
+  const lat = parseFloat(m[1].replace(',','.')), lng = parseFloat(m[2].replace(',','.'));
+  return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) ? {lat, lng} : null;
+}
+const opcoesReg = vazio => '<option value="">' + esc(vazio) + '</option>' + REG.map((r,i) => '<option value="' + i + '">' + esc(r[0]) + '</option>').join('');
+try { S.loc = JSON.parse(localStorage.getItem('lc-loc') || 'null'); S.raio = +(localStorage.getItem('lc-raio') ?? 10); } catch (e) { S.loc = null; S.raio = 10; }
+if (!(S.raio > 0) || S.raio > 30) S.raio = 30;
+let raioEsc = S.raio, locPend = null;
+const RAIOS = [3, 5, 10, 20, 30];
+function renderSeg(){ $('#segRaio').innerHTML = RAIOS.map(r => '<button type="button" data-r="' + r + '" aria-pressed="' + (r === raioEsc) + '">' + r + ' km</button>').join(''); }
+$('#segRaio').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { raioEsc = +b.dataset.r; renderSeg(); } });
+function setLoc(loc){
+  S.loc = loc; S.raio = raioEsc;
+  try { loc ? localStorage.setItem('lc-loc', JSON.stringify(loc)) : localStorage.removeItem('lc-loc'); localStorage.setItem('lc-raio', String(S.raio)); } catch (e) {}
+  fechar($('#shLoc')); assinarMercados(); render();
+}
+function renderLoc(){
+  $('#locTxt').textContent = S.loc ? S.loc.nome + ' · ' + S.raio + ' km' : 'Onde você está?';
+  $('#bLoc').classList.toggle('off', !S.loc);
+}
+$('#locReg').innerHTML = opcoesReg('Ou escolha sua região');
+$('#mReg').innerHTML = opcoesReg('Ou escolha a região');
+$('#bLoc').addEventListener('click', () => { raioEsc = S.raio; locPend = null; renderSeg(); $('#locReg').value = ''; $('#locCoord').value = ''; $('#locMsg').hidden = true; $('#bLocLimpar').hidden = !S.loc; abrir('shLoc'); });
+$('#bLocLimpar').addEventListener('click', () => setLoc(null));
+$('#bLocOk').addEventListener('click', () => {
+  const c = lerCoord($('#locCoord').value), i = $('#locReg').value;
+  if (c) setLoc({lat: c.lat, lng: c.lng, nome: regPerto(c.lat, c.lng) || 'Ponto marcado', aprox: false});
+  else if (i !== '') { const r = REG[+i]; setLoc({lat: r[1], lng: r[2], nome: r[0], aprox: true}); }
+  else if (locPend) setLoc(locPend);
+  else if (S.loc) setLoc(S.loc);
+  else toast('Escolha uma região ou use sua localização.');
+});
+function gps(ok, falha){
+  if (!navigator.geolocation) { falha(); return; }
+  try { navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude), falha, {timeout: 8000, maximumAge: 300000}); } catch (e) { falha(); }
+}
+$('#bGps').addEventListener('click', () => gps((lat, lng) => setLoc({lat, lng, nome: regPerto(lat, lng) || 'Sua localização', aprox: false}),
+  () => { const m = $('#locMsg'); m.textContent = 'Não recebemos sua localização. Libere a localização do celular (iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização; Android: Configurações › Local) e permita para o navegador. Se ainda assim não funcionar, escolha sua região abaixo.'; m.hidden = false; $('#locReg').focus(); }));
+
+function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderProdutos(); renderMercados(); renderImport(); renderMais(); }
+
+function renderLista(){
+  const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || String(a.nome).localeCompare(b.nome));
+  const ul = $('#ulItens');
+  if (!itens.length) ul.innerHTML = '<li class="empty">Sua lista está vazia.<br>Digite um produto ou escaneie o código de barras.</li>';
+  else ul.innerHTML = itens.map(it => {
+    const ps = it.codigo ? precosUsar(it.codigo) : [], md = mediana(ps);
+    return '<li class="item' + (it.marcado ? ' done' : '') + '" data-id="' + esc(it.id) + '"><input type="checkbox" ' + (it.marcado ? 'checked' : '') + ' aria-label="Marcar ' + esc(it.nome) + '">' +
+      '<div class="nm"' + (it.codigo ? ' data-c="' + esc(it.codigo) + '" role="button" tabindex="0"' : '') + '>' + esc(it.nome) + '</div><div class="pr">' + (md == null ? '<span class="muted">—</span>' : esc(brl(md * it.qtd))) + '</div>' +
+      '<div class="sub"><span class="muted">' + (md == null ? 'sem preço por perto' : esc(brl(ps[0].preco)) + (ps.length > 1 ? ' a ' + esc(brl(ps[ps.length-1].preco)) : '') + ' cada' + (ps.every(x => diasDe(x.data) > 7) ? ' · <span class="velho">preço antigo</span>' : '')) + '</span>' +
+      '<span class="step"><button type="button" data-a="-" aria-label="' + (it.qtd > 1 ? 'Menos' : 'Remover') + '">' + (it.qtd > 1 ? '−' : icoX) + '</button><span>' + esc(it.qtd) + '</span><button type="button" data-a="+" aria-label="Mais">+</button></span></div></li>';
+  }).join('');
+  $('#bLimpar').hidden = !itens.some(it => it.marcado);
+  renderResumo(itens);
+}
+
+function renderResumo(itens){
+  const el = $('#resumo');
+  if (!S.loc) { el.innerHTML = '<div class="hdi"><h2>Onde você vai comprar?</h2><button type="button" class="info" data-info="ajR" aria-expanded="' + abertos.has('ajR') + '" aria-controls="ajR" aria-label="Como liberar a localização">i</button></div>' +
+    '<ul class="vant"><li>Veja quanto sua compra vai custar antes de sair de casa</li><li>Descubra o mercado mais barato e o mais perto de você</li><li>Receba ofertas e alertas só de lojas a até 30 km</li><li>Sua localização fica só neste aparelho</li></ul>' +
+    '<p class="dica" id="ajR"' + (abertos.has('ajR') ? '' : ' hidden') + '><b>Como liberar:</b> no iPhone, Ajustes › Privacidade e Segurança › Serviços de Localização (ative) e, logo abaixo, Safari (ou o navegador que você usa) › “Ao Usar o App”. No Android, Configurações › Local (ative) e permita para o app. Se preferir não usar o GPS, escolha sua região.</p>' +
+    '<button type="button" class="pri" data-loc>Informar localização</button>'; return; }
+  let tot = 0, min = 0, max = 0, com = 0;
+  for (const it of itens) { if (!it.codigo) continue; const ps = precosUsar(it.codigo); if (!ps.length) continue; com++; tot += mediana(ps) * it.qtd; min += ps[0].preco * it.qtd; max += ps[ps.length-1].preco * it.qtd; }
+  let h = '<div><div class="lbl">Estimativa da compra</div><div class="tot">' + esc(brl(tot)) + '</div><div class="muted">' +
+    (itens.length ? esc(com) + ' de ' + esc(itens.length) + ' itens com preço' + (com ? ' · de ' + esc(brl(min)) + ' a ' + esc(brl(max)) : '') : 'Adicione itens para estimar') + '</div></div>';
+  const fis = mercVis().sort((a,b) => dist(a) - dist(b));
+  const comPreco = itens.filter(it => it.codigo && precosDe(it.codigo).length);
+  const tot1 = m => { let t = 0, n = 0; for (const it of comPreco) { const p = S.preco.get(segId(it.codigo) + '__' + m.id); if (p && precosDe(it.codigo).includes(p)) { t += p.preco * it.qtd; n++; } } return {m, t, n, d: dist(m)}; };
+  const linhas = fis.filter(noRaio).map(tot1).filter(r => r.n).sort((a,b) => (b.n - a.n) || (a.t - b.t) || (a.d - b.d));
+  if (linhas.length) { const b = linhas[0]; h += '<div class="linha"><span>Mais barato: <b>' + esc(b.m.nome) + '</b> <span class="dist">' + esc(fmtKm(b.d)) + '</span>' + (b.n < comPreco.length ? ' <span class="muted">(' + esc(b.n) + ' de ' + esc(comPreco.length) + ' itens)</span>' : '') + '</span><span class="v">' + esc(brl(b.t)) + '</span></div>'; }
+  if (fis.length && (!linhas.length || fis[0].id !== linhas[0].m.id)) { const t = linhas.find(r => r.m.id === fis[0].id); h += '<div class="linha"><span>Mais perto: <b>' + esc(fis[0].nome) + '</b> <span class="dist">' + esc(fmtKm(dist(fis[0]))) + '</span>' + (t && t.n < comPreco.length ? ' <span class="muted">(' + esc(t.n) + ' de ' + esc(comPreco.length) + ' itens)</span>' : '') + '</span><span class="v">' + (t ? esc(brl(t.t)) : '<span class="muted">sem preços</span>') + '</span></div>'; }
+  let t2 = 0; const lojas = new Set();
+  for (const it of comPreco) { const p = pertoDe(it.codigo)[0]; if (p) { t2 += p.preco * it.qtd; lojas.add(p.mercadoId); } }
+  if (lojas.size > 1 && linhas.length && t2 < linhas[0].t - 0.5) h += '<div class="linha"><span>Dividindo entre ' + esc(lojas.size) + ' mercados</span><span class="v">' + esc(brl(t2)) + '</span></div>';
+  if (!fis.length) h += '<div class="linha"><span class="muted">Nenhum mercado cadastrado a até 30 km.</span><button type="button" class="link" data-ir="mercados">Cadastrar</button></div>';
+  else if (comPreco.length && !linhas.length) h += '<div class="linha"><span class="muted">Sem preços até ' + esc(S.raio) + ' km.</span><button type="button" class="link" data-loc>Aumentar</button></div>';
+  if (linhas.length > 1) { const mx = Math.max(...linhas.map(r => r.t)) || 1; h += '<details><summary>Comparar ' + esc(linhas.length) + ' mercados</summary>' + linhas.map((r,i) => '<div class="mk' + (i ? '' : ' best') + '"><div class="t"><span>' + esc(r.m.nome) + (ehLojaPro(r.m.id) ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span>' + esc(brl(r.t)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(r.d)) + '</span> · ' + esc(r.n) + ' de ' + esc(comPreco.length) + ' itens</div><div class="bar"><i style="width:' + (100*r.t/mx).toFixed(1) + '%"></i></div></div>').join('') + '</details>'; }
+  if (itens.some(it => it.marcado)) h += '<div class="linha"><span class="muted">Terminou as compras?</span><button type="button" class="link" data-concluir>Concluir compra</button></div>';
+  el.innerHTML = h;
+}
+async function concluirCompra(){
+  if (!S.db || !S.logado) { pedirLogin('Entre para guardar o histórico das suas compras.'); return; }
+  const marc = [...S.itens.values()].filter(it => it.marcado); if (!marc.length) return;
+  let tot = 0, com = 0;
+  for (const it of marc) { if (!it.codigo) continue; const md = mediana(precosUsar(it.codigo)); if (md != null) { tot += md * it.qtd; com++; } }
+  try {
+    await S.db.collection('data/users/' + S.uid + '/lists/compras').add({data: hoje(), itens: marc.length, comPreco: com, total: Math.round(tot * 100) / 100, criado: Date.now()});
+    // estatística anônima: sem conta, sem nome, só a região aproximada
+    S.db.collection('eventos').add({tipo: 'lista_concluida', dia: hoje(), itens: marc.length, comPreco: com, regiao: S.loc ? (regPerto(S.loc.lat, S.loc.lng) || '') : ''}).catch(() => {});
+    for (const it of marc) await S.db.collection('data/users/' + S.uid).doc(it.id).delete();
+    toast('Compra guardada no seu histórico (aba Mais)');
+  } catch (err) { erroGravar(err); }
+}
+$('#resumo').addEventListener('click', e => { if (e.target.closest('[data-concluir]')) { concluirCompra(); return; } if (e.target.closest('[data-loc]')) $('#bLoc').click(); const ir = e.target.closest('[data-ir]'); if (ir) document.querySelector('nav.tabs button[data-v=' + ir.dataset.ir + ']').click(); });
+
+$('#ulItens').addEventListener('click', async e => {
+  const nm = e.target.closest('.nm[data-c]'); if (nm) { S.sel = nm.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); return; }
+  const li = e.target.closest('.item'); if (!li || !S.db) return;
+  const it = S.itens.get(li.dataset.id); if (!it) return;
+  const ref = S.db.collection('data/users/' + S.uid).doc(it.id), a = e.target.closest('[data-a]')?.dataset.a;
+  try {
+    if (e.target.type === 'checkbox') { try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} await ref.update({marcado: e.target.checked}); }
+    else if (a === '+') await ref.update({qtd: it.qtd + 1});
+    else if (a === '-') { if (it.qtd > 1) await ref.update({qtd: it.qtd - 1}); else await ref.delete(); }
+  } catch (err) { erroGravar(err); }
+});
+async function addItem(nome, codigo, qtd){
+  if (!S.db || !S.uid) { toast('Conectando… tente de novo em instantes.'); return; }
+  try { await S.db.collection('data/users/' + S.uid).add({nome, codigo: codigo || null, qtd: Math.max(1, qtd|0), marcado: false, criado: Date.now()}); toast(nome + ' na lista'); }
+  catch (err) { erroGravar(err); }
+}
+$('#fAdd').addEventListener('submit', async e => {
+  e.preventDefault();
+  const txt = $('#addNome').value.trim(); if (!txt) return;
+  let p = [...S.prod.values()].find(p => p.codigo === txt || nomeProd(p) === txt || norm(p.nome) === norm(txt));
+  if (!p && /^[0-9]{6,14}$/.test(txt)) { p = await carregarProduto(txt); if (!p) { const sug = await buscarExterno(txt); toast(sug ? 'Achamos no ' + sug.base + ': confira e cadastre' : 'Código não cadastrado: complete o cadastro'); voltarPreco = false; abrirModal(txt, null, sug); return; } }
+  addItem(p ? nomeProd(p) : txt, p ? p.codigo : null, 1);
+  limparCampo('#addNome');
+});
+// modo mercado: letras e alvos maiores e tela acesa enquanto você compra
+let travaTela = null;
+async function pedirTela(){ try { if (navigator.wakeLock) { travaTela = await navigator.wakeLock.request('screen'); } } catch (e) { travaTela = null; } }
+$('#bModoMerc').addEventListener('click', async () => {
+  const on = !document.body.classList.contains('loja');
+  document.body.classList.toggle('loja', on);
+  $('#bModoMerc').setAttribute('aria-pressed', String(on)); $('#bModoMerc').textContent = on ? 'Sair do modo mercado' : 'Modo mercado';
+  if (on) { await pedirTela(); toast('Modo mercado: itens maiores e tela sempre acesa'); }
+  else { try { if (travaTela) await travaTela.release(); } catch (e) {} travaTela = null; }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.classList.contains('loja')) pedirTela(); });
+$('#bLimpar').addEventListener('click', async () => { for (const it of S.itens.values()) if (it.marcado) { try { await S.db.collection('data/users/' + S.uid).doc(it.id).delete(); } catch (err) { erroGravar(err); break; } } });
+
+function renderProdutos(){
+  const q = $('#busca').value.trim();
+  let ps;
+  if (q.length >= 2) ps = S.busca || [];
+  else { const cods = new Set([...S.preco.values()].map(p => p.codigo)); ps = [...cods].map(c => S.prod.get(segId(c))).filter(Boolean).sort((a,b) => a.nome.localeCompare(b.nome)); }
+  $('#listaProd').innerHTML = (q.length < 2 && ps.length ? '<div class="muted" style="padding-bottom:6px">Produtos com preço perto de você. Busque para ver todo o catálogo.</div>' : '') + (ps.length ? ps.map(p => {
+    const pt = pertoDe(p.codigo), pr = pt.length ? pt : precosDe(p.codigo), x = pr[0], m = x && S.merc.get(x.mercadoId);
+    return '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div><div class="r">' +
+      (x ? '<b>' + esc(brl(x.preco)) + '</b><div class="muted">' + esc(m.nome) + '</div>' : '<span class="muted">sem preço</span>') + '</div></button>';
+  }).join('') : '<div class="empty">' + (q.length >= 2 ? (S.busca ? 'Nenhum produto encontrado.' : 'Buscando…') : S.loc ? 'Nenhum preço perto de você ainda.<br>Busque um produto para ver o catálogo.' : 'Informe sua localização ou busque um produto.') + '</div>');
+  if (!$('#shProd').hidden) renderPainel();
+}
+// busca no banco: prefixo do nome, da marca ou o código exato (nada de baixar o catálogo inteiro)
+async function buscarCatalogo(q){
+  const n = norm(q); if (!S.db || n.length < 2) return [];
+  const col = S.db.collection('produtos'), fim = n + '\uf8ff';
+  const qs = [col.where('busca', '>=', n).where('busca', '<', fim).limit(30), col.where('buscaMarca', '>=', n).where('buscaMarca', '<', fim).limit(15)];
+  if (/^[0-9]{6,14}$/.test(q.trim())) qs.push(col.where('codigo', '==', q.trim()).limit(1));
+  const res = await Promise.all(qs.map(x => x.get().catch(() => null)));
+  const out = new Map();
+  for (const snap of res) if (snap) for (const d of snap.docs) { const v = Object.assign({id: d.id}, d.data()); S.prod.set(d.id, v); out.set(d.id, v); }
+  // também acha pelo meio do nome ("integral" acha "Leite integral"), sempre sem ligar para acentos
+  for (const p of S.prod.values()) if (p && p.nome && norm(nomeProd(p)).includes(n)) out.set(p.id || segId(p.codigo), p);
+  return [...out.values()].sort((a,b) => (norm(b.nome).startsWith(n) - norm(a.nome).startsWith(n)) || a.nome.localeCompare(b.nome));
+}
+let tBusca = 0, nBusca = 0;
+$('#busca').addEventListener('input', () => {
+  clearTimeout(tBusca); S.busca = null; renderProdutos();
+  const q = $('#busca').value.trim(); if (q.length < 2) return;
+  tBusca = setTimeout(async () => { const k = ++nBusca, r = await buscarCatalogo(q); if (k === nBusca) { S.busca = r; renderProdutos(); } }, 300);
+});
+// sugestões próprias (a lista nativa do navegador escondia "Açúcar" quando se digitava "acucar")
+let tDl = 0, nDl = 0, sugAdd = [];
+const casaLocal = q => { const n = norm(q); return [...S.prod.values()].filter(p => p && p.nome && norm(nomeProd(p)).includes(n)).sort((a,b) => (norm(b.nome).startsWith(n) - norm(a.nome).startsWith(n)) || a.nome.localeCompare(b.nome)); };
+function mostrarSug(lista){
+  const el = $('#sugAdd'); sugAdd = lista.slice(0, 8); el.hidden = !sugAdd.length;
+  $('#addNome').setAttribute('aria-expanded', String(!!sugAdd.length));
+  el.innerHTML = sugAdd.map((p, i) => { const b = p.codigo ? precosUsar(p.codigo)[0] : null; return '<button type="button" role="option" data-i="' + i + '"><span><span class="nm">' + esc(p.nome) + '</span> <span class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ')) + '</span></span><span class="muted">' + (b ? esc(brl(b.preco)) : '') + '</span></button>'; }).join('');
+}
+$('#addNome').addEventListener('input', () => {
+  clearTimeout(tDl); const q = $('#addNome').value.trim(); if (q.length < 2) { ++nDl; mostrarSug([]); return; }
+  mostrarSug(casaLocal(q));
+  tDl = setTimeout(async () => { const k = ++nDl, r = await buscarCatalogo(q); if (k !== nDl || $('#addNome').value.trim() !== q) return; mostrarSug(r); }, 250);
+});
+$('#sugAdd').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const p = sugAdd[+b.dataset.i]; if (!p) return; addItem(nomeProd(p), p.codigo, 1); limparCampo('#addNome'); mostrarSug([]); $('#addNome').focus(); });
+$('#addNome').addEventListener('keydown', e => { if (e.key === 'Escape') mostrarSug([]); else if (e.key === 'ArrowDown' && sugAdd.length) { e.preventDefault(); $('#sugAdd button').focus(); } });
+$('#sugAdd').addEventListener('keydown', e => { const b = e.target.closest('button'); if (!b) return; if (e.key === 'ArrowDown' && b.nextElementSibling) { e.preventDefault(); b.nextElementSibling.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || $('#addNome')).focus(); } else if (e.key === 'Escape') { mostrarSug([]); $('#addNome').focus(); } });
+document.addEventListener('click', e => { if (!e.target.closest('#sugAdd') && e.target.id !== 'addNome') mostrarSug([]); });
+$('#listaProd').addEventListener('click', async e => { const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
+
+function renderPainel(){
+  const el = $('#painelProd'), p = S.sel && S.prod.get(segId(S.sel));
+  if (!p) return;
+  const pr = precosDe(p.codigo), pt = pertoDe(p.codigo);
+  const ordM = mercVis().sort((a,b) => dist(a) - dist(b));
+  const opts = ordM.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
+  const best = pt[0], bm = best && S.merc.get(best.mercadoId);
+  if (document.activeElement && document.activeElement.id === 'alVal') return;
+  const abertoAl = !!($('#dAlerta') && $('#dAlerta').open);
+  el.innerHTML = '<div class="bh"><h2 id="tProd">' + esc(p.nome) + '</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>' +
+    '<div class="muted" style="margin-top:-8px">' + esc([p.marca, p.qtd ? p.qtd + ' ' + p.un : ''].filter(Boolean).join(' · ')) + '</div>' +
+    (!S.loc ? '<p class="muted">Informe sua localização para ver os preços por perto.</p>' :
+      (best ? '<div><div class="lbl">Melhor preço até ' + esc(S.raio) + ' km</div><div class="big">' + esc(brl(best.preco)) + '</div><div class="muted">' + esc(bm.nome) + ' · <span class="dist">' + esc(fmtKm(dist(bm))) + '</span></div></div>' : '<p class="muted" style="margin:0">Ainda sem preço até ' + esc(S.raio) + ' km.</p>') +
+      (pr.length ? '<div>' + pr.map(x => { const m = S.merc.get(x.mercadoId); return '<div class="mk"><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(x.preco)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(dist(m))) + '</span> · <span' + (diasDe(x.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(x.data)) + '</span> · ' + tagFonte(x.fonte) + '</div></div>'; }).join('') + '</div>' : '')) +
+    '<div class="f2" style="grid-template-columns:1fr 1fr"><button type="button" class="pri" id="bAddLista">Adicionar à lista</button>' +
+    (S.podeEscrever !== false ? '<button type="button" id="bInfPreco">Informar preço</button></div>' : '</div>') + alertaHtml(p);
+  if (abertoAl && $('#dAlerta')) $('#dAlerta').open = true;
+  const bi = $('#bInfPreco'); if (bi) bi.addEventListener('click', () => { fechar($('#shProd')); abrirPreco({codigo: p.codigo}); });
+  $('#bAddLista').addEventListener('click', () => addItem(nomeProd(p), p.codigo, 1));
+  const refAl = () => S.db.doc('data/users/' + S.uid + '/lists/alertas/' + segId(p.codigo));
+  const ba = $('#bAlerta'); if (ba) ba.addEventListener('click', async () => { const v = lerPreco($('#alVal').value); if (!(v > 0)) { toast('Digite o preço alvo, ex.: 19,90.'); return; } try { await refAl().set({codigo: p.codigo, nome: nomeProd(p), alvo: v, criado: Date.now()}); $('#alVal').blur(); toast('Alerta salvo. Ele aparece na Lista quando baixar.'); } catch (err) { erroGravar(err); } });
+  const bd = $('#bAlertaDel'); if (bd) bd.addEventListener('click', async () => { try { await refAl().delete(); toast('Alerta removido'); } catch (err) { erroGravar(err); } });
+}
+function alertaHtml(p){
+  if (!S.logado) return '<p class="muted" style="margin:0"><button type="button" class="link" data-login>Entre</button> para criar alertas de preço.</p>';
+  const a = S.alertas.get(segId(p.codigo));
+  return '<details id="dAlerta"><summary>' + (a ? 'Alerta: avisar abaixo de ' + esc(brl(a.alvo)) : 'Avisar quando baixar de preço') + '&nbsp;<span class="badge">Plus</span></summary><div class="f2" style="margin-top:8px"><input id="alVal" inputmode="decimal" placeholder="Preço alvo, ex.: 19,90" aria-label="Preço alvo"><button type="button" id="bAlerta">Salvar alerta</button></div>' + (a ? '<button type="button" class="link" id="bAlertaDel">Remover alerta</button>' : '') + '</details>';
+}
+async function salvarPreco(codigo, mercadoId, preco, fonte){
+  const ref = S.db.doc('precos/' + segId(codigo) + '__' + mercadoId);
+  const ant = await ref.get(); const a = ant.exists ? ant.data() : null;
+  const hist = a ? [...(a.hist || []), {preco: a.preco, data: a.data}].slice(-5) : [];
+  await ref.set({codigo, mercadoId, preco: Math.round(preco*100)/100, data: hoje(), fonte, por: S.uid || '', hist});
+  if (fonte === 'usuario') toast('Preço salvo. Obrigado!');
+}
+
+function renderMercados(){
+  const ms = mercVis().sort((a,b) => dist(a) - dist(b)); // ordem neutra: só a distância
+  const tipo = {mercado:'Supermercado', atacarejo:'Atacarejo', atacado:'Atacado'};
+  const nPre = {}; for (const p of S.preco.values()) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1;
+  $('#listaMerc').innerHTML = !S.loc ? '<div class="empty">Informe sua localização para ver os mercados a até 30 km.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>' :
+    ms.length ? ms.map(m => { const pat = S.patro.get(m.id)?.ativo;
+      return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' +
+        '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Ajustar local</button>' + (S.canEdit ? '<button type="button" class="link" data-pat="' + esc(m.id) + '">' + (pat ? 'Tirar Loja Pro' : 'Ativar Loja Pro') + '</button>' + (pat ? '<button type="button" class="link" data-oferta="' + esc(m.id) + '">Criar oferta</button>' : '') : '') + '</div></div>'; }).join('') :
+    '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
+  $('#admBox').hidden = !S.canEdit;
+}
+function modoMerc(m){
+  $('#mEdit').value = m ? m.id : ''; $('#tMerc').textContent = m ? 'Ajustar local' : 'Novo mercado'; $('#bMercSalvar').textContent = m ? 'Salvar local' : 'Salvar mercado';
+  $('#mNome').value = m ? m.nome : ''; $('#mTipo').value = m && ['mercado','atacarejo','atacado'].includes(m.tipo) ? m.tipo : 'mercado'; $('#mLocal').value = m ? (m.local || '') : '';
+  $('#mReg').value = ''; $('#mCoord').value = m && temGeo(m) && !m.geoAprox ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : '';
+  abrir('shMerc');
+}
+$('#bNovoMerc').addEventListener('click', () => { if (!S.logado) { pedirLogin('Entre para cadastrar mercados.'); return; } modoMerc(null); });
+$('#listaMerc').addEventListener('click', async e => {
+  if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; }
+  const rt = e.target.closest('[data-rota]'); if (rt) { abrirRota(rt.dataset.rota); return; }
+  const pm = e.target.dataset.preco; if (pm) { abrirPreco({mercadoId: pm}); return; }
+  const g = e.target.dataset.geo; if (g) { if (!S.logado) { pedirLogin('Entre para ajustar o local do mercado.'); return; } modoMerc(S.merc.get(g)); return; }
+  const of = e.target.dataset.oferta; if (of) { abrirOferta(of); return; }
+  const id = e.target.dataset.pat; if (!id) return; try { await S.db.doc('patrocinio/' + id).set({ativo: !S.patro.get(id)?.ativo, plano: 'pro', desde: hoje()}); } catch (err) { erroGravar(err); }
+});
+$('#bMercAqui').addEventListener('click', () => gps((lat, lng) => { $('#mCoord').value = lat.toFixed(5) + ', ' + lng.toFixed(5); $('#mCoord').closest('details').open = true; toast('Localização preenchida'); }, () => toast('O GPS não foi liberado aqui. Escolha a região.')));
+$('#fMerc').addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.db) return;
+  const nome = $('#mNome').value.trim(); if (!nome) return;
+  const c = lerCoord($('#mCoord').value), ri = $('#mReg').value, r = ri !== '' ? REG[+ri] : null;
+  if ($('#mCoord').value.trim() && !c) { toast('Coordenadas inválidas. Ex.: -15.7942, -47.8822'); return; }
+  if (!c && !r) { toast('Informe onde fica o mercado.'); return; }
+  const geo = c ? {lat: c.lat, lng: c.lng, geoAprox: false} : {lat: r[1], lng: r[2], geoAprox: true};
+  const edit = $('#mEdit').value;
+  try {
+    if (edit) { await S.db.doc('mercados/' + edit).update(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim()}, geo)); toast('Local salvo'); }
+    else { const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6); await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, geo)); toast('Mercado cadastrado'); }
+    fechar($('#shMerc'));
+  } catch (err) { erroGravar(err); }
+});
+
+function renderImport(){
+  const sel = $('#impMerc'), cur = sel.value;
+  sel.innerHTML = '<option value="">Loja do catálogo</option>' + S.todosMerc.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + '</option>').join('');
+  sel.value = cur;
+  $('#bImp').disabled = !(S.canEdit && csvRows.length && sel.value);
+}
+$('#bAbrirImp').addEventListener('click', async () => {
+  abrir('shImp');
+  try { const snap = await S.db.collection('mercados').orderBy('nome').limit(1000).get(); S.todosMerc = snap.docs.map(d => Object.assign({id: d.id}, d.data())); renderImport(); } catch (e) { toast('Não foi possível carregar os mercados.'); }
+});
+$('#impMerc').addEventListener('change', renderImport);
+$('#impArq').addEventListener('change', async e => {
+  const f = e.target.files[0]; csvRows = []; if (!f) { renderImport(); return; }
+  const linhas = (await f.text()).split(/\r?\n/).filter(l => l.trim());
+  const sep = (linhas[0].match(/;/g) || []).length >= (linhas[0].match(/,/g) || []).length ? ';' : ',';
+  const cab = linhas[0].toLowerCase().split(sep).map(s => s.trim().replace(/"/g,''));
+  const ix = k => cab.indexOf(k), temCab = ix('codigo') >= 0;
+  const col = temCab ? {c:ix('codigo'), n:ix('nome'), m:ix('marca'), u:ix('unidade'), p:ix('preco')} : {c:0,n:1,m:2,u:3,p:4};
+  for (const l of linhas.slice(temCab ? 1 : 0)) {
+    const v = l.split(sep).map(s => s.trim().replace(/^"|"$/g,''));
+    const preco = parseFloat(String(v[col.p] || '').replace(/\./g,'').replace(',','.'));
+    if (v[col.c] && v[col.n] && preco > 0) csvRows.push({codigo: v[col.c], nome: v[col.n], marca: col.m >= 0 ? v[col.m] || '' : '', un: col.u >= 0 ? v[col.u] || 'un' : 'un', preco});
+  }
+  $('#impPrev').textContent = csvRows.length + ' produtos válidos' + (csvRows.length ? ', ex.: ' + csvRows[0].nome + ' a ' + brl(csvRows[0].preco) : '. Confira as colunas.');
+  renderImport();
+});
+$('#bImp').addEventListener('click', async () => {
+  const mid = $('#impMerc').value, b = $('#bImp'); b.disabled = true; let n = 0;
+  try {
+    for (const r of csvRows) {
+      const id = segId(r.codigo);
+      { const ex = await S.db.doc('produtos/' + id).get(); if (!ex.exists) await S.db.doc('produtos/' + id).set(Object.assign({codigo: r.codigo, nome: r.nome, marca: r.marca, un: r.un, qtd: '', criado: Date.now(), origem: 'catalogo'}, camposBusca(r.nome, r.marca))); }
+      await salvarPreco(r.codigo, mid, r.preco, 'loja');
+      n++; b.textContent = 'Importando ' + n + ' de ' + csvRows.length + '…';
+    }
+    toast(n + ' produtos importados');
+  } catch (err) { erroGravar(err); toast('Importação parou em ' + n + ' de ' + csvRows.length); }
+  b.textContent = 'Importar'; csvRows = []; $('#impArq').value = ''; $('#impPrev').textContent = ''; renderImport();
+});
+
+// informar preço
+// rota até o mercado: abre o app de mapas que a pessoa escolher (e lembra a escolha neste aparelho)
+const MAPAS = {
+  google: ['Google Maps', m => 'https://www.google.com/maps/dir/?api=1&destination=' + m.lat.toFixed(6) + ',' + m.lng.toFixed(6) + '&travelmode=driving'],
+  apple: ['Apple Mapas', m => 'https://maps.apple.com/?daddr=' + m.lat.toFixed(6) + ',' + m.lng.toFixed(6) + '&dirflg=d'],
+  waze: ['Waze', m => 'https://waze.com/ul?ll=' + m.lat.toFixed(6) + ',' + m.lng.toFixed(6) + '&navigate=yes']
+};
+const ehApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+let prefMapa = null, rotaMerc = null;
+try { prefMapa = localStorage.getItem('lc-mapa'); if (!MAPAS[prefMapa]) prefMapa = null; } catch (e) {}
+const icoPin = '<span class="pin"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 11l18-8-8 18-2-8z"/></svg></span>';
+function abrirRota(id){
+  const m = S.merc.get(id);
+  if (!m || !temGeo(m)) { toast('Este mercado ainda não tem localização. Toque em Ajustar local.'); return; }
+  rotaMerc = m;
+  const tipo = {mercado: 'Supermercado', atacarejo: 'Atacarejo', atacado: 'Atacado'}[m.tipo] || '';
+  $('#tRota').textContent = m.nome;
+  $('#rotaInfo').innerHTML = esc([tipo, m.local].filter(Boolean).join(' · ')) + (dist(m) != null ? ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span>' : '') + (m.geoAprox ? '<div class="velho" style="margin-top:4px">Local aproximado: confira o destino no mapa.</div>' : '');
+  renderRota(false); abrir('shRota');
+}
+function renderRota(trocar){
+  const m = rotaMerc, usar = !trocar && prefMapa;
+  const ordem = ehApple ? ['apple', 'google', 'waze'] : ['google', 'waze', 'apple'];
+  const link = (k, pri) => '<a class="mapa' + (pri ? ' pri' : '') + '" href="' + esc(MAPAS[k][1](m)) + '" target="_blank" rel="noopener noreferrer" data-mapa="' + k + '">' + icoPin + '<span>' + (pri ? 'Abrir no ' : '') + esc(MAPAS[k][0]) + '</span><span class="seta">›</span></a>';
+  $('#rotaOpc').innerHTML = usar ? link(prefMapa, true) : ordem.map(k => link(k, false)).join('');
+  $('#rotaLbl').hidden = !!usar; $('#rotaLembrarBox').hidden = !!usar; $('#rotaTrocar').hidden = !usar; $('#rotaLembrar').checked = true;
+}
+$('#rotaOpc').addEventListener('click', e => {
+  const a = e.target.closest('a[data-mapa]'); if (!a) return;
+  if (!$('#rotaLembrarBox').hidden && $('#rotaLembrar').checked) { prefMapa = a.dataset.mapa; try { localStorage.setItem('lc-mapa', prefMapa); } catch (x) {} }
+  setTimeout(() => fechar($('#shRota')), 400);
+});
+$('#rotaTrocar').addEventListener('click', () => renderRota(true));
+$('#listaMerc').addEventListener('keydown', e => { const r = e.target.closest('div[data-rota]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirRota(r.dataset.rota); } });
+let prSel = null, voltarPreco = false, prConfirma = false;
+
+// ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
+function renderOfertas(){
+  const el = $('#cxOfertas'), h = hoje();
+  const os = [...S.ofertas.values()].filter(o => o.ate >= h && ehLojaPro(o.mercadoId) && noRaio(S.merc.get(o.mercadoId)));
+  if (!S.loc || !os.length) { el.hidden = true; return; }
+  const naLista = new Set([...S.itens.values()].map(it => it.codigo).filter(Boolean));
+  os.sort((a,b) => (naLista.has(b.codigo) - naLista.has(a.codigo)) || (dist(S.merc.get(a.mercadoId)) - dist(S.merc.get(b.mercadoId))));
+  el.hidden = false;
+  el.innerHTML = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Ofertas perto de você</h2><span class="pat">Patrocinado</span></div>' + os.slice(0, 4).map(o => {
+    const m = S.merc.get(o.mercadoId), p = S.prod.get(segId(o.codigo)), tem = naLista.has(o.codigo);
+    return '<div class="oferta"><div><div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + (tem ? ' <span class="badge">na sua lista</span>' : '') + '</div><div class="muted">' + esc(brl(o.preco)) + ' · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span>' + (o.titulo ? ' · ' + esc(o.titulo) : '') + ' · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div>' + (tem ? '' : '<button type="button" class="link" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
+  }).join('');
+}
+$('#cxOfertas').addEventListener('click', e => { const b = e.target.closest('[data-of]'); if (!b) return; const c = b.dataset.of, p = S.prod.get(segId(c)), o = [...S.ofertas.values()].find(x => x.codigo === c); addItem(p ? nomeProd(p) : (o && o.nome) || c, c, 1); });
+
+// alertas de preço (Plus)
+function renderAlertas(){
+  const el = $('#cxAlertas'), hits = [];
+  for (const a of S.alertas.values()) { const b = pertoDe(a.codigo)[0]; if (b && b.preco <= a.alvo) hits.push({a, b}); }
+  if (!S.loc || !hits.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Baixou de preço</h2><span class="badge">Plus</span></div>' + hits.map(({a, b}) => { const m = S.merc.get(b.mercadoId); return '<div class="oferta"><div><div class="nm">' + esc(a.nome) + '</div><div class="muted">' + esc(brl(b.preco)) + ' (seu alvo: ' + esc(brl(a.alvo)) + ') · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span></div></div><button type="button" class="link" data-al="' + esc(a.codigo) + '">Adicionar</button></div>'; }).join('');
+}
+$('#cxAlertas').addEventListener('click', e => { const b = e.target.closest('[data-al]'); if (!b) return; const a = S.alertas.get(segId(b.dataset.al)); if (a) addItem(a.nome, a.codigo, 1); });
+
+// aba Mais: gastos, alertas, painel do piloto
+function renderMais(){
+  $('#cxConta').innerHTML = S.logado
+    ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p><details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
+    : '<div class="hd"><h2>Sua conta</h2></div><p class="muted" style="margin-top:0">Você está usando sem conta. Sua lista fica guardada neste aparelho.</p><button type="button" class="pri" data-login style="width:100%">Entrar ou criar conta</button>';
+  const g = $('#cxGastos'), plus = '<span class="badge">Plus · grátis no piloto</span>';
+  if (!S.logado) g.innerHTML = '<div class="hd"><h2>Seus gastos</h2>' + plus + '</div><p class="muted" style="margin:0">Entre com sua conta para guardar seu histórico. <button type="button" class="link" data-login>Entrar</button></p>';
+  else {
+    const mes = hoje().slice(0, 7), doMes = S.compras.filter(c => String(c.data).slice(0, 7) === mes), totMes = doMes.reduce((s, c) => s + (c.total || 0), 0);
+    g.innerHTML = '<div class="hd"><h2>Seus gastos</h2>' + plus + '</div>' + (S.compras.length ?
+      '<div class="lbl">Estimado neste mês</div><div class="big">' + esc(brl(totMes)) + '</div><div class="muted" style="margin-bottom:6px">' + esc(doMes.length) + (doMes.length === 1 ? ' compra concluída' : ' compras concluídas') + '</div>' +
+      S.compras.slice(0, 8).map(c => '<div class="linha"><span>' + esc(String(c.data).split('-').reverse().join('/')) + ' <span class="muted">· ' + esc(c.itens) + ' itens</span></span><span class="v">' + esc(brl(c.total || 0)) + '</span></div>').join('') :
+      '<p class="muted" style="margin:0">No mercado, marque os itens e toque em <b>Concluir compra</b> na Lista para guardar quanto você gastou.</p>');
+  }
+  const al = $('#cxMeusAlertas'), as = [...S.alertas.values()];
+  al.innerHTML = '<div class="hd"><h2>Alertas de preço</h2>' + plus + '</div>' + (as.length ? as.map(a => { const b = pertoDe(a.codigo)[0]; return '<div class="linha"><span>' + esc(a.nome) + ' <span class="muted">· alvo ' + esc(brl(a.alvo)) + '</span></span><span class="v">' + (b ? esc(brl(b.preco)) : '<span class="muted">—</span>') + '</span></div>'; }).join('') :
+    '<p class="muted" style="margin:0">Abra um produto na aba Preços e toque em <b>Avisar quando baixar de preço</b>.</p>');
+  const pn = $('#cxPainel'); pn.hidden = !S.canEdit; if (!S.canEdit) return;
+  const ps = [...S.preco.values()], novos = ps.filter(x => diasDe(x.data) <= 7).length, sem = somaDias(-7);
+  const lst7 = S.eventos.filter(e => e.tipo === 'lista_concluida' && e.dia >= sem).length, pro = [...S.patro.values()].filter(x => x.ativo).length;
+  pn.innerHTML = '<div class="hd"><h2>Painel do piloto</h2><span class="muted">só editores</span></div><div class="kpi">' +
+    '<div><b>' + esc(lst7) + '</b><span class="muted">listas concluídas em 7 dias</span></div>' +
+    '<div><b>' + esc(ps.length ? Math.round(100 * novos / ps.length) : 0) + '%</b><span class="muted">preços por perto com até 7 dias</span></div>' +
+    '<div><b>' + esc(pro) + '</b><span class="muted">lojas Pro ativas</span></div>' +
+    '<div><b>' + esc(S.leads.length) + '</b><span class="muted">mercados interessados</span></div></div>' +
+    '<button type="button" id="bSeed" style="width:100%;margin-top:12px">Carregar dados iniciais (seed.json)</button>' +
+    (S.leads.length ? '<div class="lbl" style="margin-top:12px">Interessados</div>' + S.leads.slice(0, 30).map(l => '<div class="linha"><span><b>' + esc(l.mercado) + '</b> <span class="muted">· ' + esc(l.plano) + ' · ' + esc(l.responsavel) + ' · ' + esc(l.contato) + (l.local ? ' · ' + esc(l.local) : '') + '</span></span><span class="muted">' + esc(String(l.dia || '').split('-').reverse().join('/')) + '</span></div>').join('') : '');
+}
+
+// interesse de mercados (cada conta grava só o próprio pedido; só editores leem)
+$('#bQueroParceiro').addEventListener('click', () => { if (!S.db || !S.logado) { pedirLogin('Entre para enviar seu pedido de parceria.'); return; } $('#fLead').reset(); abrir('shLead'); });
+$('#fLead').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!$('#lOk').checked) { toast('Marque a autorização de contato.'); return; }
+  try {
+    await S.db.doc('interesse/' + S.uid).set({mercado: $('#lNome').value.trim().slice(0, 120), responsavel: $('#lResp').value.trim().slice(0, 80), contato: $('#lContato').value.trim().slice(0, 120), plano: $('#lPlano').value, local: $('#lLocal').value.trim().slice(0, 80), dia: hoje(), criado: Date.now()});
+    fechar($('#shLead')); toast('Recebemos! Vamos entrar em contato.');
+  } catch (err) { erroGravar(err); }
+});
+
+// ofertas (editores)
+function abrirOferta(mid){ const m = S.merc.get(mid); if (!m) return; $('#fOferta').reset(); $('#ofMerc').value = mid; $('#tOferta').textContent = 'Oferta · ' + m.nome; $('#ofAte').value = somaDias(7); abrir('shOferta'); }
+$('#fOferta').addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.db) return;
+  const cod = $('#ofCod').value.trim(), v = lerPreco($('#ofPreco').value), mid = $('#ofMerc').value;
+  if (!(v > 0)) { toast('Digite o preço, ex.: 19,90.'); return; }
+  const p = await carregarProduto(cod); if (!p) { toast('Cadastre o produto antes de criar a oferta.'); return; }
+  try {
+    await S.db.doc('ofertas/' + segId(cod) + '__' + mid).set({codigo: p.codigo, nome: nomeProd(p), mercadoId: mid, preco: v, ate: $('#ofAte').value || somaDias(7), titulo: $('#ofTitulo').value.trim().slice(0, 40), criado: Date.now()});
+    await salvarPreco(p.codigo, mid, v, 'loja');
+    fechar($('#shOferta')); toast('Oferta publicada');
+  } catch (err) { erroGravar(err); }
+});
+
+// nota fiscal (NFC-e): o QR traz a chave de 44 dígitos com o CNPJ do emissor e o mês de emissão
+function lerNota(t){
+  t = String(t || '').trim();
+  const m = t.match(/(?:^|[^0-9])([0-9]{44})(?![0-9])/); if (!m) return null;
+  const k = m[1], mod = k.slice(20, 22); if (mod !== '65' && mod !== '55') return null;
+  return {chave: k, cnpj: k.slice(6, 20), aa: +k.slice(2, 4), mm: +k.slice(4, 6), url: /^https?:\/\//i.test(t) ? t.replace(/^http:/i, 'https:') : null};
+}
+const fmtCnpj = c => String(c).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+function abrirNota(nf){
+  if (!S.loc) { toast('Informe sua localização primeiro.'); $('#bLoc').click(); return; }
+  const agora = new Date(), meses = (agora.getFullYear() % 100 - nf.aa) * 12 + (agora.getMonth() + 1 - nf.mm), mesTxt = String(nf.mm).padStart(2, '0') + '/20' + String(nf.aa).padStart(2, '0');
+  if (meses > 1 || meses < 0) { toast('Esta nota é de ' + mesTxt + '. Use notas deste mês ou do anterior.'); return; }
+  const ms = mercVis().sort((a,b) => dist(a) - dist(b));
+  if (!ms.length) { toast('Cadastre o mercado primeiro.'); modoMerc(null); return; }
+  const doCnpj = ms.find(m => m.cnpj === nf.cnpj);
+  S.notaLida = nf;
+  $('#notaInfo').innerHTML = '<div class="lbl">CNPJ do emissor</div><div class="nm" style="font-size:18px">' + esc(fmtCnpj(nf.cnpj)) + '</div><div class="muted">Emitida em ' + esc(mesTxt) + (doCnpj ? ' · ' + esc(doCnpj.nome) : '') + '</div><p class="dica" style="margin-top:8px">Os preços que você informar agora saem com o selo <b>Com nota fiscal</b>. Abra a nota para conferir os valores.</p>';
+  $('#notaMerc').innerHTML = ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
+  $('#notaMerc').value = doCnpj ? doCnpj.id : ms[0].id;
+  const a = $('#notaLink'); a.hidden = !nf.url; if (nf.url) a.href = nf.url;
+  abrir('shNota');
+}
+$('#bNotaOk').addEventListener('click', async () => {
+  const mid = $('#notaMerc').value, m = S.merc.get(mid), nf = S.notaLida; if (!m || !nf) return;
+  if (m.cnpj && m.cnpj !== nf.cnpj) { toast('Esse mercado tem outro CNPJ. Escolha o mercado certo.'); return; }
+  if (!m.cnpj && S.podeEscrever !== false) { try { await S.db.doc('mercados/' + mid).update({cnpj: nf.cnpj}); } catch (e) {} }
+  S.nota = {mercadoId: mid, t: Date.now()};
+  fechar($('#shNota')); abrirPreco({mercadoId: mid});
+});
+const notaAtiva = mid => !!(S.nota && S.nota.mercadoId === mid && Date.now() - S.nota.t < 60 * 60e3);
+const lerPreco = t => { t = String(t || '').trim().replace(/[^0-9.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
+function abrirPreco(o = {}){
+  if (!S.logado) { pedirLogin('Entre para informar preços. Assim evitamos preços falsos.'); return; }
+  if (!S.loc) { toast('Informe sua localização primeiro.'); $('#bLoc').click(); return; }
+  const ms = mercVis().sort((a,b) => dist(a) - dist(b));
+  if (!ms.length) { toast('Nenhum mercado a até 30 km. Cadastre o mercado primeiro.'); modoMerc(null); return; }
+  $('#prMerc2').innerHTML = ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
+  $('#prMerc2').value = o.mercadoId && S.merc.has(o.mercadoId) ? o.mercadoId : ms[0].id;
+  $('#tPreco').textContent = notaAtiva($('#prMerc2').value) ? 'Preços da nota fiscal' : 'Informar preço';
+  prSel = o.codigo ? S.prod.get(segId(o.codigo)) || null : null;
+  $('#prVal2').value = ''; limparCampo('#prBusca'); $('#prRes').innerHTML = ''; prConfirma = false;
+  renderPrSel(); abrir('shPreco');
+  setTimeout(() => (prSel ? $('#prVal2') : $('#prBusca')).focus(), 60);
+}
+function renderPrSel(){
+  const el = $('#prSel');
+  el.hidden = !prSel; $('#prBuscaBox').hidden = !!prSel;
+  if (prSel) el.innerHTML = '<div><div class="nm">' + esc(prSel.nome) + '</div><div class="muted">' + esc([prSel.marca, prSel.qtd ? prSel.qtd + ' ' + (prSel.un || '') : ''].filter(Boolean).join(' · ')) + '</div></div><button type="button" class="link" id="bPrTrocar">Trocar</button>';
+  infoPreco();
+}
+function infoPreco(){
+  const el = $('#prInfo'); el.classList.remove('alerta'); prConfirma = false;
+  if (!prSel) { el.textContent = ''; return; }
+  const atual = S.preco.get(segId(prSel.codigo) + '__' + $('#prMerc2').value), md = mediana(precosDe(prSel.codigo));
+  el.textContent = atual ? 'Preço atual aqui: ' + brl(atual.preco) + ' (' + String(atual.data).split('-').reverse().join('/') + ').' : md != null ? 'Ainda sem preço neste mercado. Por perto costuma custar ' + brl(md) + '.' : 'Ainda sem preço por perto. O seu será o primeiro.';
+}
+$('#prSel').addEventListener('click', e => { if (e.target.id === 'bPrTrocar') { prSel = null; renderPrSel(); $('#prBusca').focus(); } });
+$('#prMerc2').addEventListener('change', infoPreco);
+$('#prVal2').addEventListener('input', () => { if (prConfirma) infoPreco(); });
+let tPr = 0, nPr = 0;
+$('#prBusca').addEventListener('input', () => {
+  clearTimeout(tPr); const q = $('#prBusca').value.trim();
+  if (q.length < 2) { $('#prRes').innerHTML = ''; return; }
+  $('#prRes').innerHTML = '<div class="muted">Buscando…</div>';
+  tPr = setTimeout(async () => {
+    const k = ++nPr, r = await buscarCatalogo(q); if (k !== nPr) return;
+    $('#prRes').innerHTML = r.slice(0, 8).map(p => '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div></button>').join('') +
+      '<button type="button" class="link" id="bPrNovo2">' + (r.length ? 'Não é nenhum desses? Cadastrar produto' : 'Nada encontrado. Cadastrar produto') + '</button>';
+  }, 300);
+});
+$('#prRes').addEventListener('click', e => {
+  if (e.target.closest('#bPrNovo2')) { $('#bPrNovo').click(); return; }
+  const b = e.target.closest('.row'); if (!b) return;
+  prSel = S.prod.get(segId(b.dataset.c)); renderPrSel(); $('#prVal2').focus();
+});
+$('#bPrNovo').addEventListener('click', async () => { const q = $('#prBusca').value.trim(), ehCod = /^[0-9]{6,14}$/.test(q); const sug = ehCod ? await buscarExterno(q) : null; voltarPreco = true; abrirModal(ehCod ? q : '', null, sug); if (q && !/^[0-9]+$/.test(q)) $('#pNome').value = q; });
+document.querySelectorAll('[data-informar]').forEach(b => b.addEventListener('click', () => abrirPreco()));
+$('#fPreco2').addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.db) return;
+  if (!prSel) { toast('Escolha o produto.'); $('#prBusca').focus(); return; }
+  const v = lerPreco($('#prVal2').value), mid = $('#prMerc2').value;
+  if (!(v > 0) || v > 100000) { toast('Digite o preço, por exemplo 24,90.'); $('#prVal2').focus(); return; }
+  const md = mediana(precosDe(prSel.codigo));
+  if (md && (v > md * 3 || v < md / 3) && !prConfirma) {
+    prConfirma = true; const el = $('#prInfo'); el.classList.add('alerta');
+    el.textContent = brl(v) + ' está bem longe do comum por perto (' + brl(md) + '). Confira a embalagem e toque em Salvar de novo para confirmar.'; return;
+  }
+  const fonte = notaAtiva(mid) ? 'nota' : 'usuario', atual = S.preco.get(segId(prSel.codigo) + '__' + mid);
+  if (fonte === 'usuario' && atual && FONTE[atual.fonte] && FONTE[atual.fonte][0] === 'ver' && diasDe(atual.data) <= 7 && Math.abs(atual.preco - v) > 0.009 && !prConfirma) {
+    prConfirma = true; const el = $('#prInfo'); el.classList.add('alerta');
+    el.textContent = 'A loja informou ' + brl(atual.preco) + ' ' + quando(atual.data) + '. Se o preço na gôndola é outro, toque em Salvar de novo.'; return;
+  }
+  const b = $('#bPrSalvar'); b.disabled = true; b.textContent = 'Salvando…';
+  try { await salvarPreco(prSel.codigo, mid, v, fonte); if (fonte === 'nota') { toast('Preço da nota salvo. Informe o próximo item.'); abrirPreco({mercadoId: mid}); } else fechar($('#shPreco')); }
+  catch (err) { if (err && err.code === 'permission-denied' && !S.logado) pedirLogin('Entre para informar preços.'); else erroGravar(err); }
+  finally { b.disabled = false; b.textContent = 'Salvar preço'; }
+});
+
+// cadastro de produto
+let sugModal = null, codConfirma = '';
+function abrirModal(cod, editar, sug){
+  if (!S.logado) { pedirLogin('Entre para cadastrar ou corrigir produtos.'); return; }
+  if (!$('#shPreco').hidden) fechar($('#shPreco'));
+  $('#fProd').reset(); $('#pCod').value = cod || ''; $('#pEdit').value = editar ? editar.id : ''; codConfirma = '';
+  $('#pCod').readOnly = !!editar; $('#mdT').textContent = editar ? 'Corrigir produto' : 'Novo produto'; $('#bProdSalvar').textContent = editar ? 'Salvar correção' : 'Salvar produto';
+  if (editar) { $('#pNome').value = editar.nome || ''; $('#pMarca').value = editar.marca || ''; $('#pQtd').value = editar.qtd || ''; $('#pUn').value = editar.un || 'un'; }
+  sugModal = !editar && sug ? sug : null;
+  if (sugModal) { $('#pNome').value = sug.nome || ''; $('#pMarca').value = sug.marca || ''; $('#pQtd').value = sug.qtd || ''; if (sug.un) $('#pUn').value = sug.un; }
+  const ps = $('#pSug'); ps.hidden = !sugModal;
+  ps.textContent = sugModal ? 'Dados sugeridos pelo ' + sug.base + '. Confira com a embalagem e corrija o que estiver diferente antes de salvar.' : '';
+  abrir('modal'); if (cod) setTimeout(() => { $('#pNome').focus(); if (editar || sugModal) $('#pNome').select(); }, 40);
+}
+$('#bNovoProd').addEventListener('click', () => { voltarPreco = false; abrirModal(''); });
+$('#fProd').addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.db) return;
+  const codigo = $('#pCod').value.trim(), id = segId(codigo), edit = $('#pEdit').value;
+  if (!edit && digitoOk(codigo) === false && codConfirma !== codigo) { codConfirma = codigo; toast('O último dígito do código não confere. Confira os números e toque em Salvar de novo.'); $('#pCod').focus(); return; }
+  try {
+    const ex = await S.db.doc('produtos/' + id).get();
+    if (edit) {
+      const dados = {nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, corrigido: hoje(), corrigidoPor: S.uid || '', ...camposBusca($('#pNome').value, $('#pMarca').value)};
+      await S.db.doc('produtos/' + id).update(dados); S.prod.set(id, Object.assign({}, S.prod.get(id), dados)); toast('Produto corrigido. Obrigado!');
+    }
+    else if (ex.exists) toast('Esse código já está cadastrado');
+    else { await S.db.doc('produtos/' + id).set({codigo, nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, criado: Date.now(), por: S.uid || '', origem: 'usuario', ...(sugModal && sugModal.cod === codigo ? {sugeridoPor: sugModal.base} : {}), ...camposBusca($('#pNome').value, $('#pMarca').value)}); toast('Produto cadastrado'); }
+    fechar($('#modal')); S.sel = codigo; await carregarProduto(codigo); if (voltarPreco) { voltarPreco = false; abrirPreco({codigo, mercadoId: $('#prMerc2').value}); } else { renderPainel(); abrir('shProd'); }
+  } catch (err) { erroGravar(err); }
+});
+
+// leitura de código pela câmera (foto)
+// cada botão de código tem um <input type="file"> transparente por cima: o toque vai direto ao seletor do sistema
+let fotoPendente = false;
+function marcarPendente(v){ fotoPendente = v; try { v ? sessionStorage.setItem('lc-foto', String(Date.now())) : sessionStorage.removeItem('lc-foto'); } catch (e) {} }
+async function aoEscolherFoto(inp){
+  const f = inp.files && inp.files[0]; if (!f || inp.dataset.lido === '1') return;
+  inp.dataset.lido = '1'; marcarPendente(false); scanAlvo = inp.dataset.alvo;
+  try { await processarFoto(f); }
+  finally { try { inp.value = ''; } catch (e) {} }   // solta o arquivo da foto assim que a leitura termina
+}
+document.querySelectorAll('input.foto').forEach(inp => {
+  inp.addEventListener('click', () => { inp.value = ''; inp.dataset.lido = ''; marcarPendente(true); });
+  inp.addEventListener('change', () => aoEscolherFoto(inp));
+  inp.addEventListener('input', () => aoEscolherFoto(inp));
+});
+// alguns iPads/iPhones não avisam a página quando a foto volta: confere ao retomar o foco
+const conferirFoto = () => { if (fotoPendente) setTimeout(() => document.querySelectorAll('input.foto').forEach(i => aoEscolherFoto(i)), 400); };
+addEventListener('focus', conferirFoto); document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirFoto(); });
+// se o app recarregou ao voltar da câmera, avisa
+try { const t = +sessionStorage.getItem('lc-foto'); if (t && Date.now() - t < 5 * 60e3) { sessionStorage.removeItem('lc-foto'); setTimeout(() => toast('O app recarregou ao voltar da câmera. Tente escolher a foto pela Fototeca.'), 800); } } catch (e) {}
+// lê código de barras/QR de uma foto: leitor nativo do aparelho quando existe; senão ZXing em várias escalas, recortes e rotações
+async function lerCodigoFoto(file){
+  if ('BarcodeDetector' in window) {
+    let bmp = null;
+    try { const det = new BarcodeDetector({formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']}); bmp = await createImageBitmap(file); const r = await det.detect(bmp); if (r && r[0] && r[0].rawValue) return {texto: r[0].rawValue.trim(), img: bmp, pts: (r[0].cornerPoints || []).map(q => ({x: q.x, y: q.y}))}; } catch (e) {}
+    soltarImg(bmp);
+  }
+  if (!window.ZXing) throw new Error('leitor');
+  let img;
+  try { img = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+  catch (e) { img = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; }); }
+  const W = img.width, H = img.height, Z = ZXing;
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, ['EAN_13','EAN_8','UPC_A','UPC_E','CODE_128','CODE_39','ITF','QR_CODE'].map(f => Z.BarcodeFormat[f]));
+  const reader = new Z.MultiFormatReader(); reader.setHints(hints);
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+  const tentativas = [];
+  for (const max of [1200, 800, 1800]) for (const corte of [1, 0.6, 0.35]) for (const rot of [0, 90]) tentativas.push([max, corte, rot]);
+  for (const [max, corte, rot] of tentativas) {
+    const sw = W * corte, sh = H * corte, sx = (W - sw) / 2, sy = (H - sh) / 2, k = Math.min(1, max / Math.max(sw, sh)) || 1;
+    const dw = Math.round(sw * k), dh = Math.round(sh * k);
+    cv.width = rot ? dh : dw; cv.height = rot ? dw : dh;
+    cx.save(); if (rot) { cx.translate(dh, 0); cx.rotate(Math.PI / 2); }
+    cx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh); cx.restore();
+    try {
+      const res = reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));
+      // converte os pontos do recorte (girado e reduzido) para a foto original
+      const pts = (res.getResultPoints() || []).map(q => { let x = q.getX(), y = q.getY(); if (rot) { const t = x; x = y; y = dh - t; } return {x: sx + x / k, y: sy + y / k}; });
+      cv.width = cv.height = 0;
+      return {texto: res.getText().trim(), img, pts};
+    }
+    catch (e) {}
+    await new Promise(r => setTimeout(r, 0));
+  }
+  cv.width = cv.height = 0; soltarImg(img);
+  throw new Error('nao-lido');
+}
+function digitarCodigo(){
+  const alvo = scanAlvo === 'preco' ? '#prBusca' : scanAlvo === 'prod' ? '#busca' : '#addNome';
+  $(alvo).focus();
+}
+const digitoOk = c => { if (!/^[0-9]{8}$|^[0-9]{12,14}$/.test(c)) return null; const d = c.split('').map(Number), v = d.pop(); let t = 0; d.reverse().forEach((n, i) => t += n * (i % 2 ? 1 : 3)); return (10 - t % 10) % 10 === v; };
+let leitura = null;
+async function processarFoto(f){
+  toast('Foto recebida. Lendo o código…'); clearTimeout(toast.t);
+  let r;
+  try { r = await lerCodigoFoto(f); }
+  catch (err) {
+    toast(err.message === 'leitor' ? 'O leitor não carregou. Digite o código.' : 'Não consegui ler. Fotografe só o código, bem de perto, reto e com luz. Ou digite os números.');
+    digitarCodigo(); return;
+  }
+  $('#toast').hidden = true;
+  const nf = lerNota(r.texto);
+  if (nf || scanAlvo === 'nota') { soltarImg(r.img); r.img = null; if (nf) abrirNota(nf); else toast('Esse código não é de nota fiscal. Fotografe o QR Code no rodapé do cupom.'); return; }
+  const p = await carregarProduto(r.texto);
+  let sug = null;
+  if (!p) { toast('Código fora da base. Procurando em bases abertas…'); clearTimeout(toast.t); sug = await buscarExterno(r.texto); $('#toast').hidden = true; }
+  leitura = {cod: r.texto, p, sug, alvo: scanAlvo};
+  desenharLeitura(r);
+  soltarImg(r.img); r.img = null;   // a foto em si não fica guardada: só a miniatura da tela, apagada ao fechar
+  mostrarLeitura();
+}
+function desenharLeitura(r){
+  const cv = $('#scanCv'), cx = cv.getContext('2d'), W = r.img.width, H = r.img.height, k = Math.min(1, 900 / Math.max(W, H));
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  cx.drawImage(r.img, 0, 0, cv.width, cv.height);
+  const pts = (r.pts || []).map(q => ({x: q.x * k, y: q.y * k}));
+  if (!pts.length) return;
+  let x0 = Math.min(...pts.map(q => q.x)), x1 = Math.max(...pts.map(q => q.x)), y0 = Math.min(...pts.map(q => q.y)), y1 = Math.max(...pts.map(q => q.y));
+  const w = Math.max(x1 - x0, 20), h = y1 - y0;
+  if (h < w * 0.2) { const c = (y0 + y1) / 2, a = w * 0.32; y0 = c - a; y1 = c + a; }   // código de barras: só a linha lida, então dá altura à marcação
+  const pad = Math.max(8, w * 0.06); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.drawImage(r.img, x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k, x0, y0, x1 - x0, y1 - y0);
+  cx.lineWidth = Math.max(3, cv.width / 160); cx.strokeStyle = '#22c55e'; cx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  if (h < w * 0.2) { cx.beginPath(); cx.moveTo(pts[0].x, pts[0].y); cx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y); cx.strokeStyle = 'rgba(34,197,94,.9)'; cx.lineWidth = 2; cx.stroke(); }
+}
+function mostrarLeitura(){
+  const {cod, p, sug, alvo} = leitura, ok = digitoOk(cod);
+  $('#scanCod').textContent = cod;
+  $('#scanValido').textContent = ok === true ? '✓ código válido' : ok === false ? 'dígito verificador não confere: confira os números' : '';
+  $('#scanProd').innerHTML = p ? '<div class="lbl">Produto com este código na base</div><div class="nm" style="font-size:18px">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ')) + '</div>'
+    : sug ? '<div class="lbl">Encontrado no ' + esc(sug.base) + '</div><div class="nm" style="font-size:18px">' + esc(sug.nome) + '</div><div class="muted">' + esc([sug.marca, sug.qtd ? sug.qtd + ' ' + (sug.un || '') : ''].filter(Boolean).join(' · ')) + '</div><div class="muted" style="margin-top:4px">Ainda não está na base do Prezzino. Confira os dados e cadastre para todos verem.</div>'
+    : '<div class="muted">Este código ainda não está na base. Cadastre o produto: assim ele fica disponível para todos.</div>';
+  $('#bScanOk').textContent = !p ? (sug ? 'Conferir e cadastrar' : 'Cadastrar este produto') : alvo === 'lista' ? 'Adicionar à lista' : alvo === 'preco' ? 'Usar este produto' : 'Ver preços';
+  $('#bScanErrado').hidden = !p || S.podeEscrever === false;
+  $('#fotoDeNovo').dataset.alvo = alvo;
+  if ($('#shScan').hidden) abrir('shScan');
+}
+$('#bScanOk').addEventListener('click', () => {
+  const {cod, p, sug, alvo} = leitura; fechar($('#shScan'));
+  if (!p) { voltarPreco = alvo === 'preco'; abrirModal(cod, null, sug); return; }
+  if (alvo === 'preco') { prSel = p; if ($('#shPreco').hidden) abrirPreco({codigo: p.codigo}); else { renderPrSel(); $('#prVal2').focus(); } }
+  else if (alvo === 'lista') addItem(nomeProd(p), p.codigo, 1);
+  else { S.sel = p.codigo; renderPainel(); abrir('shProd'); }
+});
+$('#bScanErrado').addEventListener('click', () => { const {p, alvo} = leitura; fechar($('#shScan')); voltarPreco = alvo === 'preco'; abrirModal(p.codigo, p); });
+
+// dados: só o necessário para a localização do usuário
+function okDados(snap){ if (!snap.metadata.fromCache) { clearTimeout(okDados.t); aviso(''); } }
+function erroDados(err){ clearTimeout(okDados.t); aviso('Não foi possível ler os dados agora (' + err.code + ').'); }
+const esperar = () => { clearTimeout(okDados.t); okDados.t = setTimeout(() => aviso('Os dados ainda não chegaram. O app continua tentando.'), 10000); };
+let subMerc = null, subPrecos = [], chavePrecos = null;
+const pedidos = new Set();
+// mercados: caixa de ±30 km em volta do usuário (filtro no banco); a distância exata é conferida no aparelho
+function assinarMercados(){
+  if (subMerc) { subMerc(); subMerc = null; }
+  S.merc.clear();
+  if (!S.db || !S.loc) { atualizarPrecos(); render(); return; }
+  const dLat = LIMITE_KM / 110.574 + 0.01, dLng = LIMITE_KM / (111.320 * Math.cos(S.loc.lat * Math.PI / 180)) + 0.01;
+  esperar();
+  subMerc = S.db.collection('mercados')
+    .where('lat', '>=', S.loc.lat - dLat).where('lat', '<=', S.loc.lat + dLat)
+    .limit(2000)
+    .onSnapshot(snap => { S.merc.clear(); for (const d of snap.docs) { const v = d.data(); if (Math.abs((v.lng || 0) - S.loc.lng) <= dLng) S.merc.set(d.id, Object.assign({id: d.id}, v)); } okDados(snap); atualizarPrecos(); render(); }, erroDados);
+}
+// preços: só dos mercados a até 30 km e dos últimos 90 dias (filtro no banco)
+function atualizarPrecos(){
+  const ids = mercVis().map(m => m.id).sort(), k = ids.join(',');
+  if (k === chavePrecos) return;
+  chavePrecos = k; subPrecos.forEach(u => u()); subPrecos = []; S.preco.clear();
+  const lim = new Date(Date.now() - 90*864e5).toISOString().slice(0,10);
+  for (let i = 0; i < ids.length; i += 30) {
+    const parte = ids.slice(i, i + 30);
+    subPrecos.push(S.db.collection('precos').where('mercadoId', 'in', parte).limit(3000).onSnapshot(snap => {
+      for (const [id, p] of S.preco) if (parte.includes(p.mercadoId)) S.preco.delete(id);
+      for (const d of snap.docs) { const v = d.data(); if ((v.data || '') >= lim) S.preco.set(d.id, Object.assign({id: d.id}, v)); }
+      carregarProdutos([...new Set([...S.preco.values()].map(p => p.codigo))]);
+      render();
+    }, erroDados));
+  }
+}
+// produtos: só os que aparecem nos preços por perto, buscados pelo código
+async function carregarProdutos(cods){
+  const falta = cods.filter(c => !S.prod.has(segId(c)) && !pedidos.has(c)); if (!falta.length || !S.db) return;
+  falta.forEach(c => pedidos.add(c));
+  for (let i = 0; i < falta.length; i += 30) {
+    try { const snap = await S.db.collection('produtos').where('codigo', 'in', falta.slice(i, i + 30)).get(); for (const d of snap.docs) S.prod.set(d.id, Object.assign({id: d.id}, d.data())); }
+    catch (e) { falta.slice(i, i + 30).forEach(c => pedidos.delete(c)); }
+  }
+  render();
+}
+// código fora da base: consulta as bases abertas Open Food Facts, Open Beauty Facts e Open Products Facts (licença ODbL).
+// Só sugere: nada é gravado sem o usuário conferir e salvar o cadastro. Se a consulta falhar ou demorar, segue sem sugestão.
+const BASES = [['Open Food Facts','https://world.openfoodfacts.org'],['Open Beauty Facts','https://world.openbeautyfacts.org'],['Open Products Facts','https://world.openproductsfacts.org']];
+const cacheExt = new Map();
+function lerQtd(q){
+  const m = String(q || '').toLowerCase().replace(',', '.').match(/([0-9]+(?:\.[0-9]+)?)\s*(kg|g|gr|mg|l|lt|litros?|ml|cl|un|unidades?|rolos?)\b/);
+  if (!m) return {qtd: '', un: ''};
+  let v = parseFloat(m[1]), u = m[2];
+  if (u === 'gr') u = 'g'; else if (u === 'mg') { v = v / 1000; u = 'g'; } else if (u === 'cl') { v = v * 10; u = 'ml'; }
+  else if (/^l/.test(u)) u = 'L'; else if (/^(un|rolo)/.test(u)) u = 'un';
+  return {qtd: String(+v.toFixed(3)).replace('.', ','), un: u};
+}
+async function umaBase([base, url], cod){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(url + '/api/v2/product/' + encodeURIComponent(cod) + '.json?fields=code,product_name_pt,product_name,brands,quantity', {signal: ctl.signal});
+    if (!r.ok) return null;
+    const j = await r.json(), p = j && j.status === 1 && j.product;
+    if (!p) return null;
+    const nome = String(p.product_name_pt || p.product_name || '').trim().slice(0, 120);
+    if (!nome) return null;
+    return Object.assign({cod, base, nome, marca: String(p.brands || '').split(',')[0].trim().slice(0, 60)}, lerQtd(p.quantity));
+  } catch (e) { return null; }
+  finally { clearTimeout(t); }
+}
+async function buscarExterno(cod){
+  cod = String(cod || '').trim();
+  if (digitoOk(cod) !== true) return null;
+  if (cacheExt.has(cod)) return cacheExt.get(cod);
+  const res = await Promise.all(BASES.map(b => umaBase(b, cod)));
+  const achou = res.find(Boolean) || null;
+  cacheExt.set(cod, achou);
+  return achou;
+}
+async function carregarProduto(cod){
+  const id = segId(cod); if (S.prod.has(id)) return S.prod.get(id);
+  try { const d = await S.db.doc('produtos/' + id).get(); if (d.exists) { const v = Object.assign({id: d.id}, d.data()); S.prod.set(id, v); return v; } } catch (e) {}
+  return null;
+}
+// ===== Firebase: banco, login sem conta (an\u00f4nimo) e login com Google ou e-mail =====
+let auth = null, subsUser = [];
+function pararUser(){ subsUser.forEach(u => { try { u(); } catch (e) {} }); subsUser = []; }
+function assinarUsuario(){
+  pararUser(); const db = S.db, uid = S.uid;
+  S.itens.clear(); S.compras = []; S.alertas.clear(); S.leads = []; S.eventos = [];
+  subsUser.push(db.collection('data/users/' + uid).onSnapshot(snap => { S.itens.clear(); for (const d of snap.docs) S.itens.set(d.id, Object.assign({id: d.id}, d.data())); okDados(snap); render(); }, erroDados));
+  if (S.logado) {
+    subsUser.push(db.collection('data/users/' + uid + '/lists/compras').orderBy('criado', 'desc').limit(60).onSnapshot(snap => { S.compras = snap.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => {}));
+    subsUser.push(db.collection('data/users/' + uid + '/lists/alertas').onSnapshot(snap => { S.alertas.clear(); for (const d of snap.docs) S.alertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.alertas.values()].map(a => a.codigo)); render(); }, () => {}));
+  }
+  if (S.canEdit) {
+    subsUser.push(db.collection('interesse').limit(200).onSnapshot(snap => { S.leads = snap.docs.map(d => d.data()).sort((a,b) => (b.criado || 0) - (a.criado || 0)); render(); }, () => {}));
+    subsUser.push(db.collection('eventos').where('dia', '>=', somaDias(-30)).limit(2000).onSnapshot(snap => { S.eventos = snap.docs.map(d => d.data()); render(); }, () => {}));
+  }
+}
+async function aoMudarConta(u){
+  if (!u) { try { await auth.signInAnonymously(); } catch (e) { clearTimeout(okDados.t); aviso('N\u00e3o foi poss\u00edvel conectar (' + (e.code || 'erro') + '). Confira a internet ou a configura\u00e7\u00e3o do Firebase.'); } return; }
+  const pd = (u.providerData || [])[0] || {};
+  S.uid = u.uid; S.logado = !u.isAnonymous; S.conta = S.logado ? (u.displayName || pd.displayName || u.email || pd.email || 'Sua conta') : null;
+  S.canEdit = false;
+  if (S.logado) { try { S.canEdit = (await S.db.doc('admins/' + u.uid).get()).exists; } catch (e) {} }
+  assinarUsuario(); render();
+}
+(async () => {
+  esperar();
+  const cfg = window.LC_FIREBASE;
+  if (!window.firebase || !cfg || !cfg.apiKey || /COLE/i.test(cfg.apiKey)) { clearTimeout(okDados.t); aviso('Falta configurar o Firebase no arquivo config.js. Veja o LEIAME.'); return; }
+  firebase.initializeApp(cfg);
+  const db = firebase.firestore();
+  try { await db.enablePersistence({synchronizeTabs: true}); } catch (e) {}
+  S.db = db; auth = firebase.auth();
+  db.collection('patrocinio').where('ativo', '==', true).limit(500).onSnapshot(snap => { S.patro.clear(); for (const d of snap.docs) S.patro.set(d.id, d.data()); render(); }, () => {});
+  db.collection('ofertas').where('ate', '>=', hoje()).limit(300).onSnapshot(snap => { S.ofertas.clear(); for (const d of snap.docs) S.ofertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.ofertas.values()].map(o => o.codigo)); render(); }, () => {});
+  assinarMercados();
+  auth.onAuthStateChanged(aoMudarConta);
+  render();
+})();
+
+// ===== tela de login =====
+function pedirLogin(motivo){ const p = $('#loginMotivo'); p.textContent = motivo || ''; p.hidden = !motivo; abrir('shLogin'); }
+const msgAuth = c => ({'auth/invalid-email': 'E-mail inv\u00e1lido.', 'auth/missing-password': 'Digite a senha.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Este e-mail j\u00e1 tem conta. Toque em Entrar.', 'auth/popup-closed-by-user': 'Login cancelado.', 'auth/cancelled-popup-request': 'Login cancelado.', 'auth/popup-blocked': 'O navegador bloqueou a janela de login. Tente de novo.', 'auth/network-request-failed': 'Sem conex\u00e3o. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.', 'auth/unauthorized-domain': 'Este endere\u00e7o ainda n\u00e3o est\u00e1 autorizado no Firebase (veja o LEIAME).', 'auth/operation-not-allowed': 'Este tipo de login n\u00e3o est\u00e1 ativado no Firebase.'}[c] || 'N\u00e3o foi poss\u00edvel entrar (' + (c || 'erro') + ').');
+// leva a lista feita sem conta para a conta em que a pessoa entrou
+async function levarLista(itens){ if (!itens.length || !auth.currentUser) return; const col = S.db.collection('data/users/' + auth.currentUser.uid); for (const it of itens) { try { await col.add({nome: it.nome, codigo: it.codigo || null, qtd: it.qtd || 1, marcado: !!it.marcado, criado: it.criado || Date.now()}); } catch (e) {} } }
+function aposEntrar(){ fechar($('#shLogin')); toast('Pronto! Voc\u00ea entrou.'); }
+const dadosEmail = () => { const e = $('#lgEmail').value.trim(), p = $('#lgSenha').value; if (!e) { toast('Digite seu e-mail.'); $('#lgEmail').focus(); return null; } if (p.length < 6) { toast('A senha precisa de pelo menos 6 caracteres.'); $('#lgSenha').focus(); return null; } return [e, p]; };
+$('#bGoogle').addEventListener('click', async () => {
+  if (!auth) return; const u = auth.currentUser, itens = u && u.isAnonymous ? [...S.itens.values()] : [], prov = new firebase.auth.GoogleAuthProvider();
+  try {
+    if (u && u.isAnonymous) {
+      try { await u.linkWithPopup(prov); await aoMudarConta(auth.currentUser); }
+      catch (e) { if (e.code === 'auth/credential-already-in-use' && e.credential) { await auth.signInWithCredential(e.credential); await levarLista(itens); } else throw e; }
+    } else await auth.signInWithPopup(prov);
+    aposEntrar();
+  } catch (e) { toast(msgAuth(e.code)); }
+});
+$('#fEmail').addEventListener('submit', async e => {
+  e.preventDefault(); if (!auth) return; const d = dadosEmail(); if (!d) return;
+  const u = auth.currentUser, itens = u && u.isAnonymous ? [...S.itens.values()] : [];
+  try { await auth.signInWithEmailAndPassword(d[0], d[1]); await levarLista(itens); aposEntrar(); } catch (err) { toast(msgAuth(err.code)); }
+});
+$('#bCriar').addEventListener('click', async () => {
+  if (!auth) return; const d = dadosEmail(); if (!d) return; const u = auth.currentUser;
+  try {
+    if (u && u.isAnonymous) { await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(d[0], d[1])); await aoMudarConta(auth.currentUser); }
+    else await auth.createUserWithEmailAndPassword(d[0], d[1]);
+    aposEntrar();
+  } catch (err) { toast(msgAuth(err.code)); }
+});
+$('#bEsqueci').addEventListener('click', async () => {
+  const em = $('#lgEmail').value.trim(); if (!em) { toast('Digite seu e-mail acima.'); $('#lgEmail').focus(); return; }
+  try { await auth.sendPasswordResetEmail(em); toast('Enviamos um link para redefinir a senha.'); } catch (err) { toast(msgAuth(err.code)); }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-login]')) { pedirLogin(''); return; }
+  if (e.target.id === 'bSair' && auth) { auth.signOut(); toast('Voc\u00ea saiu da conta.'); return; }
+  if (e.target.id === 'bSeed') carregarSeed();
+});
+// carga inicial (s\u00f3 administradores): grava produtos, mercados e pre\u00e7os do arquivo seed.json
+async function carregarSeed(){
+  if (!S.canEdit) return;
+  if (!carregarSeed.ok) { carregarSeed.ok = true; toast('Toque de novo para confirmar a carga de produtos, mercados e pre\u00e7os iniciais.'); return; }
+  carregarSeed.ok = false;
+  try {
+    const d = await (await fetch('seed.json', {cache: 'no-store'})).json(); let n = 0, tot = 0;
+    for (const k of ['produtos', 'mercados', 'precos']) tot += Object.keys(d[k] || {}).length;
+    for (const col of ['produtos', 'mercados', 'precos']) {
+      const ent = Object.entries(d[col] || {});
+      for (let i = 0; i < ent.length; i += 400) {
+        const batch = S.db.batch();
+        for (const [id, v] of ent.slice(i, i + 400)) batch.set(S.db.collection(col).doc(id), v, {merge: true});
+        await batch.commit(); n += Math.min(400, ent.length - i); toast('Gravando ' + n + ' de ' + tot + '\u2026'); clearTimeout(toast.t);
+      }
+    }
+    toast('Dados iniciais carregados: ' + n + ' registros.');
+  } catch (e) { erroGravar(e); }
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+renderSeg(); render();
+}
+</script>
+</body>
+</html>
+
+</body></html>

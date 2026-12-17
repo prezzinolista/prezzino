@@ -1,0 +1,93 @@
+# Prezzino — como colocar no ar
+
+Tempo estimado: 30 a 40 minutos, num computador (Mac, Windows ou Linux). Tudo é gratuito para o piloto.
+
+O app tem duas partes:
+- **Firebase (Google):** guarda produtos, mercados, preços e as listas, e cuida do login.
+- **GitHub Pages:** hospeda o app e dá o endereço que as pessoas abrem no celular.
+
+---
+
+## 1. Criar o projeto no Firebase
+
+1. Entre em https://console.firebase.google.com com sua conta Google.
+2. **Criar um projeto** › nome `prezzino` › pode desativar o Google Analytics › **Criar projeto**.
+
+## 2. Criar o banco de dados (Firestore)
+
+1. No menu da esquerda: **Criação › Firestore Database › Criar banco de dados**.
+2. Local: **southamerica-east1 (São Paulo)**. Modo: **produção**.
+3. Abra a aba **Regras**, apague o que estiver lá, cole todo o conteúdo do arquivo `firestore.rules` e toque em **Publicar**.
+
+## 3. Ligar o login
+
+1. **Criação › Authentication › Vamos começar**.
+2. Na aba **Método de login**, ative três opções:
+   - **Anônimo** (é o que deixa usar o app sem conta)
+   - **E-mail/senha**
+   - **Google** (escolha seu e-mail como e-mail de suporte)
+
+## 4. Pegar a configuração do app
+
+1. Clique na engrenagem ao lado de **Visão geral do projeto › Configurações do projeto**.
+2. Em **Seus apps**, clique no ícone **</>** (Web), dê o apelido `prezzino` e registre. Não precisa marcar Hosting.
+3. Copie o bloco `firebaseConfig` que aparece e cole os valores no arquivo `config.js`, no lugar de `COLE_AQUI`, `SEU-PROJETO` etc. Salve o arquivo.
+
+## 5. Publicar no GitHub Pages
+
+1. Crie uma conta em https://github.com (o nome de usuário entra no endereço do app).
+2. Clique em **New repository** › nome `prezzino` › **Public** › **Create repository**.
+3. Na página do repositório vazio, clique em **uploading an existing file**.
+4. Arraste **todos os arquivos e a pasta `icons`** desta pasta (inclusive o `config.js` já preenchido) e clique em **Commit changes**.
+   - O arquivo `.nojekyll` pode não aparecer no seu computador por começar com ponto; não tem problema.
+5. Vá em **Settings › Pages**. Em **Source**, escolha **Deploy from a branch**, branch **main**, pasta **/ (root)** › **Save**.
+6. Em 1 ou 2 minutos o app estará em: `https://SEU-USUARIO.github.io/prezzino/`
+
+## 6. Autorizar o endereço no Firebase
+
+1. No Firebase: **Authentication › Configurações › Domínios autorizados › Adicionar domínio**.
+2. Adicione `SEU-USUARIO.github.io`. Sem isso, o login com Google não funciona.
+
+## 7. Tornar-se administrador e carregar os dados iniciais
+
+1. Abra o app no endereço do passo 5 e entre com sua conta (aba **Mais › Entrar**).
+2. Em **Mais › Sua conta › Dados técnicos**, copie o **Código de usuário**.
+3. No Firebase: **Firestore Database › Dados › Iniciar coleção**:
+   - ID da coleção: `admins`
+   - ID do documento: cole o seu código de usuário
+   - Adicione um campo `nome` (string) com seu nome › **Salvar**.
+4. Recarregue o app. Na aba **Mais** aparece o **Painel do piloto**.
+5. Toque em **Carregar dados iniciais** (duas vezes, para confirmar). Isso grava os 438 produtos, 104 mercados e 385 preços que estavam na versão anterior.
+
+Para dar acesso de administrador a outra pessoa, repita o passo 3 com o código dela.
+
+## 8. Instalar no celular
+
+- **iPhone:** abra o endereço no Safari › Compartilhar › **Adicionar à Tela de Início**.
+- **Android:** abra no Chrome › três pontos › **Instalar app**.
+
+---
+
+## Para atualizar o app depois
+
+No GitHub, abra o repositório, arraste o arquivo novo (por exemplo, `index.html`) com **Add file › Upload files** e faça o commit. O app se atualiza sozinho na próxima vez que for aberto.
+
+## O que muda em relação à versão dentro do Claude
+
+- Ninguém precisa de conta no Claude. A lista funciona na hora, sem cadastro.
+- Para informar preços, cadastrar produtos ou mercados, guardar histórico e criar alertas, a pessoa entra com Google ou e-mail.
+- O GPS funciona de verdade.
+- Quando um código de barras não está na base, o app consulta a Open Food Facts e sugere nome e marca.
+- O app funciona sem internet com o que já foi carregado e pode ser instalado na tela inicial.
+
+## Segurança (arquivo `firestore.rules`)
+
+- Qualquer pessoa pode ver produtos, mercados e preços.
+- Só quem entrou com conta grava preços, e só com valor válido. O selo "Verificado pela loja" só a equipe (administradores) consegue dar.
+- A lista, o histórico e os alertas de cada pessoa só ela vê.
+- Pedidos de parceria e estatísticas só a equipe vê.
+- As chaves do `config.js` não são segredo; quem protege os dados são essas regras.
+
+## Limites do plano gratuito do Firebase
+
+O plano gratuito (Spark) tem uma cota diária de leituras e gravações que sobra para um piloto. Se um dia ela acabar, o app avisa e volta a funcionar no dia seguinte. Acompanhe em **Firestore Database › Uso**.
