@@ -1078,45 +1078,62 @@ async function candidatos(item, cnpj){
 let notaItens = null, notaFoto = null, ctxFoto = null;
 // leitura dos itens a partir do texto reconhecido na foto do cupom (OCR) — tolerante a erros de leitura
 function lerCupom(texto){
-  const num = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isFinite(v) ? v : null; };
   const ean = c => { if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false; const d = c.split('').map(Number), k = d.pop(); let s = 0; d.reverse().forEach((x, i) => s += x * (i % 2 ? 1 : 3)); return (10 - s % 10) % 10 === k; };
   const TROCA = {O: '0', o: '0', D: '0', Q: '0', I: '1', l: '1', i: '1', j: '1', '|': '1', '!': '1', Z: '2', z: '2', S: '5', s: '5', B: '8', G: '6', T: '7', '?': '7'};
+  const digitos = w => w.split('').map(ch => /\d/.test(ch) ? ch : (TROCA[ch] || '')).join('');
   // conserta um código de barras lido com letras no lugar de números, conferindo o dígito verificador
   function codigo(bruto){
-    const c = bruto.replace(/\s/g, '');
-    const base = c.split('').map(ch => /\d/.test(ch) ? ch : (TROCA[ch] || '?')).join('');
+    const c = bruto.replace(/\s/g, ''), base = c.split('').map(ch => /\d/.test(ch) ? ch : (TROCA[ch] || '?')).join('');
     if (!base.includes('?') && ean(base)) return base;
     const lista = base.includes('?') ? '0123456789'.split('').map(d => base.replace(/\?/g, d)) : [];
     return lista.find(ean) || (/^\d+$/.test(base) ? base : '');
   }
+  const UN = 'UN|UND|UNID|KG|K\\w?G|GF|CX|PC|PCT|LT|FD|DZ|BD|SC|PT|L';
+  const reQtd = new RegExp('(?:^|\\s)([\\dSGOIlB]{1,4}(?:[.,]\\d{1,3}|\\s\\d{3})?)?\\s?(' + UN + ')(?=\\s|$)', 'gi');
+  // valores em dinheiro: aceita "3,29", "3.29", "19/99", "1499" (vírgula apagada) e "258 81"
+  function valores(txt){
+    const tk = txt.split(/\s+/).map(w => w.replace(/^[(\[{—–-]+|[)\]}]+$/g, '')).map(w => /\d/.test(w) && /^[\dOoIl|!SBGº,./]+$/.test(w) ? w.replace(/[Oo]/g, '0').replace(/[Il|!]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/G/g, '6').replace(/º/g, '') : w);
+    const out = [];
+    for (let i = 0; i < tk.length; i++) {
+      const w = tk[i], nx = tk[i + 1] || '';
+      let m;
+      if ((m = w.match(/^(\d{1,3}(?:\.\d{3})*|\d{1,5})[,./](\d{2})$/))) out.push(+(m[1].replace(/\./g, '') + '.' + m[2]));
+      else if (/^\d{1,4}$/.test(w) && /^\d{2}$/.test(nx)) { out.push(+(w + '.' + nx)); i++; }
+      else if (/^\d{3,6}$/.test(w)) out.push(+w / 100);
+    }
+    return out.filter(v => v > 0 && v < 100000);
+  }
   const linhas = String(texto || '').split(/\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const blocos = [];
-  // começo de item: (nº do item) + código com 6 a 14 caracteres quase todos números + descrição
-  const inicio = /^(?:\S{1,5}\s+)?([0-9OoIlijSZBDQ|!?]{6,14})\s+([A-Za-zÀ-ú].{2,})$/;
+  // começo de item: (lixo/nº do item) + código de barras + descrição; ou nº do item + código interno curto
+  const inicio = /^(?:\S{1,5}\s+){0,2}?([0-9OoIlijSZBDQ|!?]{6,14}(?:\s\d{6,7})?)\s+([A-Za-zÀ-ú].{2,})$/, curto = /^(?:\S{1,4}\s+)?\d{3}\s+(\d{3,6})\s+([A-Za-zÀ-ú].{2,})$/;
   for (const l of linhas) {
-    const m = l.match(inicio);
-    if (m && (m[1].match(/\d/g) || []).length >= m[1].length - 2) blocos.push({cod: m[1], nome: m[2], resto: []});
-    else if (blocos.length && !/TOTAL|PAGAR|PAGAMENTO|TROCO|CART[AÃ]O|DINHEIRO|PIX/i.test(l)) blocos[blocos.length - 1].resto.push(l);
-    else if (blocos.length) blocos[blocos.length - 1].fim = true;
+    const m = l.match(inicio) || l.match(curto);
+    if (m && (m[1].match(/\d/g) || []).length >= m[1].replace(/\s/g, '').length - 2) blocos.push({cod: m[1], nome: m[2], resto: []});
+    else if (blocos.length && /TOTAL|PAGAR|PAGAMENTO|TROCO|CART[AÃ]O|DINHEIRO|PIX/i.test(l)) break;
+    else if (blocos.length) blocos[blocos.length - 1].resto.push(l);
   }
-  const UN = 'UN|UND|UNID|KG|GF|CX|PC|PCT|LT|FD|DZ|BD|SC|PT|L';
   const itens = [];
   for (const b of blocos) {
-    // a descrição pode terminar com quantidade e valores, quando o cupom põe tudo numa linha só
-    const resto = b.resto.filter(l => !/DESCONTO|ACR[EÉ]SCIMO/i.test(l)), iv = resto.findIndex(l => /\d\s?[,.]\s?\d{2}(?!\d)/.test(l));
-    let nome = b.nome, linhaValores = (iv >= 0 ? resto.slice(0, iv + 1) : resto).join(' ');
-    const fimNome = nome.match(new RegExp('^(.*)\\s+(\\d{1,4}(?:[.,]\\d{1,3})?\\s*(?:' + UN + ')\\b.*)$', 'i'));
-    if (fimNome && /\d[.,]\d{2}/.test(fimNome[2])) { nome = fimNome[1]; linhaValores = fimNome[2] + ' ' + linhaValores; }
-    nome = nome.replace(/[^A-Za-zÀ-ú0-9 .,/%-]+.*$/, '').replace(/\s+[a-z]{1,3}\s*[,.]?$/, '').replace(/[\s,.-]+$/, '').trim();
-    linhaValores = linhaValores.replace(/\S+/g, w => /\d/.test(w) && /[,.]/.test(w) && /^[\dOoIl!|S,.º]+$/.test(w) ? w.replace(/[Oo]/g, '0').replace(/[Il!|]/g, '1').replace(/S/g, '5').replace(/º/g, '') : w);
-    const valores = [...linhaValores.matchAll(/(\d{1,4}(?:\.\d{3})*)\s?[,.]\s?(\d{2})(?!\d|%)/g)].map(m => num(m[1] + ',' + m[2])).filter(v => v > 0);
-    const qm = linhaValores.match(new RegExp('(?:^|\\s)(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(' + UN + ')\\s+(?:R\\$\\s*)?\\d+\\s?[.,]\\s?\\d{2}', 'i')) || linhaValores.match(new RegExp('(?:^|\\s)(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(' + UN + ')\\b', 'i'));
-    let q = qm ? num(qm[1]) : null, un = qm ? qm[2].toUpperCase() : 'UN', v = null, tot = null;
-    const vs = qm ? valores.filter(x => x !== q) : valores;
-    if (vs.length >= 2) { v = vs[0]; tot = vs[vs.length - 1]; if (!q || Math.abs(q * v - tot) > Math.max(0.06, tot * 0.02)) { const r = tot / v; if (Math.abs(r - Math.round(r)) < 0.02 && Math.round(r) >= 1) q = Math.round(r); else if (!q) q = 1; } }
-    else if (vs.length === 1) { v = vs[0]; tot = v * (q || 1); }
-    if (!v || !/[A-Za-zÀ-ú]{3}/.test(nome)) continue;
-    itens.push({nome: nome.slice(0, 90), codigo: codigo(b.cod), qtd: q || 1, un, vUnit: Math.round(v * 100) / 100, vTotal: tot, conferir: !(tot && Math.abs((q || 1) * v - tot) <= Math.max(0.06, tot * 0.02))});
+    const resto = b.resto.filter(l => !/DESCONTO|ACR[EÉ]SCIMO/i.test(l));
+    const temValor = l => valores(l).length > 0;
+    // os valores podem estar no fim da própria linha (cupom de uma linha) ou na(s) linha(s) de baixo
+    let nome = b.nome, tail = '';
+    const ms = [...nome.matchAll(reQtd)].filter(m => temValor(nome.slice(m.index + m[0].length)));
+    if (ms.length) { const m = ms[ms.length - 1]; tail = nome.slice(m.index); nome = nome.slice(0, m.index); }
+    else { const iv = resto.findIndex(temValor); if (iv < 0) continue; tail = resto.slice(0, iv + 1).join(' '); }
+    const mq = [...tail.matchAll(reQtd)].filter(m => temValor(tail.slice(m.index + m[0].length)))[0];
+    let q = null, un = 'UN', depois = tail;
+    if (mq) { un = /^K\w?G$/i.test(mq[2]) ? 'KG' : mq[2].toUpperCase(); depois = tail.slice(mq.index + mq[0].length); if (mq[1]) { const d = mq[1].replace(/\s(\d{3})$/, ',$1'); q = parseFloat(d.split(/[.,]/).map(digitos).join('.')) || null; } }
+    const vs = valores(depois);
+    if (!vs.length) continue;
+    let v = vs.length >= 2 ? vs[vs.length - 2] : vs[0], tot = vs[vs.length - 1];
+    const bate = (q, v) => Math.abs(q * v - tot) <= (Number.isInteger(q) ? 0.005 : 0.02);
+    if (!q || !bate(q, v)) { const r = tot / v; if (Math.abs(r - Math.round(r)) < 0.02 && Math.round(r) >= 1 && un !== 'KG') q = Math.round(r); }
+    if (!q) q = 1;
+    nome = nome.replace(/\s+[^A-Za-zÀ-ú0-9]+$/, '').replace(/[^A-Za-zÀ-ú0-9 .,/%-]+.*$/, '').replace(/\s+[a-z]{1,3}\s*[,.]?$/, '').replace(/[\s,.—–-]+$/, '').trim();
+    if (!/[A-Za-zÀ-ú]{3}/.test(nome)) continue;
+    itens.push({nome: nome.slice(0, 90), codigo: codigo(b.cod), qtd: q, un, vUnit: Math.round(v * 100) / 100, vTotal: tot, conferir: vs.length < 2 || !bate(q, v)});
   }
   return itens;
 }
@@ -1196,8 +1213,9 @@ async function mostrarItens(mid, cnpj, itens){
 function renderItens(){
   if (!notaItens) return;
   $('#itensLista').innerHTML = '<p class="dica" style="margin:0 0 6px">Confira o produto e o preço de cada item. Os preços saem com o selo <b>Com nota fiscal</b>, e o app lembra suas escolhas para as próximas notas desta loja.</p>' + notaItens.itens.map((it, i) => {
-    const top = it.cands[0], pre = top && top.s >= 3 ? top.p.codigo : '';
-    const novo = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo) && !it.cands.some(c => c.p.codigo === it.codigo);
+    const top = it.cands[0], novo = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo) && !it.cands.some(c => c.p.codigo === it.codigo);
+    // com código de barras válido e fora da base, o produto exato (novo) vale mais que um parecido
+    const pre = top && (top.s >= 90 || (!novo && top.s >= 3)) ? top.p.codigo : '';
     return '<div class="itn' + (pre || novo ? ' ok' : '') + '"><div class="t"><span>' + esc(it.nome) + (it.qtd > 1 ? ' <span class="muted">· ' + esc(String(it.qtd).replace('.', ',')) + ' ' + esc((it.un || 'un').toLowerCase()) + '</span>' : '') + '</span><input class="pz" inputmode="decimal" data-pz="' + i + '" value="' + esc((it.vUnit || 0).toFixed(2).replace('.', ',')) + '" aria-label="Preço de ' + esc(it.nome) + (it.un && it.un !== 'UN' ? ' por ' + esc(it.un.toLowerCase()) : '') + '"></div>' + (it.conferir ? '<div class="avs">Confira o preço: a leitura ficou incerta.</div>' : '') +
       '<select data-i="' + i + '" aria-label="Produto para ' + esc(it.nome) + '"><option value="">Não salvar este item</option>' +
       it.cands.map(c => '<option value="' + esc(c.p.codigo) + '"' + (c.p.codigo === pre ? ' selected' : '') + '>' + esc(nomeProd(c.p)) + '</option>').join('') +
