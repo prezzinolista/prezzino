@@ -4,28 +4,43 @@ service cloud.firestore {
     // pessoa com conta (Google ou e-mail); o uso sem conta é "anônimo"
     function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     // administradores: quem tem um documento em /admins com o próprio código de usuário
+    // conta identificada: entrou com Google ou confirmou o e-mail pelo link
+    function identificado() { return logado() && (request.auth.token.firebase.sign_in_provider == 'google.com' || request.auth.token.email_verified == true); }
+    // toda alteração de mercado ou produto leva a assinatura de quem alterou
+    function assinado() { return request.resource.data.editadoPor == request.auth.uid && request.resource.data.editadoEm is number; }
     function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function texto(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
 
     match /produtos/{id} {
       allow read: if true;
-      allow create, update: if admin() || (logado() && texto(request.resource.data.nome, 160) && request.resource.data.codigo is string);
+      allow create, update: if admin() || (identificado() && assinado() && texto(request.resource.data.nome, 160) && request.resource.data.codigo is string);
       allow delete: if admin();
     }
     match /mercados/{id} {
       allow read: if true;
-      allow create, update: if admin() || (logado() && texto(request.resource.data.nome, 120)
+      allow create, update: if admin() || (identificado() && assinado() && texto(request.resource.data.nome, 120)
         && request.resource.data.lat is number && request.resource.data.lng is number);
       allow delete: if admin();
     }
     match /precos/{id} {
       allow read: if true;
       // clientes só gravam preços próprios, com valor válido; selo de loja só pela equipe
-      allow create, update: if admin() || (logado()
+      allow create, update: if admin() || (identificado()
         && request.resource.data.preco is number && request.resource.data.preco > 0 && request.resource.data.preco < 100000
         && request.resource.data.fonte in ['usuario', 'nota']
         && request.resource.data.por == request.auth.uid);
       allow delete: if admin();
+    }
+    // ligação entre o código interno de cada loja (na nota fiscal) e o produto da base
+    match /vinculos/{id} {
+      allow read: if true;
+      allow create, update: if admin() || (identificado() && request.resource.data.produto is string && request.resource.data.por == request.auth.uid);
+      allow delete: if admin();
+    }
+    // registro das correções (quem mudou o quê), lido só pela equipe
+    match /edicoes/{id} {
+      allow create: if identificado() && request.resource.data.por == request.auth.uid && request.resource.data.tipo in ['produto', 'mercado'];
+      allow read: if admin();
     }
     match /patrocinio/{id} { allow read: if true; allow write: if admin(); }
     match /ofertas/{id}    { allow read: if true; allow write: if admin(); }

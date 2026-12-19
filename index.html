@@ -540,6 +540,15 @@ nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
   <p class="muted" style="margin:0;font-size:13px">O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
 </div></div>
 
+<div class="sheet" id="shVerif" hidden role="dialog" aria-modal="true" aria-labelledby="tVerif"><div class="box">
+  <div class="bh"><h2 id="tVerif">Confirme seu e-mail</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <p style="margin:0">Para manter os dados confiáveis, só contas identificadas atualizam mercados, produtos e preços. Enviamos um link para <b id="verifEmail"></b>.</p>
+  <ol class="passos"><li>Abra o e-mail do Prezzino (confira também o spam).</li><li>Toque no link de confirmação.</li><li>Volte aqui e toque em <b>Já confirmei</b>.</li></ol>
+  <button type="button" class="pri" id="bVerifPronto">Já confirmei</button>
+  <button type="button" class="link" id="bVerifReenviar">Reenviar o e-mail</button>
+  <p class="muted" style="margin:0">Quem entra com Google já está identificado.</p>
+</div></div>
+
 <!-- itens da nota: leitura do texto da foto do cupom, no próprio celular -->
 <div class="sheet" id="shFoto" hidden role="dialog" aria-modal="true" aria-labelledby="tFoto"><div class="box">
   <div class="bh"><h2 id="tFoto">Ler os itens do cupom</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
@@ -922,11 +931,14 @@ function renderPainel(){
     '<div class="muted" style="margin-top:-8px">' + esc([p.marca, p.qtd ? p.qtd + ' ' + p.un : ''].filter(Boolean).join(' · ')) + '</div>' +
     (!S.loc ? '<p class="muted">Informe sua localização para ver os preços por perto.</p>' :
       (best ? '<div><div class="lbl">Melhor preço até ' + esc(S.raio) + ' km</div><div class="big">' + esc(brl(best.preco)) + '</div><div class="muted">' + esc(bm.nome) + ' · <span class="dist">' + esc(fmtKm(dist(bm))) + '</span></div></div>' : '<p class="muted" style="margin:0">Ainda sem preço até ' + esc(S.raio) + ' km.</p>') +
-      (pr.length ? '<div>' + pr.map(x => { const m = S.merc.get(x.mercadoId); return '<div class="mk"><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(x.preco)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(dist(m))) + '</span> · <span' + (diasDe(x.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(x.data)) + '</span> · ' + tagFonte(x.fonte) + '</div></div>'; }).join('') + '</div>' : '')) +
+      (pr.length ? '<div>' + pr.map(x => { const m = S.merc.get(x.mercadoId); return '<div class="mk"><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(x.preco)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(dist(m))) + '</span> · <span' + (diasDe(x.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(x.data)) + '</span> · ' + tagFonte(x.fonte) + (S.podeEscrever !== false ? ' · <button type="button" class="link" data-corr-preco="' + esc(x.mercadoId) + '">Corrigir</button>' : '') + '</div></div>'; }).join('') + '</div>' : '')) +
     '<div class="f2" style="grid-template-columns:1fr 1fr"><button type="button" class="pri" id="bAddLista">Adicionar à lista</button>' +
-    (S.podeEscrever !== false ? '<button type="button" id="bInfPreco">Informar preço</button></div>' : '</div>') + alertaHtml(p);
+    (S.podeEscrever !== false ? '<button type="button" id="bInfPreco">Informar preço</button></div>' : '</div>') + alertaHtml(p) +
+    (S.podeEscrever !== false ? '<button type="button" class="link" id="bCorrProd" style="justify-self:start">Corrigir nome ou dados do produto</button>' : '');
   if (abertoAl && $('#dAlerta')) $('#dAlerta').open = true;
   const bi = $('#bInfPreco'); if (bi) bi.addEventListener('click', () => { fechar($('#shProd')); abrirPreco({codigo: p.codigo}); });
+  const bc = $('#bCorrProd'); if (bc) bc.addEventListener('click', () => { if (precisaIdentificar('Entre para corrigir produtos.')) return; fechar($('#shProd')); voltarPreco = false; abrirModal(p.codigo, p); });
+  el.querySelectorAll('[data-corr-preco]').forEach(b => b.addEventListener('click', () => { if (precisaIdentificar('Entre para corrigir preços.')) return; fechar($('#shProd')); abrirPreco({codigo: p.codigo, mercadoId: b.dataset.corrPreco}); }));
   $('#bAddLista').addEventListener('click', () => addItem(nomeProd(p), p.codigo, 1));
   const refAl = () => S.db.doc('data/users/' + S.uid + '/lists/alertas/' + segId(p.codigo));
   const ba = $('#bAlerta'); if (ba) ba.addEventListener('click', async () => { const v = lerPreco($('#alVal').value); if (!(v > 0)) { toast('Digite o preço alvo, ex.: 19,90.'); return; } try { await refAl().set({codigo: p.codigo, nome: nomeProd(p), alvo: v, criado: Date.now()}); $('#alVal').blur(); toast('Alerta salvo. Ele aparece na Lista quando baixar.'); } catch (err) { erroGravar(err); } });
@@ -952,24 +964,24 @@ function renderMercados(){
   $('#listaMerc').innerHTML = !S.loc ? '<div class="empty">Informe sua localização para ver os mercados a até 30 km.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>' :
     ms.length ? ms.map(m => { const pat = S.patro.get(m.id)?.ativo;
       return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' +
-        '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Ajustar local</button>' + (S.canEdit ? '<button type="button" class="link" data-pat="' + esc(m.id) + '">' + (pat ? 'Tirar Loja Pro' : 'Ativar Loja Pro') + '</button>' + (pat ? '<button type="button" class="link" data-oferta="' + esc(m.id) + '">Criar oferta</button>' : '') : '') + '</div></div>'; }).join('') :
+        '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + (S.canEdit ? '<button type="button" class="link" data-pat="' + esc(m.id) + '">' + (pat ? 'Tirar Loja Pro' : 'Ativar Loja Pro') + '</button>' + (pat ? '<button type="button" class="link" data-oferta="' + esc(m.id) + '">Criar oferta</button>' : '') : '') + '</div></div>'; }).join('') :
     '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
   $('#admBox').hidden = !S.canEdit;
 }
 function modoMerc(m, nota){
   S.notaPendente = nota || null; const mn = $('#mNota'); mn.hidden = !nota;
   if (nota) mn.innerHTML = 'Cadastrando o mercado da nota fiscal (CNPJ ' + esc(fmtCnpj(nota.cnpj)) + '). Ao salvar, você já informa os preços da nota. Se estiver no mercado, toque em <b>Estou no mercado agora</b>.';
-  $('#mEdit').value = m ? m.id : ''; $('#tMerc').textContent = m ? 'Ajustar local' : 'Novo mercado'; $('#bMercSalvar').textContent = m ? 'Salvar local' : 'Salvar mercado';
+  $('#mEdit').value = m ? m.id : ''; $('#tMerc').textContent = m ? 'Editar mercado' : 'Novo mercado'; $('#bMercSalvar').textContent = m ? 'Salvar alterações' : 'Salvar mercado';
   $('#mNome').value = m ? m.nome : ''; $('#mTipo').value = m && ['mercado','atacarejo','atacado'].includes(m.tipo) ? m.tipo : 'mercado'; $('#mLocal').value = m ? (m.local || '') : '';
   $('#mReg').value = ''; $('#mCoord').value = m && temGeo(m) && !m.geoAprox ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : '';
   abrir('shMerc');
 }
-$('#bNovoMerc').addEventListener('click', () => { if (!S.logado) { pedirLogin('Entre para cadastrar mercados.'); return; } modoMerc(null); });
+$('#bNovoMerc').addEventListener('click', () => { if (precisaIdentificar('Entre para cadastrar mercados.')) return; modoMerc(null); });
 $('#listaMerc').addEventListener('click', async e => {
   if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; }
   const rt = e.target.closest('[data-rota]'); if (rt) { abrirRota(rt.dataset.rota); return; }
   const pm = e.target.dataset.preco; if (pm) { abrirPreco({mercadoId: pm}); return; }
-  const g = e.target.dataset.geo; if (g) { if (!S.logado) { pedirLogin('Entre para ajustar o local do mercado.'); return; } modoMerc(S.merc.get(g)); return; }
+  const g = e.target.dataset.geo; if (g) { if (precisaIdentificar('Entre para atualizar os dados do mercado.')) return; modoMerc(S.merc.get(g)); return; }
   const of = e.target.dataset.oferta; if (of) { abrirOferta(of); return; }
   const id = e.target.dataset.pat; if (!id) return; try { await S.db.doc('patrocinio/' + id).set({ativo: !S.patro.get(id)?.ativo, plano: 'pro', desde: hoje()}); } catch (err) { erroGravar(err); }
 });
@@ -979,14 +991,15 @@ $('#fMerc').addEventListener('submit', async e => {
   const nome = $('#mNome').value.trim(); if (!nome) return;
   const c = lerCoord($('#mCoord').value), ri = $('#mReg').value, r = ri !== '' ? REG[+ri] : null;
   if ($('#mCoord').value.trim() && !c) { toast('Coordenadas inválidas. Ex.: -15.7942, -47.8822'); return; }
-  if (!c && !r) { toast('Informe onde fica o mercado.'); return; }
-  const geo = c ? {lat: c.lat, lng: c.lng, geoAprox: false} : {lat: r[1], lng: r[2], geoAprox: true};
   const edit = $('#mEdit').value;
+  // ao editar, sem local novo, mantém o local que já estava
+  if (!c && !r && !edit) { toast('Informe onde fica o mercado.'); return; }
+  const geo = c ? {lat: c.lat, lng: c.lng, geoAprox: false} : r ? {lat: r[1], lng: r[2], geoAprox: true} : {};
   try {
-    if (edit) { await S.db.doc('mercados/' + edit).update(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim()}, geo)); toast('Local salvo'); }
+    if (edit) { const dep = Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim()}, geo); const ant = S.merc.get(edit); await S.db.doc('mercados/' + edit).update(Object.assign({}, dep, assinatura())); registrarEdicao('mercado', edit, ant, dep); toast('Mercado atualizado. Obrigado!'); }
     else {
       const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6), nota = S.notaPendente;
-      await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, nota ? {cnpj: nota.cnpj} : {}, geo)); toast('Mercado cadastrado');
+      await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, assinatura(), nota ? {cnpj: nota.cnpj} : {}, geo)); toast('Mercado cadastrado');
       S.notaPendente = null; fechar($('#shMerc'));
       if (nota) { S.nota = {mercadoId: id, t: Date.now()}; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100)); if (visivel(S.merc.get(id))) seguirNota(id, nota); else toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
       return;
@@ -1026,7 +1039,7 @@ $('#bImp').addEventListener('click', async () => {
   try {
     for (const r of csvRows) {
       const id = segId(r.codigo);
-      { const ex = await S.db.doc('produtos/' + id).get(); if (!ex.exists) await S.db.doc('produtos/' + id).set(Object.assign({codigo: r.codigo, nome: r.nome, marca: r.marca, un: r.un, qtd: '', criado: Date.now(), origem: 'catalogo'}, camposBusca(r.nome, r.marca))); }
+      { const ex = await S.db.doc('produtos/' + id).get(); if (!ex.exists) await S.db.doc('produtos/' + id).set(Object.assign(assinatura(), {codigo: r.codigo, nome: r.nome, marca: r.marca, un: r.un, qtd: '', criado: Date.now(), origem: 'catalogo'}, camposBusca(r.nome, r.marca))); }
       await salvarPreco(r.codigo, mid, r.preco, 'loja');
       n++; b.textContent = 'Importando ' + n + ' de ' + csvRows.length + '…';
     }
@@ -1100,7 +1113,7 @@ $('#cxAlertas').addEventListener('click', e => { const b = e.target.closest('[da
 function renderMais(){
   $('#cxInstMais').hidden = ehStandalone(); $('#instMaisBtn').innerHTML = pedidoInstalar ? '<button type="button" class="pri" data-instalar style="width:100%;margin-top:10px">Instalar app</button>' : '';
   $('#cxConta').innerHTML = S.logado
-    ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p><details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
+    ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p>' + (S.identificado ? '<p class="muted" style="margin:6px 0 0">Conta identificada: você pode atualizar mercados, produtos e preços.</p>' : '<p style="margin:8px 0 0">Confirme seu e-mail para poder atualizar mercados, produtos e preços. <button type="button" class="link" id="bVerifConta">Confirmar e-mail</button></p>') + '<details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
     : '<div class="hd"><h2>Sua conta</h2></div><p class="muted" style="margin-top:0">Você está usando sem conta. Sua lista fica guardada neste aparelho.</p><button type="button" class="pri" data-login style="width:100%">Entrar ou criar conta</button>';
   const g = $('#cxGastos'), plus = '<span class="badge">Plus · grátis no piloto</span>';
   if (!S.logado) g.innerHTML = '<div class="hd"><h2>Seus gastos</h2>' + plus + '</div><p class="muted" style="margin:0">Entre com sua conta para guardar seu histórico. <button type="button" class="link" data-login>Entrar</button></p>';
@@ -1165,7 +1178,7 @@ function abrirNota(nf){
   const agora = new Date(), meses = (agora.getFullYear() % 100 - nf.aa) * 12 + (agora.getMonth() + 1 - nf.mm), mesTxt = String(nf.mm).padStart(2, '0') + '/20' + String(nf.aa).padStart(2, '0');
   if (meses > 1 || meses < 0) { toast('Esta nota é de ' + mesTxt + '. Use notas deste mês ou do anterior.'); return; }
   const ms = mercVis().sort((a,b) => dist(a) - dist(b));
-  if (!ms.length) { if (!S.logado) { pedirLogin('Entre para cadastrar o mercado desta nota.'); return; } toast('Nenhum mercado por perto ainda. Cadastre o desta nota.'); modoMerc(null, nf); return; }
+  if (!ms.length) { if (precisaIdentificar('Entre para cadastrar o mercado desta nota.')) return; toast('Nenhum mercado por perto ainda. Cadastre o desta nota.'); modoMerc(null, nf); return; }
   const doCnpj = ms.find(m => m.cnpj === nf.cnpj);
   S.notaLida = nf;
   $('#notaInfo').innerHTML = '<div class="lbl">CNPJ do emissor</div><div class="nm" style="font-size:18px">' + esc(fmtCnpj(nf.cnpj)) + '</div><div class="muted">Emitida em ' + esc(mesTxt) + (doCnpj ? ' · ' + esc(doCnpj.nome) : '') + '</div><p class="dica" style="margin-top:8px">Os preços que você informar agora saem com o selo <b>Com nota fiscal</b>. Abra a nota para conferir os valores.</p>';
@@ -1178,13 +1191,13 @@ function abrirNota(nf){
 }
 $('#bNotaNovoMerc').addEventListener('click', () => {
   const nf = S.notaLida; if (!nf) return;
-  if (!S.logado) { pedirLogin('Entre para cadastrar o mercado desta nota.'); return; }
+  if (precisaIdentificar('Entre para cadastrar o mercado desta nota.')) return;
   fechar($('#shNota')); modoMerc(null, nf);
 });
 $('#bNotaOk').addEventListener('click', async () => {
   const mid = $('#notaMerc').value, m = S.merc.get(mid), nf = S.notaLida; if (!m || !nf) return;
   if (m.cnpj && m.cnpj !== nf.cnpj) { toast('Esse mercado tem outro CNPJ. Escolha o mercado certo.'); return; }
-  if (!m.cnpj && S.podeEscrever !== false) { try { await S.db.doc('mercados/' + mid).update({cnpj: nf.cnpj}); } catch (e) {} }
+  if (!m.cnpj && S.podeEscrever !== false) { if (S.identificado) try { await S.db.doc('mercados/' + mid).update(Object.assign({cnpj: nf.cnpj}, assinatura())); } catch (e) {} }
   S.nota = {mercadoId: mid, t: Date.now()};
   fechar($('#shNota')); seguirNota(mid, nf);
 });
@@ -1362,7 +1375,7 @@ function contarItens(){ const n = [...document.querySelectorAll('#itensLista sel
 $('#itensLista').addEventListener('change', contarItens);
 $('#bItensManual').addEventListener('click', () => { const mid = notaItens && notaItens.mid; fechar($('#shItens')); if (mid) abrirPreco({mercadoId: mid}); });
 $('#bItensSalvar').addEventListener('click', async () => {
-  if (!notaItens || !S.logado) { pedirLogin('Entre para salvar os preços da nota.'); return; }
+  if (!notaItens) return; if (precisaIdentificar('Entre para salvar os preços da nota.')) return;
   const b = $('#bItensSalvar'), {mid, cnpj, itens} = notaItens; b.disabled = true; let n = 0;
   try {
     for (const sel of document.querySelectorAll('#itensLista select')) {
@@ -1370,7 +1383,7 @@ $('#bItensSalvar').addEventListener('click', async () => {
       const it = itens[+sel.dataset.i]; let cod = sel.value;
       const pz = document.querySelector('#itensLista [data-pz="' + sel.dataset.i + '"]'); if (pz) it.vUnit = lerPreco(pz.value);
       if (!(it.vUnit > 0)) continue;
-      if (cod === '__novo') { cod = it.codigo; const ex = await S.db.doc('produtos/' + segId(cod)).get(); if (!ex.exists) await S.db.doc('produtos/' + segId(cod)).set(Object.assign({codigo: cod, nome: it.nome.slice(0, 120), marca: '', qtd: '', un: (it.un || 'un').toLowerCase() === 'kg' ? 'kg' : 'un', criado: Date.now(), por: S.uid || '', origem: 'nota'}, camposBusca(it.nome, ''))); }
+      if (cod === '__novo') { cod = it.codigo; const ex = await S.db.doc('produtos/' + segId(cod)).get(); if (!ex.exists) await S.db.doc('produtos/' + segId(cod)).set(Object.assign(assinatura(), {codigo: cod, nome: it.nome.slice(0, 120), marca: '', qtd: '', un: (it.un || 'un').toLowerCase() === 'kg' ? 'kg' : 'un', criado: Date.now(), por: S.uid || '', origem: 'nota'}, camposBusca(it.nome, ''))); }
       await salvarPreco(cod, mid, it.vUnit, 'nota');
       try { await S.db.doc('vinculos/' + cnpj + '__' + segId(it.codigo || norm(it.nome))).set({cnpj, codigoLoja: it.codigo || '', nomeNota: it.nome.slice(0, 120), produto: cod, por: S.uid, em: hoje()}); } catch (e) {}
       n++; b.textContent = 'Salvando ' + n + '…';
@@ -1383,7 +1396,7 @@ $('#bItensSalvar').addEventListener('click', async () => {
 const notaAtiva = mid => !!(S.nota && S.nota.mercadoId === mid && Date.now() - S.nota.t < 60 * 60e3);
 const lerPreco = t => { t = String(t || '').trim().replace(/[^0-9.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
 function abrirPreco(o = {}){
-  if (!S.logado) { pedirLogin('Entre para informar preços. Assim evitamos preços falsos.'); return; }
+  if (precisaIdentificar('Entre para informar ou corrigir preços. Assim evitamos preços falsos.')) return;
   if (!S.loc) { toast('Informe sua localização primeiro.'); $('#bLoc').click(); return; }
   const ms = mercVis().sort((a,b) => dist(a) - dist(b));
   if (!ms.length) { toast('Nenhum mercado a até 30 km. Cadastre o mercado primeiro.'); modoMerc(null); return; }
@@ -1445,14 +1458,14 @@ $('#fPreco2').addEventListener('submit', async e => {
   }
   const b = $('#bPrSalvar'); b.disabled = true; b.textContent = 'Salvando…';
   try { await salvarPreco(prSel.codigo, mid, v, fonte); if (fonte === 'nota') { toast('Preço da nota salvo. Informe o próximo item.'); abrirPreco({mercadoId: mid}); } else fechar($('#shPreco')); }
-  catch (err) { if (err && err.code === 'permission-denied' && !S.logado) pedirLogin('Entre para informar preços.'); else erroGravar(err); }
+  catch (err) { if (err && err.code === 'permission-denied' && !S.identificado) precisaIdentificar('Entre para informar preços.'); else erroGravar(err); }
   finally { b.disabled = false; b.textContent = 'Salvar preço'; }
 });
 
 // cadastro de produto
 let sugModal = null, codConfirma = '';
 function abrirModal(cod, editar, sug){
-  if (!S.logado) { pedirLogin('Entre para cadastrar ou corrigir produtos.'); return; }
+  if (precisaIdentificar('Entre para cadastrar ou corrigir produtos.')) return;
   if (!$('#shPreco').hidden) fechar($('#shPreco'));
   $('#fProd').reset(); $('#pCod').value = cod || ''; $('#pEdit').value = editar ? editar.id : ''; codConfirma = '';
   $('#pCod').readOnly = !!editar; $('#mdT').textContent = editar ? 'Corrigir produto' : 'Novo produto'; $('#bProdSalvar').textContent = editar ? 'Salvar correção' : 'Salvar produto';
@@ -1471,11 +1484,11 @@ $('#fProd').addEventListener('submit', async e => {
   try {
     const ex = await S.db.doc('produtos/' + id).get();
     if (edit) {
-      const dados = {nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, corrigido: hoje(), corrigidoPor: S.uid || '', ...camposBusca($('#pNome').value, $('#pMarca').value)};
-      await S.db.doc('produtos/' + id).update(dados); S.prod.set(id, Object.assign({}, S.prod.get(id), dados)); toast('Produto corrigido. Obrigado!');
+      const dados = {nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, corrigido: hoje(), corrigidoPor: S.uid || '', ...assinatura(), ...camposBusca($('#pNome').value, $('#pMarca').value)};
+      const antP = S.prod.get(id); await S.db.doc('produtos/' + id).update(dados); registrarEdicao('produto', id, antP, dados); S.prod.set(id, Object.assign({}, S.prod.get(id), dados)); toast('Produto corrigido. Obrigado!');
     }
     else if (ex.exists) toast('Esse código já está cadastrado');
-    else { await S.db.doc('produtos/' + id).set({codigo, nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, criado: Date.now(), por: S.uid || '', origem: 'usuario', ...(sugModal && sugModal.cod === codigo ? {sugeridoPor: sugModal.base} : {}), ...camposBusca($('#pNome').value, $('#pMarca').value)}); toast('Produto cadastrado'); }
+    else { await S.db.doc('produtos/' + id).set({codigo, nome: $('#pNome').value.trim(), marca: $('#pMarca').value.trim(), qtd: $('#pQtd').value.trim(), un: $('#pUn').value, criado: Date.now(), por: S.uid || '', origem: 'usuario', ...assinatura(), ...(sugModal && sugModal.cod === codigo ? {sugeridoPor: sugModal.base} : {}), ...camposBusca($('#pNome').value, $('#pMarca').value)}); toast('Produto cadastrado'); }
     fechar($('#modal')); S.sel = codigo; await carregarProduto(codigo); if (voltarPreco) { voltarPreco = false; abrirPreco({codigo, mercadoId: $('#prMerc2').value}); } else { renderPainel(); abrir('shProd'); }
   } catch (err) { erroGravar(err); }
 });
@@ -1704,6 +1717,7 @@ async function aoMudarConta(u){
   if (!u) { try { await auth.signInAnonymously(); } catch (e) { clearTimeout(okDados.t); aviso('N\u00e3o foi poss\u00edvel conectar (' + (e.code || 'erro') + '). Confira a internet ou a configura\u00e7\u00e3o do Firebase.'); } return; }
   const pd = (u.providerData || [])[0] || {};
   S.uid = u.uid; S.logado = !u.isAnonymous; S.conta = S.logado ? (u.displayName || pd.displayName || u.email || pd.email || 'Sua conta') : null;
+  S.email = u.email || pd.email || ''; S.identificado = S.logado && ((u.providerData || []).some(x => x.providerId === 'google.com') || !!u.emailVerified);
   S.canEdit = false;
   if (S.logado) { try { S.canEdit = (await S.db.doc('admins/' + u.uid).get()).exists; } catch (e) {} }
   assinarUsuario(); render();
@@ -1752,6 +1766,33 @@ document.addEventListener('click', async e => {
   $('#cxInstalar').dataset.modo = ''; render();
 });
 
+// ===== quem pode alterar dados públicos (mercados, produtos e preços): só conta identificada =====
+// Identificada = entrou com Google, ou com e-mail já confirmado pelo link enviado.
+function precisaIdentificar(motivo){
+  if (!S.logado) { pedirLogin(motivo); return true; }
+  if (!S.identificado) { pedirConfirmacao(); return true; }
+  return false;
+}
+// assinatura gravada em cada alteração de mercado ou produto (as regras do banco exigem)
+const assinatura = () => ({editadoPor: S.uid, editadoNome: S.conta || '', editadoEm: Date.now()});
+// registro de correções, para a equipe revisar
+async function registrarEdicao(tipo, alvo, antes, depois){
+  const mud = {}; for (const k of Object.keys(depois)) if (['nome','marca','qtd','un','tipo','local'].includes(k) && (antes || {})[k] !== depois[k]) mud[k] = {de: (antes || {})[k] ?? '', para: depois[k]};
+  if (!Object.keys(mud).length) return;
+  try { await S.db.collection('edicoes').add({tipo, alvo, mudou: mud, por: S.uid, nome: S.conta || '', em: Date.now()}); } catch (e) {}
+}
+function pedirConfirmacao(){ $('#verifEmail').textContent = S.email || 'seu e-mail'; abrir('shVerif'); }
+$('#bVerifReenviar').addEventListener('click', async () => {
+  try { await auth.currentUser.sendEmailVerification(); toast('E-mail enviado. Confira também a caixa de spam.'); }
+  catch (e) { toast(e && e.code === 'auth/too-many-requests' ? 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.' : 'Não foi possível enviar agora. Tente de novo.'); }
+});
+$('#bVerifPronto').addEventListener('click', async () => {
+  try { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); } catch (e) {}
+  await aoMudarConta(auth.currentUser);
+  if (S.identificado) { fechar($('#shVerif')); toast('E-mail confirmado. Agora você pode atualizar mercados, produtos e preços.'); }
+  else toast('Ainda não aparece confirmado. Toque no link do e-mail e tente de novo.');
+});
+
 // ===== tela de login =====
 function pedirLogin(motivo){ const p = $('#loginMotivo'); p.textContent = motivo || ''; p.hidden = !motivo; abrir('shLogin'); }
 const msgAuth = c => ({'auth/invalid-email': 'E-mail inv\u00e1lido.', 'auth/missing-password': 'Digite a senha.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Este e-mail j\u00e1 tem conta. Toque em Entrar.', 'auth/popup-closed-by-user': 'Login cancelado.', 'auth/cancelled-popup-request': 'Login cancelado.', 'auth/popup-blocked': 'O navegador bloqueou a janela de login. Tente de novo.', 'auth/network-request-failed': 'Sem conex\u00e3o. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.', 'auth/unauthorized-domain': 'Este endere\u00e7o ainda n\u00e3o est\u00e1 autorizado no Firebase (veja o LEIAME).', 'auth/operation-not-allowed': 'Este tipo de login n\u00e3o est\u00e1 ativado no Firebase.'}[c] || 'N\u00e3o foi poss\u00edvel entrar (' + (c || 'erro') + ').');
@@ -1779,6 +1820,8 @@ $('#bCriar').addEventListener('click', async () => {
   try {
     if (u && u.isAnonymous) { await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(d[0], d[1])); await aoMudarConta(auth.currentUser); }
     else await auth.createUserWithEmailAndPassword(d[0], d[1]);
+    try { await auth.currentUser.sendEmailVerification(); } catch (e) {}
+    setTimeout(pedirConfirmacao, 400);
     aposEntrar();
   } catch (err) { toast(msgAuth(err.code)); }
 });
@@ -1788,6 +1831,7 @@ $('#bEsqueci').addEventListener('click', async () => {
 });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-login]')) { pedirLogin(''); return; }
+  if (e.target.closest('#bVerifConta')) { pedirConfirmacao(); return; }
   if (e.target.id === 'bSair' && auth) { auth.signOut(); toast('Voc\u00ea saiu da conta.'); return; }
   if (e.target.id === 'bSeed') carregarSeed();
   if (e.target.id === 'bOff') importarOff();
