@@ -218,7 +218,7 @@ nav.tabs button[aria-pressed=true]{color:var(--acc)}
 #shScan,#modal{z-index:12}
 #prSel{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #prRes .row{min-height:48px;padding:8px 0}
-#prInfo.alerta{color:light-dark(#9a3b00,#ffb27a);font-weight:600}
+#prGps.alerta,#prInfo.alerta{color:light-dark(#9a3b00,#ffb27a);font-weight:600}
 .item .nm[data-c]{cursor:pointer}
 .big{font-family:Outfit,sans-serif;font-size:32px;font-weight:700;line-height:1.05}
 .f2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
@@ -420,6 +420,7 @@ nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
 .sheet h2{font-size:20px}
 #toast{background:var(--brand);color:#fff}
 #cxTema .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+#prGps{margin-top:-4px;font-size:14px}#prGps:empty{display:none}#prGps.ok{color:var(--ok);font-weight:600}
 /* folhas acima do teclado do celular: o app mede a área visível e sobe a folha */
 .sheet{bottom:var(--kb,0px);transition:bottom .15s ease-out}
 .sheet .box{max-height:min(88vh,calc(var(--vvh,100vh) - 16px));scroll-padding:72px 0 24px}
@@ -502,6 +503,7 @@ html.teclado .sheet .box{padding-bottom:16px;border-radius:28px 28px 0 0}
   </div>
   <div class="lbl">Mercado</div>
   <select id="prMerc2" aria-label="Mercado"></select>
+  <div id="prGps" class="muted" aria-live="polite"></div>
   <div class="lbl">Preço que você viu</div>
   <div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2)">R$</span><input id="prVal2" inputmode="decimal" placeholder="0,00" aria-label="Preço em reais" style="padding-left:40px;font-size:22px;font-weight:700;min-height:54px"></div>
   <div id="prInfo" class="muted"></div>
@@ -1102,6 +1104,44 @@ $('#rotaOpc').addEventListener('click', e => {
 $('#rotaTrocar').addEventListener('click', () => renderRota(true));
 $('#listaMerc').addEventListener('keydown', e => { const r = e.target.closest('div[data-rota]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirRota(r.dataset.rota); } });
 let prSel = null, voltarPreco = false, prConfirma = false;
+// GPS na hora de informar o preço: sugere o mercado onde a pessoa está e avisa se o escolhido fica longe
+let prGps = null, prGpsConf = false, prMexeu = false, prGpsPedido = 0;
+const LIM_GPS = () => Math.min(1, 0.35 + (prGps ? Math.min(prGps.acc, 500) / 1000 : 0)); // km: 350 m + imprecisão do GPS
+const kmGps = m => prGps && temGeo(m) && !ehRef(m) ? km(prGps, m) : null;
+function avisoGps(){
+  const el = $('#prGps'); el.classList.remove('alerta', 'ok'); el.onclick = null;
+  if (!prGps || notaAtiva($('#prMerc2').value)) { if (!prGps) return; el.textContent = ''; return; }
+  const m = S.merc.get($('#prMerc2').value), d = kmGps(m);
+  if (d == null) { el.textContent = ''; return; }
+  if (m.geoAprox) { el.textContent = 'O local deste mercado é aproximado; não dá para conferir pelo GPS. Ajuste em Mercados → Editar mercado.'; return; }
+  if (d <= LIM_GPS()) { el.classList.add('ok'); el.textContent = 'Você está neste mercado (GPS).'; return; }
+  el.classList.add('alerta'); el.textContent = 'Pelo GPS, você está a ' + fmtKm(d) + ' deste mercado. Confira se é o mercado certo.';
+}
+function localizarPreco(o){
+  const el = $('#prGps'), pedido = ++prGpsPedido; prGps = null; prGpsConf = false; prMexeu = false; el.className = 'muted';
+  if (notaAtiva($('#prMerc2').value)) { el.textContent = ''; return; }
+  if (!navigator.geolocation) { el.textContent = 'Sem GPS neste aparelho: confira o mercado.'; return; }
+  el.textContent = 'Localizando você pelo GPS…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    if (pedido !== prGpsPedido || $('#shPreco').hidden) return;
+    prGps = {lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 50};
+    // reordena a lista pela distância real de agora
+    const sel = $('#prMerc2'), atual = sel.value, ms = [...S.merc.values()].filter(m => temGeo(m) && !ehRef(m)).sort((a, b) => kmGps(a) - kmGps(b));
+    const visiveis = ms.filter(m => kmGps(m) <= 30 || [...sel.options].some(op => op.value === m.id));
+    if (visiveis.length) sel.innerHTML = visiveis.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(kmGps(m))) + '</option>').join('');
+    const perto = ms.find(m => !m.geoAprox && kmGps(m) <= LIM_GPS()), manter = (o.mercadoId || prMexeu) && [...sel.options].some(op => op.value === atual);
+    sel.value = manter ? atual : (perto || visiveis.find(m => !m.geoAprox) || visiveis[0] || {}).id;
+    infoPreco(); avisoGps();
+    if (!perto && !o.mercadoId) {
+      const el2 = $('#prGps'); el2.classList.add('alerta');
+      el2.innerHTML = 'Nenhum mercado cadastrado onde você está' + (ms[0] ? ' (o mais perto fica a ' + esc(fmtKm(kmGps(ms[0]))) + ')' : '') + '. <button type="button" class="link" id="bGpsNovoMerc">Cadastrar este mercado</button>';
+      $('#bGpsNovoMerc').onclick = () => { const g = prGps; fechar($('#shPreco')); modoMerc(null); $('#mCoord').value = g.lat.toFixed(5) + ', ' + g.lng.toFixed(5); const d = $('#mCoord').closest('details'); if (d) d.open = true; };
+    }
+  }, err => {
+    if (pedido !== prGpsPedido) return;
+    el.textContent = err && err.code === 1 ? 'Sem permissão para usar o GPS: confira o mercado. Para liberar, permita a localização para este site nas configurações do navegador.' : 'Não consegui sua localização agora: confira o mercado.';
+  }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 10000});
+}
 
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
 function renderOfertas(){
@@ -1424,7 +1464,7 @@ function abrirPreco(o = {}){
   $('#tPreco').textContent = notaAtiva($('#prMerc2').value) ? 'Preços da nota fiscal' : 'Informar preço';
   prSel = o.codigo ? S.prod.get(segId(o.codigo)) || null : null;
   $('#prVal2').value = ''; limparCampo('#prBusca'); $('#prRes').innerHTML = ''; prConfirma = false;
-  renderPrSel(); abrir('shPreco');
+  renderPrSel(); abrir('shPreco'); localizarPreco(o);
   setTimeout(() => (prSel ? $('#prVal2') : $('#prBusca')).focus(), 60);
 }
 function renderPrSel(){
@@ -1440,7 +1480,7 @@ function infoPreco(){
   el.textContent = atual ? 'Preço atual aqui: ' + brl(atual.preco) + ' (' + String(atual.data).split('-').reverse().join('/') + ').' : md != null ? 'Ainda sem preço neste mercado. Por perto costuma custar ' + brl(md) + '.' : 'Ainda sem preço por perto. O seu será o primeiro.';
 }
 $('#prSel').addEventListener('click', e => { if (e.target.id === 'bPrTrocar') { prSel = null; renderPrSel(); $('#prBusca').focus(); } });
-$('#prMerc2').addEventListener('change', infoPreco);
+$('#prMerc2').addEventListener('change', () => { prMexeu = true; prGpsConf = false; infoPreco(); avisoGps(); });
 $('#prVal2').addEventListener('input', () => { if (prConfirma) infoPreco(); });
 let tPr = 0, nPr = 0;
 $('#prBusca').addEventListener('input', () => {
@@ -1465,6 +1505,11 @@ $('#fPreco2').addEventListener('submit', async e => {
   if (!prSel) { toast('Escolha o produto.'); $('#prBusca').focus(); return; }
   const v = lerPreco($('#prVal2').value), mid = $('#prMerc2').value;
   if (!(v > 0) || v > 100000) { toast('Digite o preço, por exemplo 24,90.'); $('#prVal2').focus(); return; }
+  { const m = S.merc.get(mid), d = kmGps(m);
+    if (d != null && !m.geoAprox && !notaAtiva(mid) && d > LIM_GPS() && !prGpsConf) {
+      prGpsConf = true; const el = $('#prGps'); el.className = 'alerta';
+      el.textContent = 'Pelo GPS, você está a ' + fmtKm(d) + ' de ' + m.nome + '. Se viu este preço lá, toque em Salvar de novo.'; el.scrollIntoView({block: 'center', behavior: 'smooth'}); return;
+    } }
   const md = mediana(precosDe(prSel.codigo));
   if (md && (v > md * 3 || v < md / 3) && !prConfirma) {
     prConfirma = true; const el = $('#prInfo'); el.classList.add('alerta');
