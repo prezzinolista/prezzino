@@ -421,10 +421,13 @@ nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
 #toast{background:var(--brand);color:#fff}
 #cxTema .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
 #prGps{margin-top:-4px;font-size:14px}#prGps:empty{display:none}#prGps.ok{color:var(--ok);font-weight:600}
-/* folhas acima do teclado do celular: o app mede a área visível e sobe a folha */
-.sheet{bottom:var(--kb,0px);transition:bottom .15s ease-out}
-.sheet .box{max-height:min(88vh,calc(var(--vvh,100vh) - 16px));scroll-padding:72px 0 24px}
-html.teclado .sheet .box{padding-bottom:16px;border-radius:28px 28px 0 0}
+/* teclado do celular: as folhas ocupam só a área visível (acima do teclado), em qualquer navegador */
+.sheet{top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100%)}
+.sheet .box{max-height:calc(var(--vvh,100vh) - 12px);scroll-padding:80px 0 24px;overscroll-behavior:contain}
+html.teclado .sheet .box{max-height:calc(var(--vvh,100vh) - 4px);padding-bottom:14px;border-radius:24px 24px 0 0}
+html.teclado .sheet .box::before{display:none}
+html.teclado nav.tabs,html.teclado #toast{display:none}
+input,select,textarea{scroll-margin:96px 0 24px}
 .resumo .linha>span:first-child{flex:1;min-width:0}.dist{white-space:nowrap}
 #listaMerc .mk .t{gap:12px}
 .item .sub>:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .sub>:last-child{flex:none}
@@ -679,18 +682,29 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { le
 $('#cxTema').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; try { localStorage.setItem('lc-tema', b.dataset.tema); } catch (err) {} aplicarTema(b.dataset.tema); });
 
 // teclado virtual: mantém as folhas e o campo em foco acima do teclado
+// Mede a área visível (visualViewport) e posiciona as folhas exatamente nela; funciona no iPhone (Safari e app instalado) e no Android.
 (function(){
-  const vv = window.visualViewport; if (!vv) return;
-  const raiz = document.documentElement;
-  const ajustar = () => {
-    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
-    raiz.style.setProperty('--kb', kb + 'px'); raiz.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-    raiz.classList.toggle('teclado', kb > 80);
-    const a = document.activeElement;
-    if (kb > 80 && a && a.closest && a.closest('.sheet') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) a.scrollIntoView({block: 'nearest'});
-  };
-  vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar();
-  document.addEventListener('focusin', e => { const t = e.target; if (t.closest && t.closest('.sheet') && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) setTimeout(() => t.scrollIntoView({block: 'center', behavior: 'smooth'}), 300); });
+  const vv = window.visualViewport, raiz = document.documentElement;
+  const ehCampo = t => t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]),textarea,select');
+  let ultimo = 0;
+  function mostrarCampo(t, suave){
+    if (!ehCampo(t)) return;
+    const box = t.closest('.sheet .box');
+    if (box) { // dentro da folha: rola só a folha, sem mexer na página
+      const r = t.getBoundingClientRect(), rb = box.getBoundingClientRect(), topo = rb.top + 76, base = rb.bottom - 24;
+      if (r.top < topo || r.bottom > base) box.scrollBy({top: r.top - topo - Math.max(0, (base - topo - r.height) / 3), behavior: suave ? 'smooth' : 'auto'});
+    } else t.scrollIntoView({block: t.matches('#addNome,#busca') ? 'start' : 'center', behavior: suave ? 'smooth' : 'auto'});
+  }
+  function ajustar(){
+    if (!vv) return;
+    const h = Math.round(vv.height), top = Math.round(vv.offsetTop), kb = Math.max(0, raiz.clientHeight - h);
+    raiz.style.setProperty('--vvh', h + 'px'); raiz.style.setProperty('--vvtop', top + 'px');
+    const tinha = raiz.classList.contains('teclado'); raiz.classList.toggle('teclado', kb > 120);
+    if (kb > 120 && (!tinha || Date.now() - ultimo > 250)) { ultimo = Date.now(); setTimeout(() => mostrarCampo(document.activeElement, false), 30); }
+  }
+  if (vv) { vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar(); }
+  document.addEventListener('focusin', e => { if (ehCampo(e.target)) setTimeout(() => mostrarCampo(e.target, true), 320); });
+  window.__mostrarCampo = mostrarCampo;
 })();
 
 // navegação
