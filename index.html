@@ -427,6 +427,15 @@ nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
 html.teclado .sheet .box{max-height:calc(var(--vvh,100vh) - 4px);padding-bottom:14px;border-radius:24px 24px 0 0}
 html.teclado .sheet .box::before{display:none}
 html.teclado nav.tabs,html.teclado #toast{display:none}
+/* com uma folha aberta, a página fica parada: o iPhone não empurra a tela para cima ao abrir o teclado */
+html.travado,html.travado body{overflow:hidden;overscroll-behavior:none}
+html.travado body{position:fixed;left:0;right:0;width:100%}
+/* teclado aberto: folha mais compacta para caber tudo */
+html.teclado .sheet .box{gap:8px;padding-top:2px}
+html.teclado .sheet .bh{padding:6px 0 2px}
+html.teclado .sheet h2{font-size:18px}
+html.teclado .sheet .lbl{margin:0}
+html.teclado .sheet .dica,html.teclado .sheet .passos{display:none}
 input,select,textarea{scroll-margin:96px 0 24px}
 .resumo .linha>span:first-child{flex:1;min-width:0}.dist{white-space:nowrap}
 #listaMerc .mk .t{gap:12px}
@@ -703,6 +712,17 @@ $('#cxTema').addEventListener('click', e => { const b = e.target.closest('[data-
     if (kb > 120 && (!tinha || Date.now() - ultimo > 250)) { ultimo = Date.now(); setTimeout(() => mostrarCampo(document.activeElement, false), 30); }
   }
   if (vv) { vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar(); }
+  // trava a página enquanto houver folha aberta (evita o deslocamento do iPhone, que cortava o topo da folha)
+  let travY = 0;
+  const travar = on => {
+    if (on === raiz.classList.contains('travado')) return;
+    if (on) { travY = scrollY; document.body.style.top = -travY + 'px'; raiz.classList.add('travado'); }
+    else { raiz.classList.remove('travado'); document.body.style.top = ''; scrollTo(0, travY); }
+  };
+  const algumaAberta = () => [...document.querySelectorAll('.sheet')].some(s => !s.hidden);
+  new MutationObserver(() => travar(algumaAberta())).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['hidden']});
+  // se o iPhone ainda rolar a janela com a folha aberta, volta ao lugar
+  addEventListener('scroll', () => { if (raiz.classList.contains('travado') && scrollY !== 0) scrollTo(0, 0); }, {passive: true});
   document.addEventListener('focusin', e => { if (ehCampo(e.target)) setTimeout(() => mostrarCampo(e.target, true), 320); });
   window.__mostrarCampo = mostrarCampo;
 })();
