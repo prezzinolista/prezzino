@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Lista de compras que estima quanto a compra vai custar e mostra o mercado mais barato e o mais perto de você.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -420,6 +420,10 @@ nav.tabs .fab svg{width:26px;height:26px;stroke-width:2.6}
 .sheet h2{font-size:20px}
 #toast{background:var(--brand);color:#fff}
 #cxTema .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* folhas acima do teclado do celular: o app mede a área visível e sobe a folha */
+.sheet{bottom:var(--kb,0px);transition:bottom .15s ease-out}
+.sheet .box{max-height:min(88vh,calc(var(--vvh,100vh) - 16px));scroll-padding:72px 0 24px}
+html.teclado .sheet .box{padding-bottom:16px;border-radius:28px 28px 0 0}
 .resumo .linha>span:first-child{flex:1;min-width:0}.dist{white-space:nowrap}
 #listaMerc .mk .t{gap:12px}
 .item .sub>:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .sub>:last-child{flex:none}
@@ -671,6 +675,21 @@ let temaSalvo = 'auto'; try { temaSalvo = localStorage.getItem('lc-tema') || 'au
 aplicarTema(temaSalvo);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { let t = 'auto'; try { t = localStorage.getItem('lc-tema') || 'auto'; } catch (e) {} aplicarTema(t); });
 $('#cxTema').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; try { localStorage.setItem('lc-tema', b.dataset.tema); } catch (err) {} aplicarTema(b.dataset.tema); });
+
+// teclado virtual: mantém as folhas e o campo em foco acima do teclado
+(function(){
+  const vv = window.visualViewport; if (!vv) return;
+  const raiz = document.documentElement;
+  const ajustar = () => {
+    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+    raiz.style.setProperty('--kb', kb + 'px'); raiz.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    raiz.classList.toggle('teclado', kb > 80);
+    const a = document.activeElement;
+    if (kb > 80 && a && a.closest && a.closest('.sheet') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) a.scrollIntoView({block: 'nearest'});
+  };
+  vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar();
+  document.addEventListener('focusin', e => { const t = e.target; if (t.closest && t.closest('.sheet') && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) setTimeout(() => t.scrollIntoView({block: 'center', behavior: 'smooth'}), 300); });
+})();
 
 // navegação
 document.querySelector('nav.tabs [data-fab]').addEventListener('click', () => { const t = document.querySelector('nav.tabs button[data-v=lista]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); setTimeout(() => { const i = $('#addNome'); i.scrollIntoView({block: 'center', behavior: 'smooth'}); i.focus(); }, 60); });
