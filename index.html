@@ -176,7 +176,7 @@ ul.items{list-style:none;margin:0;padding:0}
   <div class="card sec">
     <div class="hd"><h2>Privacidade e anúncios</h2></div>
     <p style="margin-top:0"><b>O ranking não é pago.</b> O menor preço, a loja mais barata e a estimativa da compra nunca são vendidos. Lojas destacam produtos no espaço “Patrocinado”, sempre com o preço real da lista delas. Lojas, marcas e outros negócios também compram espaço marcado como “Publicidade”, sem preço.</p>
-    <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio foi visto e tocado por dia. Se houver mais de um, eles se revezam a cada 5 segundos, e você pode pausar.</p>
+    <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio ou destaque foi visto e tocado por dia. Se houver mais de um, eles se revezam a cada 5 segundos, e você pode pausar.</p>
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
     <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
@@ -1337,13 +1337,25 @@ function renderOfertas(){
   const cartao = o => {
     const pl = precoLista(o.codigo, o.mercadoId); if (pl) o = Object.assign({}, o, {preco: pl.preco});
     const m = S.merc.get(o.mercadoId), p = S.prod.get(segId(o.codigo)), tem = naLista.has(o.codigo);
-    return '<div class="oferta"><div class="pi">' + (p ? imgProd(p) : '') + '<div>' + (o.titulo ? '<span class="badge">' + esc(o.titulo) + '</span>' : '') + '<div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + '</div><div class="muted"><b class="pof">' + esc(brl(o.preco)) + '</b> · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span> · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div></div>' + (tem ? '<span class="muted">Na lista</span>' : '<button type="button" class="link" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
+    return '<div class="oferta" data-lj="' + esc(o.mercadoId) + '"><div class="pi">' + (p ? imgProd(p) : '') + '<div>' + (o.titulo ? '<span class="badge">' + esc(o.titulo) + '</span>' : '') + '<div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + '</div><div class="muted"><b class="pof">' + esc(brl(o.preco)) + '</b> · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span> · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div></div>' + (tem ? '<span class="muted">Na lista</span>' : '<button type="button" class="link" data-lj="' + esc(o.mercadoId) + '" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
   };
   const topo = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Destaques da região</h2><span class="pat">Patrocinado</span></div>';
   el.innerHTML = topo + os.slice(0, 3).map(cartao).join('') + (os.length > 3 ? '<button type="button" class="link" data-maisof>Ver todos os destaques</button>' : '');
   S.destHtml = topo + os.slice(0, 12).map(cartao).join('');
 }
-const addDestaque = e => { const b = e.target.closest('[data-of]'); if (!b) return false; const c = b.dataset.of, p = S.prod.get(segId(c)), o = [...S.ofertas.values()].find(x => x.codigo === c); addItem(p ? nomeProd(p) : (o && o.nome) || c, c, 1); return true; };
+// resultado para a loja: um registro por loja, produto e dia ("-" conta quem viu), no máximo uma vez por dia neste aparelho
+function contarDest(loja, codigo){
+  if (!loja || !auth || !auth.currentUser) return; const d = hoje(); let v; try { v = JSON.parse(localStorage.getItem('lc-dq') || '{}'); } catch (e) {} if (!v || v.d !== d) v = {d, k: []}; const k = loja + '__' + codigo + '__' + d; if (v.k.includes(k)) return; v.k.push(k); try { localStorage.setItem('lc-dq', JSON.stringify(v)); } catch (e) {}
+  S.db.doc('destaques_dia/' + k).set({loja, codigo, dia: d, mes: d.slice(0, 7), n: firebase.firestore.FieldValue.increment(1)}, {merge: true}).catch(() => {});
+}
+let vistoAntes = new Set();
+setInterval(() => { // conta depois de 1 segundo à vista
+  const ag = new Set(); if (!document.hidden && !document.querySelector('.sheet:not([hidden]),dialog[open]')) document.querySelectorAll('.oferta[data-lj]').forEach(e => { if (!e.offsetParent) return; const q = e.getBoundingClientRect(), m = (q.top + q.bottom) / 2; if (m > 0 && m < innerHeight) ag.add(e.dataset.lj); });
+  ag.forEach(l => { if (vistoAntes.has(l)) contarDest(l, '-'); }); vistoAntes = ag;
+}, 1000);
+// site antigo (GitHub): quando o novo endereço estiver no ar, convida a mudar
+if (/\.github\.io$/.test(location.hostname) && window.LC_FIREBASE && !new URLSearchParams(location.search).has('demo')) { const novo = 'https://' + window.LC_FIREBASE.projectId + '.web.app/', i = new Image(); i.onload = () => { const d = document.createElement('div'); d.setAttribute('role', 'status'); d.style.cssText = 'background:#F4B53F;color:#3A2A06;padding:12px 16px;text-align:center'; d.innerHTML = '<b>O Prezzino mudou de endereço.</b> Para levar sua lista, entre com sua conta aqui e depois lá. <a href="' + novo + '" style="color:inherit;font-weight:700">Abrir o novo endereço</a>'; document.body.prepend(d); }; i.src = novo + 'icon-192.png?' + hoje(); }
+const addDestaque = e => { const b = e.target.closest('[data-of]'); if (!b) return false; const c = b.dataset.of, p = S.prod.get(segId(c)), o = [...S.ofertas.values()].find(x => x.codigo === c); addItem(p ? nomeProd(p) : (o && o.nome) || c, c, 1); contarDest(b.dataset.lj, segId(c)); return true; };
 $('#cxOfertas').addEventListener('click', e => { if (!addDestaque(e) && e.target.closest('[data-maisof]')) { limparCampo('#busca'); S.busca = null; document.querySelector('nav.tabs button[data-v=produtos]').click(); renderProdutos(); } });
 
 // alertas de preço (Plus)

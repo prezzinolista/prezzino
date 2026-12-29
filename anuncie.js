@@ -12,7 +12,7 @@ ligar(async () => {
   if (s && s.ativo && emDia(s)) { const ms = await lerPorId('mercados', s.lojas); minhasLojas = s.lojas.filter(i => ms.has(i)).map(i => Object.assign({id: i}, ms.get(i))).sort((a, b) => a.nome.localeCompare(b.nome)); }
   if (!minhasLojas.length) semProduto = !s ? 'Assinantes Loja Pro e Rede podem escolher um produto da própria lista. O e-mail conectado, ' + mail + ', não tem assinatura. Se a loja já assina, saia e entre com o e-mail da assinatura.' : !s.ativo ? 'A assinatura de ' + mail + ' está suspensa. Por isso, não dá para escolher um produto da lista.' : !emDia(s) ? 'A assinatura de ' + mail + ' venceu em ' + dBR(s.ate) + '. Por isso, não dá para escolher um produto da lista.' : 'A assinatura de ' + mail + ' não tem loja vinculada. Fale com a equipe do Prezzino.';
   pronto();
-  ir = abas([['meus', 'Meus anúncios'], ['novo', 'Criar anúncio'], ['dados', 'Meus dados']], v => { if (v === 'meus') verMeus(); if (v === 'novo') verNovo(); if (v === 'dados') verDados(); });
+  ir = abas([['meus', 'Meus anúncios'], ['novo', 'Criar anúncio'], ['resultados', 'Resultados'], ['dados', 'Meus dados']], v => { if (v === 'meus') verMeus(); if (v === 'novo') verNovo(); if (v === 'resultados') verResultados(); if (v === 'dados') verDados(); });
   ir(!perfil ? 'dados' : meus.length ? 'meus' : 'novo');
 });
 async function carregar(){ meus = docsDe(await db.collection('anuncios').where('dono', '==', eu.uid).get()).sort((a, b) => b.criado - a.criado); cont = docsDe(await db.collection('anuncios_dia').where('dono', '==', eu.uid).get()); }
@@ -20,6 +20,12 @@ function verDados(){
   const p = perfil || {};
   $('#v-dados').innerHTML = '<form class="cx" id="fD" style="max-width:560px"><h2>' + (perfil ? 'Seus dados' : 'Antes de anunciar') + '</h2><p style="margin:0">Só a equipe do Prezzino vê estes dados. Ela usa o contato para combinar valor e pagamento.</p><label class="c">Seu nome ou o da empresa<input id="dN" maxlength="80" required value="' + esc(p.nome || '') + '"></label><label class="c">WhatsApp ou telefone<input id="dC" maxlength="80" required inputmode="tel" value="' + esc(p.contato || '') + '"></label><label class="c">CNPJ ou CPF (opcional)<input id="dD" maxlength="20" value="' + esc(p.documento || '') + '"></label><button class="pri" style="justify-self:start">Salvar</button></form>';
   $('#fD').onsubmit = async e => { e.preventDefault(); const n = {nome: $('#dN').value.trim(), contato: $('#dC').value.trim(), documento: $('#dD').value.trim(), email: eu.email, criado: p.criado || Date.now()}, novo = !perfil; await ocupado(e.submitter, 'Salvando…', async () => { await db.doc('anunciantes/' + eu.uid).set(n); perfil = n; toast('Dados salvos.'); if (novo) ir('novo'); }); };
+}
+let rMes = '';
+function verResultados(){
+  if (!rMes) rMes = mesMenos(0); const v = $('#v-resultados'), m = rMes, l = cont.filter(x => x.dia.slice(0, 7) === m), s = (a, k) => a.reduce((t, x) => t + (x[k] || 0), 0), dia = {}; l.forEach(x => dia[x.dia] = (dia[x.dia] || 0) + (x.v || 0)); const ids = [...new Set(l.map(x => x.anuncio))].sort((a, b) => s(l.filter(x => x.anuncio === b), 'v') - s(l.filter(x => x.anuncio === a), 'v'));
+  v.innerHTML = cabRelatorio((perfil || {}).nome || eu.email, m) + '<div class="cx"><div class="hd naoImp"><h2>Resultados</h2><span class="bt"><select id="rMes" aria-label="Mês" style="width:auto">' + opMeses(6, m) + '</select><button type="button" id="rImp">Imprimir ou salvar em PDF</button></span></div><div class="kpi"><div><b>' + num(s(l, 'v')) + '</b>visualizações</div><div><b>' + num(s(l, 'c')) + '</b>toques</div></div>' + grafDias(m, dia, 'visualizações') + '</div>' + (ids.length ? '<div class="cx"><h2>Por anúncio</h2><div class="rol"><table><tr><th>Anúncio</th><th class="n">Visualizações</th><th class="n">Toques</th></tr>' + ids.map(i => { const y = l.filter(x => x.anuncio === i); return '<tr><td>' + esc((meus.find(a => a.id === i) || {titulo: 'Anúncio excluído'}).titulo) + '</td><td class="n">' + num(s(y, 'v')) + '</td><td class="n">' + num(s(y, 'c')) + '</td></tr>'; }).join('') + '</table></div></div>' : '') + '<p class="mut" style="margin:0">' + NOTA_VISTA + '</p>';
+  $('#rMes').onchange = e => { rMes = e.target.value; verResultados(); }; $('#rImp').onclick = () => print();
 }
 async function verMeus(){
   const v = $('#v-meus');

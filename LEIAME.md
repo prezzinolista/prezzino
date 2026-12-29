@@ -4,7 +4,7 @@ Tempo estimado: 30 a 40 minutos, num computador (Mac, Windows ou Linux). Tudo é
 
 O app tem duas partes:
 - **Firebase (Google):** guarda produtos, mercados, preços e as listas, e cuida do login.
-- **GitHub Pages:** hospeda o app e dá o endereço que as pessoas abrem no celular.
+- **GitHub Pages:** hospeda o app no piloto (antes de cobrar, mude para o Firebase Hosting: veja `MUDAR-HOSPEDAGEM.md`) e dá o endereço que as pessoas abrem no celular.
 
 ---
 
@@ -99,6 +99,10 @@ O preço de encarte some sozinho no fim da validade, e volta o último preço qu
 A demonstração usa dados inventados e não grava nada.
 
 **Novo assinante:** em `adm.html`, abra **Assinantes › Nova assinatura**, informe o e-mail, o plano, a validade e as lojas. O assinante entra em `loja.html` com esse e-mail, por Google ou criando uma senha.
+
+**Cobrança:** no contrato (Assinantes › Contrato), informe o valor por mês e o próximo vencimento. Em **Financeiro**, use **Cobrar** para mandar a mensagem com a chave Pix e **Receber** para registrar o pagamento: o vencimento avança sozinho. Sem pagamento, o acesso, o selo e os destaques da loja saem do ar 5 dias depois do vencimento. O app não recebe dinheiro: o Pix vai direto para a sua conta.
+
+**Resultados:** a loja e o anunciante têm a aba Resultados, por mês, com botão para salvar em PDF. A equipe abre a da loja em Assinantes › Abrir página.
 
 **Lista de preços:** o assinante envia Excel (.xlsx) ou CSV. Linhas certas são publicadas; linhas com problema voltam para ele corrigir. A lista fica em `catalogos`, em blocos, para não estourar o limite do Firebase.
 

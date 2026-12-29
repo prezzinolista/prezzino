@@ -141,6 +141,32 @@ async function buscarProdutos(q){
   const m = new Map(); for (const s of await Promise.all(qs.map(x => x.get()))) for (const p of docsDe(s)) if (/^\d+$/.test(n) || pal.every(w => norm(nomeProd(p)).includes(w))) m.set(p.id, p); return [...m.values()].slice(0, 40);
 }
 const imgAnuncio = async id => { try { const d = await db.doc('anuncios_img/' + id).get(); return d.exists ? d.data().d : ''; } catch (e) { return ''; } };
+// ----- assinatura e cobrança -----
+const PRECO = {pro: 149, rede: 990}, TOLERANCIA = 5; // Pro: por loja; Rede: a partir de
+const maisDias = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return dataLocal(x); };
+// soma meses sem perder o dia do vencimento: 31/01 vai para 28/02 e volta para 31/03
+const maisMeses = (d, n, dia) => { const [a, m, x] = d.split('-').map(Number), u = new Date(a, m + n, 0).getDate(), k = new Date(a, m - 1 + n, Math.min(dia || x, u), 12); return dataLocal(k); };
+const emTeste = a => !!a.teste && a.teste === a.venc;
+// [classe, texto, tipo]
+function situacaoAss(a){
+  if (!a.ativo) return ['er', 'Suspensa', 'suspensa']; if (!emDia(a)) return ['er', a.venc ? 'Bloqueada por atraso' : 'Vencida', 'bloqueada']; if (!a.venc) return ['am', 'Sem cobrança definida', 'semcob'];
+  const n = diasDe(a.venc); if (n > 0) return ['er', 'Atrasada há ' + n + (n === 1 ? ' dia' : ' dias'), 'atrasada']; return emTeste(a) ? ['am', 'Período grátis', 'teste'] : ['', 'Em dia', 'ok'];
+}
+// ----- resultados por mês -----
+const nomeMes = m => { const t = new Date(m + '-15T12:00').toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'}); return t[0].toUpperCase() + t.slice(1); };
+const mesMenos = n => maisMeses(hoje().slice(0, 7) + '-01', -n).slice(0, 7);
+const opMeses = (n, sel) => Array.from({length: n}, (_, i) => mesMenos(i)).map(m => '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + nomeMes(m) + '</option>').join('');
+const num = n => (n || 0).toLocaleString('pt-BR');
+// colunas por dia do mês; toque, mouse ou teclado mostram o valor
+function grafDias(mes, porDia, nome){
+  const u = new Date(+mes.slice(0, 4), +mes.slice(5), 0).getDate(), v = Array.from({length: u}, (_, i) => porDia[mes + '-' + String(i + 1).padStart(2, '0')] || 0), mx = Math.max(...v); if (!mx) return '<p class="vazio">Sem ' + esc(nome) + ' neste mês.</p>';
+  const p = 10 ** Math.floor(Math.log10(mx)), t = Math.max(1, [1, 2, 5, 10].map(k => k * p).find(k => k >= mx));
+  return '<figure class="graf"><figcaption><b>' + esc(nome[0].toUpperCase() + nome.slice(1)) + ' por dia</b><span class="mut" data-lg aria-live="polite">Toque numa coluna para ver o dia</span></figcaption><div class="gx"><div class="ge"><span>' + num(t) + '</span><span>0</span></div><div class="gc">' + v.map((n, i) => '<button type="button" data-g="' + String(i + 1).padStart(2, '0') + '/' + mes.slice(5) + ': ' + num(n) + '" aria-label="Dia ' + (i + 1) + ': ' + num(n) + '"><i style="height:' + (n ? Math.max(1.5, n / t * 100) : 0) + '%"></i></button>').join('') + '</div><div class="gd">' + v.map((_, i) => '<span>' + (i === 0 || (i + 1) % 5 === 0 && i + 1 < u - 1 || i + 1 === u ? i + 1 : '') + '</span>').join('') + '</div></div></figure>';
+}
+['click', 'pointerover', 'focusin'].forEach(t => document.addEventListener(t, e => { const b = e.target.closest && e.target.closest('[data-g]'); if (b) b.closest('figure').querySelector('[data-lg]').textContent = b.dataset.g; }));
+const cabRelatorio = (quem, mes) => '<div class="soImp"><b style="font-size:22px">Prezzino</b><div>Relatório de resultados · ' + esc(quem) + ' · ' + esc(nomeMes(mes)) + '</div></div>';
+const NOTA_VISTA = 'Cada aparelho conta no máximo uma vez por dia. Os números são somados, sem identificar ninguém.';
+function baixarCSV(nome, linhas){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + linhas.map(l => l.map(x => { x = String(x ?? ''); if (/^[=+@\-\t]/.test(x) && !/^-?[\d.,]+$/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; }).join(';')).join('\r\n')], {type: 'text/csv'})); a.download = nome; a.click(); }
 const cartaoAnuncio = (a, img) => '<div class="anun' + (img ? '' : ' sem') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : '') + '<div><div class="rot">Publicidade · ' + esc(a.anunciante) + '</div><b>' + esc(a.titulo) + '</b><div class="mut">' + esc(a.texto) + '</div>' + (a.produto ? '<div class="mut">Produto: <b>' + esc(a.produtoNome) + '</b></div>' : '') + '</div></div>';
 // equipe na página de um assinante: Lojas e Anuncie do menu continuam nele
 document.addEventListener('DOMContentLoaded', () => { const c = new URLSearchParams(location.search).get('como'); if (c) $$('.menuP a').forEach(a => { if (/loja|anuncie/.test(a.getAttribute('href'))) a.href += (a.getAttribute('href').includes('?') ? '&' : '?') + 'como=' + encodeURIComponent(c); }); });

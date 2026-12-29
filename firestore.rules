@@ -229,6 +229,18 @@ service cloud.firestore {
     }
     // valores combinados e pagamentos: só a equipe
     match /financeiro/{id} { allow read, write: if admin(); }
+    match /pagamentos/{id} { allow read, write: if admin(); }
+    // resultado dos destaques, por loja, produto e dia ("-" conta quem viu os destaques da loja); sem nome, conta ou localização
+    match /destaques_dia/{id} {
+      allow read: if admin() || lojaDe(resource.data.loja);
+      allow create: if request.auth != null && novo().keys().hasOnly(['loja', 'codigo', 'dia', 'mes', 'n'])
+        && texto(novo().loja, 150) && texto(novo().codigo, 150) && novo().n == 1
+        && dataRecente(novo().dia) && novo().mes == novo().dia.split('-')[0] + '-' + novo().dia.split('-')[1]
+        && id == novo().loja + '__' + novo().codigo + '__' + novo().dia
+        && lojaPro(novo().loja);
+      allow update: if request.auth != null && mudou().hasOnly(['n']) && novo().n == resource.data.n + 1;
+      allow delete: if admin();
+    }
     match /interesse/{uid} {
       allow read: if admin() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if logado() && request.auth.uid == uid

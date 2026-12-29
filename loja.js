@@ -12,17 +12,40 @@ ligar(async () => {
   if (!lojas.length) { $('#entrada').innerHTML = '<div class="cx entrar">Sua assinatura ainda não tem loja vinculada. Fale com a equipe do Prezzino.</div>'; return; }
   for (const l of lojas) { const c = await db.doc('catalogos/' + l.id).get(); cat[l.id] = c.exists ? c.data() : null; }
   await lerDestaques(); $('#planoNome').textContent = NOME_PLANO[ass.plano] + ' · ' + (ass.nome || nomeLoja(lojas[0].id)); pronto();
-  ir = abas([['inicio', 'Início'], ['precos', 'Preços'], ['destaques', 'Destaques']], v => ({inicio: verInicio, precos: verPrecos, destaques: verDestaques}[v])()); ir('inicio');
+  ir = abas([['inicio', 'Início'], ['precos', 'Preços'], ['destaques', 'Destaques'], ['resultados', 'Resultados']], v => ({inicio: verInicio, precos: verPrecos, destaques: verDestaques, resultados: verResultados}[v])()); ir('inicio');
 });
 async function lerDestaques(){ dest = []; for (let i = 0; i < lojas.length; i += 30) dest.push(...docsDe(await db.collection('ofertas').where('mercadoId', 'in', lojas.slice(i, i + 30).map(l => l.id)).get())); }
 const ativos = m => dest.filter(o => o.mercadoId === m && o.ate >= hoje());
 const situacao = m => { const c = cat[m]; return !c ? '<span class="tag er">Sem lista</span>' : diasDe(c.data) > 30 ? '<span class="tag er">Atualize: ' + quando(c.data) + '</span>' : diasDe(c.data) > 7 ? '<span class="tag am">' + quando(c.data) + '</span>' : '<span class="tag">' + quando(c.data) + '</span>'; };
 
+// vencimento e valor do plano, que só o próprio assinante e a equipe leem
+function avisoPag(){
+  if (!ass.venc) return ass.ate ? '<p class="mut" style="margin:0">Assinatura válida até ' + dBR(ass.ate) + '.</p>' : '';
+  if (ass.venc < hoje()) return '<div class="avisoB er"><b>Pagamento vencido em ' + dBR(ass.venc) + ' (' + brl(ass.valor) + ').</b> O acesso e os destaques ficam no ar até ' + dBR(ass.ate) + '. Fale com a equipe do Prezzino.</div>';
+  return '<p class="mut" style="margin:0">' + (emTeste(ass) ? 'Período grátis até ' + dBR(ass.venc) + '. Depois, ' + brl(ass.valor) + ' por mês.' : 'Próximo vencimento: ' + dBR(ass.venc) + ', ' + brl(ass.valor) + '.') + '</p>';
+}
+// ----- resultados -----
+let rMes = '';
+async function verResultados(){
+  if (!rMes) rMes = mesMenos(0); const v = $('#v-resultados'), mes = rMes; v.innerHTML = '<div class="cx">Carregando…</div>';
+  try {
+    const l = (await Promise.all(lojas.map(x => db.collection('destaques_dia').where('loja', '==', x.id).where('mes', '==', mes).get()))).flatMap(docsDe); let donos = [eu.uid];
+    const como = new URLSearchParams(location.search).get('como'); if (como) donos = docsDe(await db.collection('anunciantes').where('email', '==', como.toLowerCase()).get()).map(x => x.id);
+    const an = (await Promise.all(donos.map(u => db.collection('anuncios_dia').where('dono', '==', u).get()))).flatMap(docsDe).filter(x => x.dia.slice(0, 7) === mes);
+    if (rMes !== mes || v.hidden) return;
+    const vis = l.filter(x => x.codigo === '-'), add = l.filter(x => x.codigo !== '-'), s = (a, k = 'n') => a.reduce((t, x) => t + (x[k] || 0), 0), dia = {}, prod = {}; vis.forEach(x => dia[x.dia] = (dia[x.dia] || 0) + x.n); add.forEach(x => prod[x.codigo] = (prod[x.codigo] || 0) + x.n);
+    const cods = Object.keys(prod).sort((a, b) => prod[b] - prod[a]).slice(0, 20), nomes = new Map(dest.map(o => [o.codigo, o.nome])), falta = cods.filter(c => !nomes.has(c)); if (falta.length) for (const p of (await lerPorId('produtos', falta)).values()) nomes.set(p.codigo, nomeProd(p));
+    v.innerHTML = cabRelatorio(ass.nome, mes) + '<div class="cx"><div class="hd naoImp"><h2>Resultados</h2><span class="bt"><select id="rMes" aria-label="Mês" style="width:auto">' + opMeses(6, mes) + '</select><button type="button" id="rImp">Imprimir ou salvar em PDF</button></span></div><div class="kpi"><div><b>' + num(s(vis)) + '</b>vezes que viram seus destaques</div><div><b>' + num(s(add)) + '</b>vezes que puseram um destaque na lista de compras</div>' + (an.length ? '<div><b>' + num(s(an, 'v')) + '</b>visualizações dos anúncios</div><div><b>' + num(s(an, 'c')) + '</b>toques nos anúncios</div>' : '') + '</div>' + (vis.length || add.length ? grafDias(mes, dia, 'visualizações dos destaques') : '<p class="vazio">Ainda não há resultados neste mês. Eles aparecem quando alguém vê um destaque da sua loja no app.</p>') + '</div>' +
+      (cods.length ? '<div class="cx"><h2>Destaques mais escolhidos</h2><div class="rol"><table><tr><th>Produto</th><th class="n">Foi para a lista</th></tr>' + cods.map(c => '<tr><td>' + esc(nomes.get(c) || c) + '</td><td class="n">' + num(prod[c]) + '</td></tr>').join('') + '</table></div></div>' : '') +
+      (lojas.length > 1 ? '<div class="cx"><h2>Por loja</h2><div class="rol"><table><tr><th>Loja</th><th class="n">Viram</th><th class="n">Foi para a lista</th></tr>' + lojas.map(x => '<tr><td>' + esc(x.nome) + '</td><td class="n">' + num(s(vis.filter(y => y.loja === x.id))) + '</td><td class="n">' + num(s(add.filter(y => y.loja === x.id))) + '</td></tr>').join('') + '</table></div></div>' : '') + '<p class="mut" style="margin:0">' + NOTA_VISTA + '</p>';
+    $('#rMes').onchange = e => { rMes = e.target.value; verResultados(); }; $('#rImp').onclick = () => print();
+  } catch (e) { falha(e); v.innerHTML = '<div class="cx">Não foi possível carregar os resultados. Tente de novo.</div>'; }
+}
 function verInicio(){
   const v = $('#v-inicio'), tot = lojas.reduce((s, l) => s + ((cat[l.id] || {}).total || 0), 0), dt = lojas.reduce((s, l) => s + ativos(l.id).length, 0);
   v.innerHTML = '<div class="cx"><div class="kpi">' + (rede() ? '<div><b>' + lojas.length + '</b>lojas</div><div><b>' + lojas.filter(l => cat[l.id] && diasDe(cat[l.id].data) <= 7).length + '</b>com preço da semana</div>' : '') +
     '<div><b>' + tot.toLocaleString('pt-BR') + '</b>preços no ar</div><div><b>' + dt + ' de ' + VAGAS[ass.plano] * lojas.length + '</b>destaques em uso</div></div>' +
-    '<div class="bt"><button type="button" class="pri" data-ir="precos">Enviar lista de preços</button><button type="button" data-ir="destaques">Escolher destaques</button></div>' + (ass.ate ? '<p class="mut" style="margin:0">Assinatura válida até ' + esc(dBR(ass.ate)) + '.</p>' : '') + '</div>' +
+    '<div class="bt"><button type="button" class="pri" data-ir="precos">Enviar lista de preços</button><button type="button" data-ir="destaques">Escolher destaques</button></div>' + avisoPag() + '</div>' +
     '<div class="cx"><h2>' + (rede() ? 'Suas lojas' : lojas.length > 1 ? 'Suas lojas' : 'Sua loja') + '</h2><div class="rol"><table><tr><th>Loja</th><th>Última lista</th><th class="n">Preços</th><th class="n">Destaques</th></tr>' +
     lojas.map(l => '<tr><td><b>' + esc(l.nome) + '</b><div class="mut">' + esc(l.local || '') + '</div></td><td>' + situacao(l.id) + '</td><td class="n">' + ((cat[l.id] || {}).total || 0).toLocaleString('pt-BR') + '</td><td class="n">' + ativos(l.id).length + '/' + VAGAS[ass.plano] + '</td></tr>').join('') + '</table></div></div>' +
     '<div class="cx"><h2>Publicidade</h2><p style="margin:0">Quer divulgar a loja, um serviço ou um evento, sem falar de preço? Crie um anúncio para as pessoas da sua região. Você também pode escolher um produto da sua lista.</p><a href="anuncie.html' + (DEMO ? '?demo=' + ass.plano : new URLSearchParams(location.search).get('como') ? '?como=' + encodeURIComponent(new URLSearchParams(location.search).get('como')) : '') + '">Criar anúncio</a></div>';

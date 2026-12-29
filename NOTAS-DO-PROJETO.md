@@ -52,3 +52,10 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - Para ver erros: script.google.com › Execuções. Para parar: executar a função `desinstalar`.
 - Criar anúncio: a lista de produtos da loja aparece sem precisar digitar; listas antigas, sem nome gravado, buscam o nome no catálogo. "Minha localização" usa um ponto arredondado para cerca de 1 km.
 - Revezamento dos anúncios (build8): 5 segundos cada, só com o anúncio à vista; pausa ao tocar, com janela aberta ou no botão Pausar. Cada anúncio visto grava uma vez por dia por aparelho: acompanhar o limite de 20 mil gravações por dia do plano gratuito.
+
+## Cobrança e resultados (29/12/2026)
+- `assinantes/{e-mail}` ganhou `valor`, `venc`, `dia` (dia do vencimento) e `teste` (data em que o período grátis acaba; se igual a `venc`, ainda está grátis). `ate` = vencimento + 5 dias e é o que as regras do banco conferem: o bloqueio não depende de rotina nenhuma.
+- `pagamentos` guarda cada recebimento de assinatura, com `antes` para desfazer. Publicidade continua em `financeiro/{anúncio}`; a chave Pix fica em `financeiro/_pix`. Só a equipe lê.
+- `destaques_dia/{loja}__{código}__{dia}`: código "-" conta quem viu os destaques da loja; os outros contam quem pôs o produto na lista. Uma gravação por aparelho, loja e dia.
+- Tabela: Loja Pro R$ 149 por loja; Rede a partir de R$ 990; 3 meses grátis para as 10 primeiras lojas Pro.
+- Ainda não existem: cobrança automática, funil de vendas, controle de vagas de publicidade por região e níveis de acesso na equipe.
