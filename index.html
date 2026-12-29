@@ -41,7 +41,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 </head>
 <body>
-
+<nav class="menuP" aria-label="Páginas do Prezzino"><a href="./" aria-current="page">Compras</a><a href="loja.html">Lojas</a><a href="anuncie.html">Anuncie</a><a href="adm.html">Adm</a></nav>
+<script>(m => { const q = new URLSearchParams(location.search); if (q.get('demo') !== null) m.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href'); a.href = (h === './' ? 'index.html' : h) + '?demo' + (h === 'loja.html' ? '=' + (q.get('demo') || 'pro') : ''); }); })(document.querySelector('.menuP'));</script>
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top{padding-top:env(safe-area-inset-top)}
@@ -450,6 +451,7 @@ input,select,textarea{scroll-margin:96px 0 24px}
 #v-produtos .card>.btnlike{background:var(--creme);border-color:transparent;border-radius:999px;min-height:48px;color:var(--ink)}
 #v-produtos .cta{border-radius:999px;min-height:50px}
 @media (prefers-contrast:more){.item:nth-child(n),#listaMerc .mk:nth-child(n){background:var(--card);outline:1px solid var(--line)}}
+.menuP{display:flex;justify-content:center;gap:4px;background:#14362f;padding:env(safe-area-inset-top) 8px 0}.menuP a{display:flex;align-items:center;min-height:44px;padding:0 16px;color:#d5e5df;text-decoration:none;font-size:15px;font-weight:600;border-bottom:3px solid transparent}.menuP a[aria-current]{color:#fff;border-bottom-color:#F4B53F}.menuP a:focus-visible{outline:3px solid #F4B53F;outline-offset:-3px}.menuP{position:relative;z-index:6}.menuP~.top{margin-top:calc(-1*env(safe-area-inset-top))}body.loja .menuP{display:none}body.loja .top{margin-top:0}
 </style>
 
 <!-- localização -->
