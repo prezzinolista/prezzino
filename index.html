@@ -298,7 +298,7 @@ body.loja .item{grid-template-columns:40px minmax(0,1fr) auto;padding:18px 0}
 body.loja .nm{font-size:19px}
 body.loja .item input[type=checkbox]{width:34px;height:34px}
 body.loja #cxOfertas,body.loja #cxAlertas,body.loja #anLista{display:none!important}
-#listaProd .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}#listaProd .linha .link{flex:none}.avisoG{margin-top:10px;background:var(--creme);border-radius:16px;padding:12px 16px}
+#listaProd .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}#listaProd .linha .link{flex:none}.oferta .pof{color:var(--ink);font-size:17px}.avisoG{margin-top:10px;background:var(--creme);border-radius:16px;padding:12px 16px}
 .anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anu.sem{grid-template-columns:1fr}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
 a.mapa{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
 a.mapa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -630,6 +630,7 @@ input,select,textarea{scroll-margin:96px 0 24px}
 
 <script src="zxing.min.js"></script>
 <script src="config.js"></script>
+<script>if (/[?&]demo\b/.test(location.search)) document.write('<script src="demo.js"><\/script>');</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -823,6 +824,7 @@ function lerCoord(s){
 }
 const opcoesReg = vazio => '<option value="">' + esc(vazio) + '</option>' + REG.map((r,i) => '<option value="' + i + '">' + esc(r[0]) + '</option>').join('');
 try { S.loc = JSON.parse(localStorage.getItem('lc-loc') || 'null'); S.raio = +(localStorage.getItem('lc-raio') ?? 10); } catch (e) { S.loc = null; S.raio = 10; }
+if (/[?&]demo\b/.test(location.search)) { S.loc = {lat: -15.763, lng: -47.883, nome: 'Asa Norte'}; S.raio = 30; document.body.insertAdjacentHTML('afterbegin', '<div style="background:#F4B53F;color:#3A2A06;text-align:center;padding:8px 14px;font-size:14px"><b>Demonstração.</b> Lojas, preços e anúncios são inventados.</div>'); }
 if (!(S.raio > 0) || S.raio > 30) S.raio = 30;
 let raioEsc = S.raio, locPend = null;
 const RAIOS = [3, 5, 10, 20, 30];
@@ -983,9 +985,9 @@ function renderProdutos(){
   const q = $('#busca').value.trim(), el = $('#listaProd'), km = S.raio + ' km';
   if (!S.loc) el.innerHTML = '<div class="empty">Informe sua localização para ver os preços por perto.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>';
   else {
-    const ps = comPreco(q.length >= 2 ? q : '');
-    if (ps.length) el.innerHTML = '<div class="muted" style="padding-bottom:6px">' + (ps.length > 60 ? 'Mostrando 60 de ' + ps.length.toLocaleString('pt-BR') + ' produtos' : ps.length + (ps.length === 1 ? ' produto' : ' produtos')) + ' com preço até ' + esc(km) + '</div>' + ps.slice(0, 60).map(linhaProd).join('');
-    else if (q.length < 2) el.innerHTML = '<div class="empty">Nenhum preço até ' + esc(km) + ' ainda.<br><button type="button" class="link" data-loc>Aumentar a distância</button></div>';
+    const ps = q.length >= 2 ? comPreco(q) : [];
+    if (q.length < 2) el.innerHTML = '<p class="muted" style="margin:4px 0 0;text-align:center">Busque um produto para comparar os preços até ' + esc(km) + '.</p>' + (S.destHtml ? '<div style="margin-top:18px">' + S.destHtml + '</div>' : '');
+    else if (ps.length) el.innerHTML = '<div class="muted" style="padding-bottom:6px">' + (ps.length > 60 ? 'Mostrando 60 de ' + ps.length.toLocaleString('pt-BR') + ' produtos' : ps.length + (ps.length === 1 ? ' produto' : ' produtos')) + ' com preço até ' + esc(km) + '</div>' + ps.slice(0, 60).map(linhaProd).join('');
     else {
       const g = S.busca, nq = (g && S.buscaNome) || q, na = new Set([...S.itens.values()].map(i => i.codigo)), longe = S.raio < LIMITE_KM && [...S.prod.values()].some(p => p && p.nome && norm(nomeProd(p)).includes(norm(q)) && precosDe(p.codigo).length);
       el.innerHTML = '<div class="avisoG"><b>Sem preço para “' + esc(nq) + '” até ' + esc(km) + '.</b>' + (longe ? '<br><button type="button" class="link" data-loc>Há preço mais longe: aumentar a distância</button>' : '') + '</div>' +
@@ -1034,7 +1036,7 @@ $('#sugAdd').addEventListener('click', e => { const b = e.target.closest('[data-
 $('#addNome').addEventListener('keydown', e => { if (e.key === 'Escape') mostrarSug([]); else if (e.key === 'ArrowDown' && sugAdd.length) { e.preventDefault(); $('#sugAdd button').focus(); } });
 $('#sugAdd').addEventListener('keydown', e => { const b = e.target.closest('button'); if (!b) return; if (e.key === 'ArrowDown' && b.nextElementSibling) { e.preventDefault(); b.nextElementSibling.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || $('#addNome')).focus(); } else if (e.key === 'Escape') { mostrarSug([]); $('#addNome').focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('#sugAdd') && e.target.id !== 'addNome') mostrarSug([]); });
-$('#listaProd').addEventListener('click', async e => { if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; } const gb = e.target.closest('[data-gen]'), q = $('#busca').value.trim(); if (gb) { const g = (S.busca || []).find(x => x.codigo === gb.dataset.gen); if (g) { S.prod.set(g.codigo, S.prod.get(g.codigo) || Object.assign({id: g.codigo}, g)); await addItem(nomeProd(g), g.codigo, 1); renderProdutos(); } return; } if (e.target.closest('[data-gentxt]')) { await addItem(S.buscaNome || q, S.buscaNome ? q : null, 1); return; } if (e.target.closest('[data-genpreco]')) { abrirPreco(); if (!$('#shPreco').hidden) { $('#prBusca').value = q; $('#prBusca').dispatchEvent(new Event('input')); } return; } const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
+$('#listaProd').addEventListener('click', async e => { if (addDestaque(e)) return; if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; } const gb = e.target.closest('[data-gen]'), q = $('#busca').value.trim(); if (gb) { const g = (S.busca || []).find(x => x.codigo === gb.dataset.gen); if (g) { S.prod.set(g.codigo, S.prod.get(g.codigo) || Object.assign({id: g.codigo}, g)); await addItem(nomeProd(g), g.codigo, 1); renderProdutos(); } return; } if (e.target.closest('[data-gentxt]')) { await addItem(S.buscaNome || q, S.buscaNome ? q : null, 1); return; } if (e.target.closest('[data-genpreco]')) { abrirPreco(); if (!$('#shPreco').hidden) { $('#prBusca').value = q; $('#prBusca').dispatchEvent(new Event('input')); } return; } const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
 
 // produto de marca sem preço por perto: mostra o preço do item genérico equivalente (mesmo tipo e mesma embalagem).
 // [código do genérico, o nome precisa ter, o nome não pode ter]
@@ -1302,16 +1304,21 @@ function renderOfertas(){
   const el = $('#cxOfertas'), h = hoje();
   const os = [...S.ofertas.values()].filter(o => o.ate >= h && ehLojaPro(o.mercadoId) && noRaio(S.merc.get(o.mercadoId)));
   { const g = new Map(); os.forEach(o => { if (!g.has(o.mercadoId)) g.set(o.mercadoId, []); g.get(o.mercadoId).push(o); }); const gira = l => l.length ? l.slice(SORTE % l.length).concat(l.slice(0, SORTE % l.length)) : l, f = gira([...g.keys()].sort()).map(k => gira(g.get(k).sort((a, b) => a.codigo.localeCompare(b.codigo)))); os.length = 0; for (let i = 0; f.some(l => l[i]); i++) f.forEach(l => { if (l[i]) os.push(l[i]); }); }
-  if (!S.loc || !os.length) { el.hidden = true; return; }
+  S.destHtml = ''; if (!S.loc || !os.length) { el.hidden = true; return; }
   const naLista = new Set([...S.itens.values()].map(it => it.codigo).filter(Boolean));
   os.sort((a,b) => naLista.has(b.codigo) - naLista.has(a.codigo));
   el.hidden = false;
-  el.innerHTML = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Ofertas perto de você</h2><span class="pat">Patrocinado</span></div>' + os.slice(0, 6).map(o => { const pl = precoLista(o.codigo, o.mercadoId); if (pl) o = Object.assign({}, o, {preco: pl.preco});
+  const cartao = o => {
+    const pl = precoLista(o.codigo, o.mercadoId); if (pl) o = Object.assign({}, o, {preco: pl.preco});
     const m = S.merc.get(o.mercadoId), p = S.prod.get(segId(o.codigo)), tem = naLista.has(o.codigo);
-    return '<div class="oferta"><div><div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + (tem ? ' <span class="badge">na sua lista</span>' : '') + '</div><div class="muted">' + esc(brl(o.preco)) + ' · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span>' + (o.titulo ? ' · ' + esc(o.titulo) : '') + ' · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div>' + (tem ? '' : '<button type="button" class="link" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
-  }).join('');
+    return '<div class="oferta"><div class="pi">' + (p ? imgProd(p) : '') + '<div>' + (o.titulo ? '<span class="badge">' + esc(o.titulo) + '</span>' : '') + '<div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + '</div><div class="muted"><b class="pof">' + esc(brl(o.preco)) + '</b> · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span> · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div></div>' + (tem ? '<span class="muted">Na lista</span>' : '<button type="button" class="link" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
+  };
+  const topo = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Destaques da região</h2><span class="pat">Patrocinado</span></div>';
+  el.innerHTML = topo + os.slice(0, 3).map(cartao).join('') + (os.length > 3 ? '<button type="button" class="link" data-maisof>Ver todos os destaques</button>' : '');
+  S.destHtml = topo + os.slice(0, 12).map(cartao).join('');
 }
-$('#cxOfertas').addEventListener('click', e => { const b = e.target.closest('[data-of]'); if (!b) return; const c = b.dataset.of, p = S.prod.get(segId(c)), o = [...S.ofertas.values()].find(x => x.codigo === c); addItem(p ? nomeProd(p) : (o && o.nome) || c, c, 1); });
+const addDestaque = e => { const b = e.target.closest('[data-of]'); if (!b) return false; const c = b.dataset.of, p = S.prod.get(segId(c)), o = [...S.ofertas.values()].find(x => x.codigo === c); addItem(p ? nomeProd(p) : (o && o.nome) || c, c, 1); return true; };
+$('#cxOfertas').addEventListener('click', e => { if (!addDestaque(e) && e.target.closest('[data-maisof]')) { limparCampo('#busca'); S.busca = null; document.querySelector('nav.tabs button[data-v=produtos]').click(); renderProdutos(); } });
 
 // alertas de preço (Plus)
 function renderAlertas(){

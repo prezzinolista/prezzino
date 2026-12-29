@@ -35,6 +35,7 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 
 ## Busca de preços (29/12/2026)
 - A busca mostra só produtos com preço dentro da distância escolhida na Localização. Sem preço na área, oferece o genérico (`genericos.json`, gerado do `seed.json`) para adicionar à lista.
+- A aba Preços abre sem lista: mostra só os destaques dos assinantes da região.
 - As sugestões ao montar a lista seguem a mesma ordem: com preço por perto e, depois, genéricos.
 
 ## Pendências

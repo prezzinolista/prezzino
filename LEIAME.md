@@ -91,6 +91,7 @@ O preço de encarte some sozinho no fim da validade, e volta o último preço qu
 
 | Página | Para quem | Demonstração |
 |---|---|---|
+| `index.html` (o app) | Clientes | `index.html?demo` |
 | `adm.html` | Equipe (quem está na coleção `admins`) | `adm.html?demo` |
 | `loja.html` | Assinantes Loja Pro e Rede | `loja.html?demo=pro` e `loja.html?demo=rede` |
 | `anuncie.html` | Quem compra publicidade | `anuncie.html?demo` |
@@ -101,7 +102,7 @@ A demonstração usa dados inventados e não grava nada.
 
 **Lista de preços:** o assinante envia Excel (.xlsx) ou CSV. Linhas certas são publicadas; linhas com problema voltam para ele corrigir. A lista fica em `catalogos`, em blocos, para não estourar o limite do Firebase.
 
-**Destaques:** 5 por loja no Pro, 10 por loja na Rede. Aparecem em "Patrocinado", com o preço real da lista.
+**Destaques:** 5 por loja no Pro, 10 por loja na Rede. Aparecem com o rótulo "Patrocinado" na aba Lista e na abertura da aba Preços, com o preço real da lista, só para quem está na distância escolhida.
 
 **Publicidade:** o anunciante cria em `anuncie.html`, a equipe aprova e anota o valor em `adm.html`. Aparece com o rótulo "Publicidade", só para quem está na área escolhida. O pagamento é combinado por fora.
 
