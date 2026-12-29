@@ -100,6 +100,8 @@ A demonstração usa dados inventados e não grava nada.
 
 **Novo assinante:** em `adm.html`, abra **Assinantes › Nova assinatura**, informe o e-mail, o plano, a validade e as lojas. O assinante entra em `loja.html` com esse e-mail, por Google ou criando uma senha.
 
+**Listas e gastos do cliente:** na aba Lista, a pessoa salva a lista com nome, repete a última compra e, ao concluir, fotografa o cupom ou digita quanto pagou. O valor do caixa vale mais que o estimado. Em Meus gastos ela vê o gráfico de 6 meses, o limite do mês, o gasto por mercado e quanto da diferença veio dos preços. Para ver com dados inventados, abra `index.html?demo`.
+
 **Cobrança:** no contrato (Assinantes › Contrato), informe o valor por mês e o próximo vencimento. Em **Financeiro**, use **Cobrar** para mandar a mensagem com a chave Pix e **Receber** para registrar o pagamento: o vencimento avança sozinho. Sem pagamento, o acesso, o selo e os destaques da loja saem do ar 5 dias depois do vencimento. O app não recebe dinheiro: o Pix vai direto para a sua conta.
 
 **Resultados:** a loja e o anunciante têm a aba Resultados, por mês, com botão para salvar em PDF. A equipe abre a da loja em Assinantes › Abrir página.

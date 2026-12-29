@@ -12,33 +12,42 @@ Tempo: uns 20 minutos, num computador. Não custa nada e não instala nada. O si
 
 Envie ao GitHub todos os arquivos do pacote, como você já faz. Confira se `firebase.json` está na lista de arquivos do repositório, junto de `index.html`.
 
-## Parte 2. Ligar o Hosting (só uma vez)
+## Parte 2. Abrir a área de comandos
 
-1. Entre em https://console.firebase.google.com com a conta **prezzinolista@gmail.com** e abra o projeto do Prezzino.
-2. No menu da esquerda, abra **Hosting** (fica em Criação) e toque em **Vamos começar**.
-3. Vá tocando em **Próxima** até o fim, sem digitar nenhum comando que aparecer na tela.
+Você não precisa mexer no menu de Hosting. Se já entrou nele e ficou no meio, pode fechar.
+
+1. No computador, abra https://console.firebase.google.com/project/prezzino-57e18/overview com a conta **prezzinolista@gmail.com**. Confira a conta no círculo do canto de cima, à direita.
+2. No menu do **lado direito** da tela, clique em **Cloud Shell** (o desenho é um `>_`). Uma área de comandos abre embaixo.
+3. Se aparecer uma janela pedindo para continuar, aceitar os termos ou autorizar, aceite. A primeira abertura pode levar 1 ou 2 minutos.
+4. Espere aparecer uma linha terminada em `$`. É ali que se cola o comando.
+
+**Não achou o Cloud Shell?** Abra direto https://shell.cloud.google.com com a mesma conta. É a mesma área de comandos, em tela cheia.
+
+**Se pedirem cartão ou o plano Blaze, pare.** Isso é do **App Hosting**, outro produto, com nome parecido. O Prezzino usa só o **Hosting**, que é gratuito.
 
 ## Parte 3. Publicar
 
-1. Na mesma página do Firebase, procure o ícone do **Cloud Shell** (parece uma janela preta com `>_`), no menu do lado direito. Uma área preta abre embaixo.
-2. Se perguntar, toque em **Continuar** e depois em **Autorizar**.
-3. Copie a linha abaixo, troque **SEU-USUARIO** pelo seu nome de usuário do GitHub, cole na área preta e aperte Enter:
+1. Copie a linha abaixo para um bloco de notas e troque **SEU-USUARIO** pelo seu usuário do GitHub:
 
 ```
 rm -rf ~/site && git clone --depth 1 https://github.com/SEU-USUARIO/prezzino ~/site && cd ~/site && firebase deploy --only hosting,firestore:rules --project prezzino-57e18
 ```
 
-4. Espere aparecer **Deploy complete!** e um endereço em **Hosting URL**. Esse comando publica o app e também as regras do banco, então você não precisa mais colar as regras à mão.
+O usuário e o nome do repositório aparecem no endereço da sua página no GitHub: `github.com/usuario/repositorio`. Se o repositório não se chamar `prezzino`, troque também esse nome, logo depois do usuário.
 
-Se o seu repositório tiver outro nome, troque também a palavra `prezzino` que vem depois do seu usuário.
+2. Cole a linha na área de comandos (Ctrl+V) e aperte **Enter**.
+3. Se aparecer uma pergunta com `(Y/n)`, digite **Y** e aperte Enter. Se pedir um nome para o site (*site ID*), aperte Enter para aceitar o sugerido.
+4. Espere aparecer **Deploy complete!** e, abaixo, **Hosting URL** com o endereço novo do app. Anote esse endereço.
+
+O comando publica o app e também as regras do banco. Você não precisa mais colar as regras à mão.
 
 ## Parte 4. Conferir
 
-Abra **https://prezzino-57e18.web.app** e veja se:
+Abra o endereço que apareceu em **Hosting URL**. O esperado é **https://prezzino-57e18.web.app**. Se for diferente, use o que apareceu e me avise, para eu acertar a faixa do site antigo. Veja se:
 
 - os preços aparecem;
 - o login com Google funciona;
-- a página de Adm abre em **https://prezzino-57e18.web.app/adm.html**.
+- a página de Adm abre, com `/adm.html` no fim do endereço.
 
 ## Parte 5. Avisar quem já usa
 
@@ -57,12 +66,15 @@ Deixe o site antigo no ar por 1 ou 2 meses. Depois, desligue em GitHub › Setti
 ## Se der errado
 
 - **"Repository not found"**: o nome de usuário ou do repositório está errado.
+- **O GitHub pede usuário e senha** (*Username for github.com*): o endereço está errado ou o repositório é privado. Aperte Ctrl+C e confira o nome. Não digite senha ali.
 - **"Permission denied" ou erro 403**: você não está na conta prezzinolista@gmail.com.
+- **"Failed to authenticate"**: digite `firebase login --no-localhost`, siga o link que aparecer com a conta prezzinolista@gmail.com e cole a linha da Parte 3 de novo.
+- **O login mostra "permission-denied-on-the-service"**: a chave do Firebase não aceita o endereço. Abra https://console.cloud.google.com/apis/credentials?project=prezzino-57e18, clique na chave (Browser key) e, em Restrições do aplicativo › Sites, adicione `https://prezzino-57e18.web.app/*` e `https://prezzino-57e18.firebaseapp.com/*`, sem apagar as outras linhas. Salve e espere 5 minutos.
 - **"Not a Firebase app directory" ou "firebase.json"**: esse arquivo não foi enviado ao GitHub.
-- **O app novo ficou com problema**: no Firebase, em Hosting, a lista de versões tem a opção **Reverter** nos três pontinhos da versão anterior. Ela volta o app, mas não as regras do banco.
+- **O app novo ficou com problema**: no Firebase, em **Hosting & Serverless › Hosting**, o histórico de versões tem a opção **Reverter** (*Roll back*) nos três pontinhos da versão anterior. Ela volta o app, mas não as regras do banco.
 
 Em qualquer outro caso, copie a mensagem inteira e mande para mim.
 
 ## Depois: endereço próprio
 
-Um endereço como `prezzino.com.br` passa mais confiança para as lojas. Registre em https://registro.br, depois use **Hosting › Adicionar domínio personalizado** e siga as instruções da tela. Por fim, inclua o endereço em **Authentication › Configurações › Domínios autorizados**. Quando fizer isso, me avise para eu trocar o endereço da faixa amarela.
+Um endereço como `prezzino.com.br` passa mais confiança para as lojas. Registre em https://registro.br, depois use **Hosting & Serverless › Hosting › Adicionar domínio personalizado** e siga as instruções da tela. Por fim, inclua o endereço em dois lugares, senão o login não funciona: em **Authentication › Configurações › Domínios autorizados** e na lista de sites da chave do Firebase (veja "permission-denied-on-the-service", acima). Quando fizer isso, me avise para eu trocar o endereço da faixa amarela.

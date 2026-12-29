@@ -94,6 +94,7 @@ ul.items{list-style:none;margin:0;padding:0}
 <section id="v-lista">
   <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem vende perto de você</p></div>
   <div class="card resumo" id="resumo"></div>
+  <div class="card" id="cxGastoMes" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="anLista" hidden style="margin-bottom:16px"></div>
@@ -107,7 +108,7 @@ ul.items{list-style:none;margin:0;padding:0}
     </form>
     <div id="sugAdd" class="sug" role="listbox" aria-label="Sugestões de produtos" hidden></div>
     <ul class="items" id="ulItens"></ul>
-    <div style="text-align:right"><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
+    <div class="acoesL"><button type="button" class="link" id="bListas">Minhas listas</button><button type="button" class="link" id="bSalvarL" hidden>Salvar esta lista</button><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
   </div>
 </section>
 
@@ -140,6 +141,8 @@ ul.items{list-style:none;margin:0;padding:0}
     <div id="admBox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button type="button" id="bAbrirImp">Importar catálogo de loja (Loja Pro)</button></div>
   </div>
 </section>
+
+<section id="v-gastos" hidden></section>
 
 <section id="v-mais" hidden>
   <div class="card sec" id="cxConta"></div>
@@ -179,7 +182,7 @@ ul.items{list-style:none;margin:0;padding:0}
     <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio ou destaque foi visto e tocado por dia. Se houver mais de um, eles se revezam a cada 5 segundos, e você pode pausar.</p>
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
-    <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
+    <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas. Do cupom ficam só o valor, a data, o mercado e o número da nota, para não lançar duas vezes. As lojas não têm acesso aos seus gastos, e o app não os mostra à equipe.</p>
     <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Nenhum dado individual é vendido.</p>
     <p><b>Catálogo de produtos:</b> inclui nomes e fotos do <a href="https://br.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base colaborativa aberta (licença ODbL; fotos CC BY-SA).</p>
     <p class="muted" style="margin-bottom:0">Pedidos sobre seus dados: fale com o responsável pelo Prezzino.</p>
@@ -188,6 +191,12 @@ ul.items{list-style:none;margin:0;padding:0}
 </main>
 
 <style>
+.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
+.f2>div{display:grid;gap:4px;align-content:start}.fixo{position:sticky;bottom:0}
+.usar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.usar input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.usar.ja{color:var(--ink2)}
+.lsal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gmes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;position:relative;align-items:end}.gmes button{border:0;background:none;padding:0;border-radius:8px;min-height:0;display:grid;gap:4px;font-size:12px;font-weight:600;justify-items:center}.gmes .col{height:130px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.gmes i{display:block;width:min(34px,80%);border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--acc) 42%,var(--card))}.gmes button[aria-pressed=true] i{background:var(--acc)}.gmes button[aria-pressed=true] .m{color:var(--acc);text-decoration:underline;text-underline-offset:4px}.gmes .m{color:var(--ink2);min-height:24px;text-transform:capitalize}.gmes .lim{position:absolute;left:0;right:0;border-top:2px dashed var(--ink2);pointer-events:none}.barL{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.barL i{display:block;height:100%;background:var(--acc)}.barL.cheio i{background:var(--warn,#B45309)}
+#v-gastos{display:grid;gap:16px}#v-gastos>.card{margin:0}.gmes .col>span{position:relative;z-index:1;background:var(--card);padding:0 3px;border-radius:4px}.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;max-width:200px;border:0;border-radius:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink2)}
 nav.tabs button[aria-pressed=true]{color:var(--acc)}
@@ -595,6 +604,24 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <button type="button" class="link" id="bItensManual">Informar os preços manualmente</button>
 </div></div>
 
+<!-- listas salvas -->
+<div class="sheet" id="shListas" hidden role="dialog" aria-modal="true" aria-labelledby="tListas"><div class="box"><div class="bh"><h2 id="tListas">Minhas listas</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><div id="listasCorpo"></div></div></div>
+<div class="sheet" id="shUsar" hidden role="dialog" aria-modal="true" aria-labelledby="tUsar"><div class="box"><div class="bh"><h2 id="tUsar">Usar a lista</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="dica">Desmarque o que você não precisa desta vez.</p><button type="button" class="link" id="bUsarTodos" style="justify-self:start">Desmarcar todos</button><div id="usarItens"></div><button type="button" class="pri fixo" id="bUsarOk"></button></div></div>
+<div class="sheet" id="shSalvarL" hidden role="dialog" aria-modal="true" aria-labelledby="tSalvarL"><form class="box" id="fSalvarL"><div class="bh"><h2 id="tSalvarL">Salvar esta lista</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><label class="lbl" for="slNome">Nome da lista</label><input id="slNome" maxlength="40" required autocomplete="off" placeholder="Ex.: Compra do mês"><div class="chips" id="slSug"></div><p class="muted" id="slInfo" style="margin:0"></p><button class="pri" type="submit" id="slOk">Salvar</button></form></div>
+<!-- concluir compra: o valor do caixa vale mais que a estimativa -->
+<div class="sheet" id="shConcluir" hidden role="dialog" aria-modal="true" aria-labelledby="tConcluir"><form class="box" id="fConcluir"><div class="bh"><h2 id="tConcluir">Concluir compra</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="lbl" style="font-size:16px">Quanto deu no caixa?</div>
+  <span class="btnlike pri" id="ccFoto" style="width:100%;display:flex;justify-content:center;gap:8px;font-weight:600"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>Fotografar o cupom<input type="file" class="foto" accept="image/*" data-alvo="cupom" aria-label="Fotografar o cupom"></span>
+  <p class="muted" style="margin:0">Pegue a parte de baixo do cupom, com o total. A foto é lida no celular e não é guardada.</p>
+  <div id="ccEstado" hidden><div class="muted" id="ccTxt"></div><div class="ocrbar"><i id="ccBar"></i></div></div>
+  <label class="lbl" for="ccValor">Valor pago (R$)</label><input id="ccValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 234,50" class="valorG">
+  <p class="muted" id="ccInfo" role="status" style="margin:0"></p>
+  <div class="f2"><div><label class="lbl" for="ccData">Data</label><input id="ccData" type="date" required></div><div><label class="lbl" for="ccMerc">Mercado (opcional)</label><select id="ccMerc"></select></div></div>
+  <label class="chk" id="ccSobraL"><input type="checkbox" id="ccSobra" checked><span id="ccSobraT"></span></label>
+  <button class="pri" type="submit" id="ccOk">Guardar compra</button></form></div>
+<div class="sheet" id="shCompra" hidden role="dialog" aria-modal="true" aria-labelledby="tCompra"><div class="box"><div class="bh"><h2 id="tCompra">Compra</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><div id="compraCorpo" style="display:grid;gap:14px"></div></div></div>
+<div class="sheet" id="shLimite" hidden role="dialog" aria-modal="true" aria-labelledby="tLimite"><form class="box" id="fLimite"><div class="bh"><h2 id="tLimite">Limite do mês</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="muted" style="margin:0">O app mostra quanto falta e avisa quando você passar. Só você vê.</p><label class="lbl" for="lmValor">Quanto quer gastar por mês (R$)</label><input id="lmValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 900" class="valorG"><button class="pri" type="submit">Salvar limite</button><button type="button" class="link" id="lmTirar">Tirar o limite</button></form></div>
+
 <!-- nota fiscal -->
 <div class="sheet" id="shNota" hidden role="dialog" aria-modal="true" aria-labelledby="tNota"><div class="box">
   <div class="bh"><h2 id="tNota">Nota fiscal lida</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
@@ -651,7 +678,7 @@ const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca
 // foto do produto (Open Food Facts guarda só o caminho)
 const fotoProd = p => p && p.img ? (/^https:/.test(p.img) ? p.img : 'https://images.openfoodfacts.org/images/products/' + p.img) : '';
 const imgProd = p => { const u = fotoProd(p); return u ? '<img class="fp" src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; };
-S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
+S.listas = []; S.limite = 0; S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
 
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3000); }
 // ajudas escondidas atrás do botão "i"; o estado sobrevive às atualizações da tela
@@ -860,12 +887,12 @@ function gps(ok, falha){
 $('#bGps').addEventListener('click', () => gps((lat, lng) => setLoc({lat, lng, nome: regPerto(lat, lng) || 'Sua localização', aprox: false}),
   () => { const m = $('#locMsg'); m.textContent = 'Não recebemos sua localização. Libere a localização do celular (iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização; Android: Configurações › Local) e permita para o navegador. Se ainda assim não funcionar, escolha sua região abaixo.'; m.hidden = false; $('#locReg').focus(); }));
 
-function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderAnuncios(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); }
+function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderAnuncios(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); renderGastos(); }
 
 function renderLista(){
   const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || String(a.nome).localeCompare(b.nome));
   const ul = $('#ulItens');
-  if (!itens.length) ul.innerHTML = '<li class="empty">Sua lista está vazia.<br>Digite um produto ou escaneie o código de barras.</li>';
+  if (!itens.length) { const u = S.compras.find(c => (c.lista || []).length); ul.innerHTML = '<li class="empty">Sua lista está vazia.<br>Digite um produto ou escaneie o código de barras.' + (u ? '<br><button type="button" class="pri" data-repetir="' + esc(u.id) + '" style="margin-top:14px">Repetir última compra</button>' : '') + (S.listas.length ? '<br><button type="button" data-abrelistas style="margin-top:10px">Usar uma lista salva</button>' : '') + '</li>'; }
   else ul.innerHTML = itens.map(it => {
     const ps = it.codigo ? precosUsar(it.codigo) : [], md = mediana(ps);
     return '<li class="item' + (it.marcado ? ' done' : '') + '" data-id="' + esc(it.id) + '"><input type="checkbox" ' + (it.marcado ? 'checked' : '') + ' aria-label="Marcar ' + esc(it.nome) + '">' +
@@ -873,7 +900,7 @@ function renderLista(){
       '<div class="sub"><span class="muted">' + (md == null ? 'sem preço por perto' : esc(brl(ps[0].preco)) + (ps.length > 1 ? ' a ' + esc(brl(ps[ps.length-1].preco)) : '') + ' cada' + (ps.every(x => diasDe(x.data) > 7) ? ' · <span class="velho">preço antigo</span>' : '')) + '</span>' +
       '<span class="step"><button type="button" data-a="-" aria-label="' + (it.qtd > 1 ? 'Menos' : 'Remover') + '">' + (it.qtd > 1 ? '−' : icoX) + '</button><span>' + esc(it.qtd) + '</span><button type="button" data-a="+" aria-label="Mais">+</button></span></div></li>';
   }).join('');
-  $('#bLimpar').hidden = !itens.some(it => it.marcado);
+  $('#bLimpar').hidden = !itens.some(it => it.marcado); $('#bSalvarL').hidden = !itens.length;
   renderResumo(itens);
 }
 
@@ -908,15 +935,7 @@ function renderResumo(itens){
 async function concluirCompra(){
   if (!S.db || !S.logado) { pedirLogin('Entre para guardar o histórico das suas compras.'); return; }
   const marc = [...S.itens.values()].filter(it => it.marcado); if (!marc.length) return;
-  let tot = 0, com = 0;
-  for (const it of marc) { if (!it.codigo) continue; const md = mediana(precosUsar(it.codigo)); if (md != null) { tot += md * it.qtd; com++; } }
-  try {
-    await S.db.collection('data/users/' + S.uid + '/lists/compras').add({data: hoje(), itens: marc.length, comPreco: com, total: Math.round(tot * 100) / 100, criado: Date.now()});
-    // estatística anônima: sem conta, sem nome, só a região aproximada
-    S.db.collection('eventos').add({tipo: 'lista_concluida', dia: hoje(), itens: marc.length, comPreco: com, regiao: S.loc ? (regPerto(S.loc.lat, S.loc.lng) || '') : ''}).catch(() => {});
-    for (const it of marc) await S.db.collection('data/users/' + S.uid).doc(it.id).delete();
-    toast('Compra guardada no seu histórico (aba Mais)');
-  } catch (err) { erroGravar(err); }
+  abrirConcluir({itens: [...S.itens.values()]});
 }
 $('#resumo').addEventListener('click', e => { if (e.target.closest('[data-concluir]')) { concluirCompra(); return; } if (e.target.closest('[data-loc]')) $('#bLoc').click(); const ir = e.target.closest('[data-ir]'); if (ir) document.querySelector('nav.tabs button[data-v=' + ir.dataset.ir + ']').click(); });
 
@@ -1374,15 +1393,8 @@ function renderMais(){
   $('#cxConta').innerHTML = S.logado
     ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p>' + (S.identificado ? '<p class="muted" style="margin:6px 0 0">Conta identificada: você pode atualizar mercados, produtos e preços.</p>' : '<p style="margin:8px 0 0">Confirme seu e-mail para poder atualizar mercados, produtos e preços. <button type="button" class="link" id="bVerifConta">Confirmar e-mail</button></p>') + '<details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
     : '<div class="hd"><h2>Sua conta</h2></div><p class="muted" style="margin-top:0">Você está usando sem conta. Sua lista fica guardada neste aparelho.</p><button type="button" class="pri" data-login style="width:100%">Entrar ou criar conta</button>';
-  const g = $('#cxGastos'), plus = '<span class="badge">Plus · grátis no piloto</span>';
-  if (!S.logado) g.innerHTML = '<div class="hd"><h2>Seus gastos</h2>' + plus + '</div><p class="muted" style="margin:0">Entre com sua conta para guardar seu histórico. <button type="button" class="link" data-login>Entrar</button></p>';
-  else {
-    const mes = hoje().slice(0, 7), doMes = S.compras.filter(c => String(c.data).slice(0, 7) === mes), totMes = doMes.reduce((s, c) => s + (c.total || 0), 0);
-    g.innerHTML = '<div class="hd"><h2>Seus gastos</h2>' + plus + '</div>' + (S.compras.length ?
-      '<div class="lbl">Estimado neste mês</div><div class="big">' + esc(brl(totMes)) + '</div><div class="muted" style="margin-bottom:6px">' + esc(doMes.length) + (doMes.length === 1 ? ' compra concluída' : ' compras concluídas') + '</div>' +
-      S.compras.slice(0, 8).map(c => '<div class="linha"><span>' + esc(String(c.data).split('-').reverse().join('/')) + ' <span class="muted">· ' + esc(c.itens) + ' itens</span></span><span class="v">' + esc(brl(c.total || 0)) + '</span></div>').join('') :
-      '<p class="muted" style="margin:0">No mercado, marque os itens e toque em <b>Concluir compra</b> na Lista para guardar quanto você gastou.</p>');
-  }
+  const plus = '<span class="badge">Plus · grátis no piloto</span>';
+  $('#cxGastos').innerHTML = '<div class="hd"><h2>Meus gastos</h2>' + plus + '</div>' + (S.logado ? '<p class="muted" style="margin-top:0">Quanto você gastou por mês, o que mudou de preço e seu limite.</p><button type="button" class="pri" data-gastos style="width:100%">Abrir meus gastos</button>' : '<p class="muted" style="margin:0">Entre com sua conta para guardar suas compras e acompanhar os gastos. <button type="button" class="link" data-login>Entrar</button></p>');
   const al = $('#cxMeusAlertas'), as = [...S.alertas.values()];
   al.innerHTML = '<div class="hd"><h2>Alertas de preço</h2>' + plus + '</div>' + (as.length ? as.map(a => { const b = pertoDe(a.codigo)[0]; return '<div class="linha"><span>' + esc(a.nome) + ' <span class="muted">· alvo ' + esc(brl(a.alvo)) + '</span></span><span class="v">' + (b ? esc(brl(b.preco)) : '<span class="muted">—</span>') + '</span></div>'; }).join('') :
     '<p class="muted" style="margin:0">Abra um produto na aba Preços e toque em <b>Avisar quando baixar de preço</b>.</p>');
@@ -1548,7 +1560,7 @@ function lerCupom(texto){
 // reconhecimento de texto (Tesseract, português) carregado só quando alguém usa
 const OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', OCR_LANG = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por@1.0.0/4.0.0_best_int';
 let ocrWorker = null;
-function ocrProgresso(f, txt){ $('#ocrEstado').hidden = false; $('#ocrBar').style.width = Math.round(f * 100) + '%'; if (txt) $('#ocrTxt').textContent = txt; }
+function ocrProgresso(f, txt){ const p = $('#shConcluir').hidden ? '#ocr' : '#cc'; $(p + 'Estado').hidden = false; $(p + 'Bar').style.width = Math.round(f * 100) + '%'; if (txt) $(p + 'Txt').textContent = txt; }
 async function motorOcr(){
   if (ocrWorker) return ocrWorker;
   if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = OCR_JS; s.onload = ok; s.onerror = () => no(new Error('ocr')); document.head.appendChild(s); });
@@ -1652,6 +1664,211 @@ $('#bItensSalvar').addEventListener('click', async () => {
   } catch (err) { erroGravar(err); }
   finally { b.disabled = false; contarItens(); }
 });
+
+// ===== listas salvas e repetir compra =====
+// as gravações não esperam a internet: no mercado, sem sinal, o banco guarda no aparelho e envia depois
+const colUser = n => S.db.collection('data/users/' + S.uid + (n ? '/lists/' + n : ''));
+const gravarJa = pr => { Promise.resolve(pr).catch(erroGravar); };
+const pl = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+const dataBR = d => String(d || '').split('-').reverse().join('/');
+const itemLimpo = it => ({nome: String(it.nome || '').slice(0, 160), codigo: it.codigo || null, qtd: it.qtd || 1});
+function renderListas(){
+  const el = $('#listasCorpo'), cs = S.compras.filter(c => (c.lista || []).length).slice(0, 3); if (!el) return;
+  el.innerHTML = (S.listas.length ? S.listas.map(l => '<div class="lsal"><div><div class="nm">' + esc(l.nome) + '</div><div class="muted">' + esc(pl((l.itens || []).length, 'item', 'itens')) + '</div></div><button type="button" class="pri" data-usar="' + esc(l.id) + '">Usar</button><button type="button" class="link" data-apagal="' + esc(l.id) + '" style="justify-self:start">Apagar</button></div>').join('') : '<p class="muted" style="margin:0">Você ainda não salvou nenhuma lista. Monte uma na aba Lista e toque em <b>Salvar esta lista</b>.</p>') +
+    (cs.length ? '<h3 style="margin:18px 0 4px;font-size:17px">Últimas compras</h3>' + cs.map(c => '<div class="lsal"><div><div class="nm">Compra de ' + esc(dataBR(c.data)) + '</div><div class="muted">' + esc(pl(c.lista.length, 'item', 'itens') + (c.mercado ? ' · ' + c.mercado : '')) + '</div></div><button type="button" data-repetir="' + esc(c.id) + '">Repetir</button></div>').join('') : '');
+  renderLista();
+}
+let usando = [];
+function abrirUsar(titulo, itens){
+  const na = new Set([...S.itens.values()].map(i => i.codigo || norm(i.nome)));
+  usando = (itens || []).map(i => Object.assign(itemLimpo(i), {ja: na.has(i.codigo || norm(i.nome)), ok: !na.has(i.codigo || norm(i.nome))})).sort((a, b) => a.ja - b.ja || a.nome.localeCompare(b.nome));
+  $('#tUsar').textContent = titulo; ['#shListas', '#shCompra'].forEach(x => { $(x).hidden = true; });
+  $('#usarItens').innerHTML = usando.map((i, k) => '<label class="usar' + (i.ja ? ' ja' : '') + '"><input type="checkbox" data-k="' + k + '"' + (i.ok ? ' checked' : '') + (i.ja ? ' disabled' : '') + '><span>' + esc(i.nome) + (i.ja ? '<br><span class="muted">já está na lista</span>' : '') + '</span><span class="muted">' + esc(i.qtd > 1 ? i.qtd + ' un.' : '') + '</span></label>').join('');
+  contarUsar(); abrir('shUsar');
+}
+function contarUsar(){ const n = usando.filter(i => i.ok).length, liv = usando.some(i => !i.ja); $('#bUsarOk').disabled = !n; $('#bUsarOk').textContent = n ? 'Pôr ' + pl(n, 'item', 'itens') + ' na lista' : liv ? 'Escolha ao menos um item' : 'Todos já estão na lista'; $('#bUsarTodos').textContent = n ? 'Desmarcar todos' : 'Marcar todos'; $('#bUsarTodos').hidden = !liv; }
+$('#usarItens').addEventListener('change', e => { usando[+e.target.dataset.k].ok = e.target.checked; contarUsar(); });
+$('#bUsarTodos').addEventListener('click', () => { const v = !usando.some(i => i.ok); usando.forEach((i, k) => { if (!i.ja) { i.ok = v; $('#usarItens [data-k="' + k + '"]').checked = v; } }); contarUsar(); });
+$('#bUsarOk').addEventListener('click', () => {
+  if (!S.db || !S.uid) return; const l = usando.filter(i => i.ok), t = Date.now(); for (let i = 0; i < l.length; i += 400) { const b = S.db.batch(); l.slice(i, i + 400).forEach((x, k) => b.set(colUser().doc(), Object.assign(itemLimpo(x), {marcado: false, criado: t + i + k}))); gravarJa(b.commit()); }
+  usando = []; fechar($('#shUsar')); document.querySelector('nav.tabs button[data-v=lista]').click(); toast(pl(l.length, 'item', 'itens') + ' na lista'); carregarProdutos(l.map(x => x.codigo).filter(Boolean));
+});
+$('#bListas').addEventListener('click', () => { renderListas(); abrir('shListas'); });
+const infoSalvar = () => { const n = norm($('#slNome').value), ja = S.listas.find(l => norm(l.nome) === n); $('#slInfo').textContent = ja ? 'Você já tem uma lista com esse nome. Ela será trocada por esta.' : ''; $('#slOk').textContent = ja ? 'Atualizar a lista' : 'Salvar'; return ja; };
+$('#bSalvarL').addEventListener('click', () => { $('#slNome').value = ''; $('#slSug').innerHTML = [...new Set([...S.listas.slice(0, 3).map(l => l.nome), 'Compra do mês', 'Compra da semana', 'Churrasco'])].slice(0, 5).map(n => '<button type="button">' + esc(n) + '</button>').join(''); infoSalvar(); abrir('shSalvarL'); });
+$('#slSug').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { $('#slNome').value = e.target.textContent; infoSalvar(); } });
+$('#slNome').addEventListener('input', infoSalvar);
+$('#fSalvarL').addEventListener('submit', e => {
+  e.preventDefault(); const nome = $('#slNome').value.trim(), ja = infoSalvar(), itens = [...S.itens.values()].map(itemLimpo); if (!nome || !itens.length || !S.uid) return;
+  if (!ja && S.listas.length >= 30) { toast('Você já tem 30 listas. Apague uma para salvar outra.'); return; }
+  gravarJa((ja ? colUser('listas').doc(ja.id) : colUser('listas').doc()).set({nome, itens, criado: (ja && ja.criado) || Date.now(), mudada: Date.now()})); fechar($('#shSalvarL')); toast('Lista “' + nome + '” salva' + (S.logado ? '' : ' neste aparelho. Entre com uma conta para não perder'));
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-repetir],[data-usar],[data-apagal],[data-abrelistas],[data-gastos],[data-compra],[data-limite],[data-lancar]'); if (!b) return; const d = b.dataset;
+  if (d.repetir) { const c = S.compras.find(x => x.id === d.repetir); if (c) abrirUsar('Repetir a compra de ' + dataBR(c.data), c.lista); }
+  if (d.usar) { const l = S.listas.find(x => x.id === d.usar); if (l) abrirUsar(l.nome, l.itens); }
+  if (d.apagal) { if (b.dataset.certeza) { gravarJa(colUser('listas').doc(d.apagal).delete()); toast('Lista apagada'); } else { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para apagar'; } }
+  if ('abrelistas' in d) { renderListas(); abrir('shListas'); }
+  if ('gastos' in d) irGastos(); if (d.compra) abrirCompra(d.compra);
+  if ('limite' in d) { $('#lmValor').value = S.limite ? S.limite.toFixed(2).replace('.', ',') : ''; $('#lmTirar').hidden = !S.limite; abrir('shLimite'); }
+  if ('lancar' in d) abrirConcluir({itens: []});
+});
+// ===== total do cupom =====
+const letrasOcr = l => l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/0/g, 'O').replace(/[1|!]/g, 'I').replace(/5/g, 'S').replace(/[^A-Z]/g, '');
+const reaisOcr = l => [...l.replace(/(\d)\s*([.,])\s*(?=\d)/g, '$1$2').matchAll(/(?:^|[^\d.,])((?:\d{1,3}(?:[.,]\d{3})+|\d{1,6})[.,]\d{2})(?![\d.,]*\d)/g)].map(m => +(m[1].slice(0, -3).replace(/[.,]/g, '') + '.' + m[1].slice(-2))).filter(v => v > 0 && v < 50000);
+// devolve {v, certo}: "valor a pagar" vale mais que "valor total", que vem antes do desconto
+function lerTotal(texto){
+  const ls = String(texto || '').split(/\n/).map(x => x.trim()).filter(Boolean), pega = (i, sozinho) => { let v = reaisOcr(ls[i]); if (!v.length && sozinho && ls[i + 1] && !/[A-Z]{4}/.test(letrasOcr(ls[i + 1]).replace(/^RS?/, ''))) v = reaisOcr(ls[i + 1]); return v.length ? v[v.length - 1] : 0; };
+  let pagar = 0, total = 0, sub = 0, desc = 0, acr = 0; const pagos = []; let troco = 0;
+  ls.forEach((l, i) => { const t = letrasOcr(l); if (/TRIBUT|IMPOSTO|IBPT|ITENS|QTDE?TOTAL|ECONOMI|APROX/.test(t)) return;
+    if (/(VALOR|TOTAL)A?PAGAR|APAGAR/.test(t)) pagar = pega(i, true) || pagar; else if (/SUBTOTAL/.test(t)) sub = pega(i, true) || sub; else if (/DESCONTO/.test(t)) desc += total || sub ? pega(i) : 0; else if (/ACRESCIMO/.test(t)) acr += pega(i); else if (/TROCO/.test(t)) troco = pega(i);
+    else if (/VALORTOTAL|TOTALR|^TOTAL|TOTALGERAL/.test(t)) total = pega(i, true) || total; else if (/CARTAO|CREDITO|DEBITO|DINHEIRO|^PIX|PAGAMENTOINSTANT|^VALE|ALIMENTACAO|REFEICAO|VOUCHER/.test(t)) { const v = pega(i); if (v) pagos.push(v); } });
+  const cent = x => Math.round(x * 100), soma = pagos.reduce((a, b) => a + b, 0) - troco, liq = total ? total - desc + acr : 0;
+  if (pagar) return {v: pagar, certo: !total || cent(pagar) === cent(total) || cent(pagar) === cent(liq) || cent(pagar) === cent(soma)};
+  if (total) { if (soma > 0 && cent(soma) === cent(liq)) return {v: liq, certo: true}; if (soma > 0 && cent(soma) === cent(total)) return {v: total, certo: true}; return {v: desc ? Math.round(liq * 100) / 100 : total, certo: false}; }
+  if (soma > 0) return {v: Math.round(soma * 100) / 100, certo: false}; return sub ? {v: sub, certo: false} : null;
+}
+const chaveOk = k => { let p = 2, t = 0; for (let i = 42; i >= 0; i--) { t += +k[i] * p; p = p === 9 ? 2 : p + 1; } const d = 11 - t % 11; return (d > 9 ? 0 : d) === +k[43]; };
+const cnpjOk = c => { const f = n => { let p = n - 7, t = 0; for (let i = 0; i < n; i++) { t += +c[i] * p--; if (p < 2) p = 9; } const m = t % 11; return m < 2 ? 0 : 11 - m; }; return !/^(\d)\1+$/.test(c) && f(12) === +c[12] && f(13) === +c[13]; };
+function lerDadosCupom(texto){
+  const t = String(texto || ''), o = {chave: '', cnpj: '', data: ''};
+  for (const m of t.matchAll(/(?:\d[ \t\n]*){44,}/g)) { const n = m[0].replace(/\D/g, ''); for (let i = 0; i + 44 <= n.length; i++) { const k = n.slice(i, i + 44); if (/^(65|55)$/.test(k.slice(20, 22)) && chaveOk(k)) { o.chave = k; o.cnpj = k.slice(6, 20); break; } } if (o.chave) break; }
+  if (!o.cnpj) for (const m of t.matchAll(/\d{2}[. ]?\d{3}[. ]?\d{3}[/ ]?\d{4}[- ]?\d{2}/g)) { const c = m[0].replace(/\D/g, ''); if (cnpjOk(c)) { o.cnpj = c; break; } }
+  for (const m of t.matchAll(/\b(\d{2})\/(\d{2})\/(20\d{2}|\d{2})\b/g)) { const a = m[3].length === 2 ? '20' + m[3] : m[3], d = a + '-' + m[2] + '-' + m[1], x = new Date(d + 'T12:00'); if (!isNaN(x) && x.getDate() === +m[1] && d <= hoje() && d >= somaDias(-90)) { o.data = d; break; } }
+  return o;
+}
+// ===== concluir compra =====
+let cc = null;
+const valorDe = c => c.pago > 0 ? c.pago : c.total || 0;
+function estimar(itens){ let t = 0, n = 0; for (const it of itens) { const md = it.codigo ? mediana(precosUsar(it.codigo)) : null; if (md != null) { t += md * it.qtd; n++; } } return {t: Math.round(t * 100) / 100, n}; }
+function abrirConcluir(o){
+  if (!S.logado) { pedirLogin('Entre para guardar suas compras e acompanhar os gastos.'); return; }
+  const c = o.compra, marc = c ? [] : o.itens.filter(i => i.marcado), sobra = c ? 0 : o.itens.length - marc.length, e = c ? {t: c.total || 0, n: c.comPreco || 0} : estimar(marc);
+  cc = {compra: c, itens: c ? [] : o.itens, marc, est: e, foto: null, itensCupom: [], dataTocada: false, mercTocado: false};
+  $('#shCompra').hidden = true; $('#tConcluir').textContent = c ? 'Valor da compra' : marc.length ? 'Concluir compra' : 'Lançar uma compra'; $('#ccEstado').hidden = true; $('#ccFoto').hidden = false;
+  $('#ccValor').value = c && c.pago ? c.pago.toFixed(2).replace('.', ',') : ''; $('#ccData').value = c ? c.data : hoje(); $('#ccData').max = hoje();
+  const ms = S.loc ? mercVis().sort((a, b) => dist(a) - dist(b)) : []; $('#ccMerc').innerHTML = '<option value="">Não informar</option>' + (c && c.mercadoId && !ms.some(m => m.id === c.mercadoId) ? '<option value="' + esc(c.mercadoId) + '">' + esc(c.mercado) + '</option>' : '') + ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join(''); $('#ccMerc').value = (c && c.mercadoId) || '';
+  $('#ccSobraL').hidden = !sobra; $('#ccSobra').checked = true; $('#ccSobraT').textContent = sobra === 1 ? 'Manter na lista o item que não comprei' : 'Manter na lista os ' + sobra + ' itens que não comprei';
+  infoCC(); abrir('shConcluir');
+}
+function infoCC(msg){ if (!cc) return; const v = lerPreco($('#ccValor').value), est = cc.est.t > 0 ? 'Estimado pela lista: ' + brl(cc.est.t) + '.' : ''; $('#ccInfo').textContent = (msg ? msg + ' ' : '') + est; $('#ccOk').textContent = v > 0 || !cc.est.t || !cc.marc.length ? 'Guardar compra' : 'Guardar só com o estimado'; }
+$('#ccValor').addEventListener('input', () => infoCC()); $('#ccData').addEventListener('change', () => { if (cc) cc.dataTocada = true; }); $('#ccMerc').addEventListener('change', () => { if (cc) cc.mercTocado = true; });
+const jaLancado = k => k && S.compras.find(c => c.chave === k && !(cc && cc.compra && cc.compra.id === c.id));
+function aplicarCupom(d){
+  if (!cc) return false; const dup = jaLancado(d.chave); if (dup) { cc.foto = null; cc.itensCupom = []; $('#ccValor').value = cc.compra && cc.compra.pago ? $('#ccValor').value : ''; infoCC('Este cupom já foi lançado na compra de ' + dataBR(dup.data) + ', de ' + brl(valorDe(dup)) + '.'); return false; }
+  cc.foto = Object.assign(cc.foto || {}, Object.fromEntries(Object.entries(d).filter(([, v]) => v)));
+  if (d.data && !cc.dataTocada && !cc.compra) $('#ccData').value = d.data;
+  if (d.cnpj && !cc.mercTocado && !$('#ccMerc').value) { const m = [...S.merc.values()].find(x => x.cnpj === d.cnpj), ant = S.compras.find(c => c.cnpj === d.cnpj && c.mercadoId), id = (m && m.id) || (ant && ant.mercadoId); if (id && [...$('#ccMerc').options].some(x => x.value === id)) $('#ccMerc').value = id; }
+  return true;
+}
+async function lerCupomTotal(f){
+  const eu = cc; if (!eu) return; $('#ccFoto').hidden = true; ocrProgresso(0.03, 'Lendo o cupom…'); let txt = '';
+  try { const cv = await prepararFoto(f), w = await motorOcr(), r = await w.recognize(cv); cv.width = cv.height = 0; txt = r.data.text; } catch (e) { if (cc === eu) infoCC(e && e.message === 'ocr' ? 'A leitura não carregou. Digite o valor ou tente de novo com internet.' : 'Não consegui ler essa foto. Digite o valor.'); }
+  if (cc !== eu) return; $('#ccEstado').hidden = true; $('#ccFoto').hidden = false;
+  if (txt) mostrarLido(txt);
+  // o QR Code identifica o mercado e evita lançar o mesmo cupom duas vezes; procura sem travar a tela
+  if (!(cc.foto && cc.foto.chave)) try { const q = await lerCodigoFoto(f); soltarImg(q.img); const nf = lerNota(q.texto); if (cc === eu && nf) aplicarCupom({chave: nf.chave, cnpj: nf.cnpj}); } catch (e) {}
+}
+function mostrarLido(txt){
+  const t = lerTotal(txt); if (!aplicarCupom(lerDadosCupom(txt))) return; cc.itensCupom = lerCupom(txt);
+  if (t) { $('#ccValor').value = t.v.toFixed(2).replace('.', ','); infoCC(t.certo ? 'Li ' + brl(t.v) + ' no cupom. Confira.' : 'Acho que o total é ' + brl(t.v) + ', mas a leitura ficou incerta. Confira no cupom.'); }
+  else { infoCC('Não achei o total nessa foto. Digite o valor ou fotografe de mais perto.'); $('#ccValor').focus(); }
+}
+// três preços por item, para comparar sempre o mesmo tipo: do cupom, do mercado escolhido e do que é comum na região
+function itemCompra(it, mid, cup){
+  const o = Object.assign(itemLimpo(it), {marcado: !!it.marcado}); if (!it.codigo) return o; const ps = precosUsar(it.codigo), md = mediana(ps), pm = mid && ps.find(p => p.mercadoId === mid), c = cup.find(x => x.codigo === it.codigo && !x.conferir);
+  if (c) o.pc = c.vUnit; if (pm) o.pm = pm.preco; if (md != null) o.pe = Math.round(md * 100) / 100; return o;
+}
+$('#fConcluir').addEventListener('submit', e => {
+  e.preventDefault(); if (!cc || !S.uid) return; const txt = $('#ccValor').value.trim(), v = lerPreco(txt), mid = $('#ccMerc').value, m = S.merc.get(mid), ft = cc.foto || {}, dt = $('#ccData').value;
+  if (txt && !(v > 0)) { toast('Confira o valor, por exemplo 234,50.'); return; } if (!txt && !cc.marc.length) { toast('Informe quanto você pagou.'); $('#ccValor').focus(); return; } if (!dt || dt > hoje()) { toast('Confira a data da compra.'); return; }
+  const comum = {data: dt, pago: v > 0 ? v : 0, mercadoId: mid, mercado: m ? m.nome : (cc.compra && cc.compra.mercadoId === mid && cc.compra.mercado) || ''}; if (ft.chave) comum.chave = ft.chave; if (ft.cnpj) comum.cnpj = ft.cnpj;
+  let id, compra; const cup = cc.itensCupom;
+  if (cc.compra) { id = cc.compra.id; compra = Object.assign({}, cc.compra, comum); gravarJa(colUser('compras').doc(id).update(comum)); }
+  else {
+    const ref = colUser('compras').doc(); id = ref.id; compra = Object.assign(comum, {itens: cc.marc.length, comPreco: cc.est.n, total: cc.est.t, lista: cc.marc.length ? cc.itens.slice(0, 500).map(i => itemCompra(i, mid, cup)) : [], criado: Date.now()});
+    const sai = !cc.marc.length ? [] : $('#ccSobra').checked ? cc.marc : cc.itens; let b = S.db.batch(), n = 1; b.set(ref, compra); for (const i of sai) { b.delete(colUser().doc(i.id)); if (++n >= 400) { gravarJa(b.commit()); b = S.db.batch(); n = 0; } } if (n) gravarJa(b.commit());
+    // estatística anônima: sem conta, sem nome, só a região aproximada
+    if (cc.marc.length) S.db.collection('eventos').add({tipo: 'lista_concluida', dia: hoje(), itens: cc.marc.length, comPreco: cc.est.n, regiao: S.loc ? (regPerto(S.loc.lat, S.loc.lng) || '') : ''}).catch(() => {});
+    if (!S.compras.some(x => x.id === id)) S.compras.unshift(Object.assign({id}, compra));
+  }
+  const cnpj = ft.cnpj || ''; cc = null; $('#shConcluir').hidden = true; abrirCompra(id, Object.assign({id}, compra), 'Compra guardada'); convidarPrecos(cup, mid, cnpj);
+});
+// ===== meus gastos =====
+const mesDe = c => String(c.data).slice(0, 7), somaMes = m => S.compras.filter(c => mesDe(c) === m).reduce((t, c) => t + valorDe(c), 0);
+const mesesAtras = n => { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() - n, 15); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+const nomeMesG = (m, curto) => new Date(m + '-15T12:00').toLocaleDateString('pt-BR', curto ? {month: 'short'} : {month: 'long', year: 'numeric'}).replace('.', '');
+function parPreco(n, a, mesmo){ if (n.pc && a.pc) return [a.pc, n.pc]; if (mesmo && n.pm && a.pm) return [a.pm, n.pm]; return n.pe && a.pe ? [a.pe, n.pe] : null; }
+function compararCom(n, a){
+  const ma = new Map((a.lista || []).filter(i => i.codigo && i.marcado).map(i => [i.codigo, i])), ls = [], mesmo = !!n.mercadoId && n.mercadoId === a.mercadoId;
+  for (const i of (n.lista || [])) { if (!i.marcado || !i.codigo) continue; const j = ma.get(i.codigo), p = j && parPreco(i, j, mesmo); if (p) ls.push({nome: i.nome, qtd: i.qtd, de: p[0], para: p[1], dif: Math.round((p[1] - p[0]) * i.qtd * 100) / 100}); }
+  return {a, ls, preco: Math.round(ls.reduce((t, x) => t + x.dif, 0) * 100) / 100, total: n.pago > 0 && a.pago > 0 ? Math.round((n.pago - a.pago) * 100) / 100 : null};
+}
+// compra anterior mais recente com ao menos 3 produtos iguais e com preço
+function comparavel(n){ const lim = Date.parse(n.data) - 200 * 864e5; for (const a of S.compras.filter(x => x.id !== n.id && (x.data < n.data || x.data === n.data && (x.criado || 0) < (n.criado || 0)) && Date.parse(x.data) >= lim).sort((x, y) => y.data.localeCompare(x.data) || (y.criado || 0) - (x.criado || 0))) { const r = compararCom(n, a); if (r.ls.length >= 3) return r; } return null; }
+function htmlComparar(n){
+  const r = comparavel(n); if (!r) return ''; const p = r.preco, dif = r.total, resto = dif == null ? 0 : Math.round((dif - p) * 100) / 100, mud = r.ls.filter(x => Math.abs(x.dif) >= 0.01).sort((x, y) => Math.abs(y.dif) - Math.abs(x.dif)).slice(0, 5);
+  let t = Math.abs(p) < 0.5 ? 'Os mesmos produtos custaram praticamente igual.' : 'Os mesmos produtos ficaram <b>' + esc(brl(Math.abs(p))) + (p > 0 ? ' mais caros' : ' mais baratos') + '</b>.';
+  if (dif != null) { const cab = 'Você gastou ' + esc(brl(Math.abs(dif))) + (dif >= 0 ? ' a mais. ' : ' a menos. '); t = (Math.abs(dif) < 0.5 ? 'O valor foi quase igual. ' : cab) + t + (Math.abs(resto) >= 1 ? ' O resto, cerca de ' + esc(brl(Math.abs(resto))) + (resto > 0 ? ' a mais' : ' a menos') + ', vem do que mudou no carrinho.' : ''); }
+  return '<div><h3 style="font-size:18px">Preço ou carrinho?</h3><p class="muted" style="margin:4px 0 8px">Comparada com a compra de ' + esc(dataBR(r.a.data)) + (r.a.mercado ? ', ' + esc(r.a.mercado) : '') + '</p><p style="margin:0 0 6px">' + t + '</p>' + (mud.length ? '<details><summary>Ver o que mudou de preço</summary>' + mud.map(x => '<div class="cmp"><span>' + esc(x.nome) + (x.qtd > 1 ? ' <span class="muted">· ' + esc(x.qtd) + ' un.</span>' : '') + '</span><b>' + (x.dif > 0 ? '+' : '−') + esc(brl(Math.abs(x.dif))) + '</b><span class="muted">' + esc(brl(x.de)) + ' → ' + esc(brl(x.para)) + ' cada</span></div>').join('') + '</details>' : '') + '<p class="muted" style="margin:6px 0 0">Comparei ' + esc(pl(r.ls.length, 'produto igual', 'produtos iguais')) + ', com os preços guardados em cada data.</p></div>';
+}
+function htmlLimite(tot, mes){
+  if (!S.limite) return ''; const f = Math.round((S.limite - tot) * 100) / 100, pc = Math.min(100, 100 * tot / S.limite), at = mes === mesesAtras(0);
+  return '<div><div class="barL' + (f < 0 ? ' cheio' : '') + '" role="img" aria-label="' + Math.round(100 * tot / S.limite) + '% do limite"><i style="width:' + pc.toFixed(1) + '%"></i></div><div class="muted" style="margin-top:6px">' + (f >= 0 ? (at ? 'Faltam ' : 'Sobraram ') + esc(brl(f)) + ' do limite de ' + esc(brl(S.limite)) : '⚠ Passou ' + esc(brl(-f)) + ' do limite de ' + esc(brl(S.limite))) + '</div></div>';
+}
+let gMes = '';
+function irGastos(){ if (!S.logado) { pedirLogin('Entre para guardar suas compras e acompanhar os gastos.'); return; } gMes = mesesAtras(0); document.querySelectorAll('nav.tabs button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'mais'))); document.querySelectorAll('main section').forEach(x => x.hidden = x.id !== 'v-gastos'); renderGastos(); scrollTo(0, 0); }
+function renderGastos(){
+  const at = mesesAtras(0), tAt = somaMes(at), mini = $('#cxGastoMes'); mini.hidden = !S.logado || !(S.compras.length || S.limite);
+  if (!mini.hidden) mini.innerHTML = '<div class="hd" style="margin-bottom:6px"><div><div class="lbl">Seus gastos em ' + esc(nomeMesG(at).split(' ')[0]) + '</div><div class="big" style="font-size:26px">' + esc(brl(tAt)) + '</div></div><button type="button" class="link" data-gastos>Ver gastos</button></div>' + htmlLimite(tAt, at);
+  const v = $('#v-gastos'); if (v.hidden) return; if (!S.logado) { v.innerHTML = ''; return; }
+  const ms = [5, 4, 3, 2, 1, 0].map(mesesAtras); if (!ms.includes(gMes)) gMes = at; const vs = ms.map(somaMes), mx = Math.max(...vs, S.limite || 0, 1), tot = somaMes(gMes), cs = S.compras.filter(c => mesDe(c) === gMes).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0)), est = cs.filter(c => !(c.pago > 0)), ant = vs[ms.indexOf(gMes) - 1], H = 104, alt = x => Math.round(H * x / mx);
+  const pm = {}; cs.forEach(c => { const k = c.mercado || 'Sem mercado informado'; pm[k] = (pm[k] || 0) + valorDe(c); }); const pms = Object.entries(pm).sort((a, b) => b[1] - a[1]), curto = x => 'R$ ' + Math.round(x).toLocaleString('pt-BR'), ult = S.compras.slice().sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0)).find(c => (c.lista || []).length), cmp = ult ? htmlComparar(ult) : '';
+  v.innerHTML = '<div class="card" style="display:grid;gap:14px"><div class="hd" style="margin:0"><h2>Meus gastos</h2><button type="button" class="link" data-lancar>Lançar compra</button></div>' +
+    '<div><div class="lbl">' + esc(nomeMesG(gMes).replace(/^./, x => x.toUpperCase())) + '</div><div class="big">' + esc(brl(tot)) + '</div><div class="muted">' + esc(pl(cs.length, 'compra', 'compras')) + (ant > 0 && tot > 0 && gMes !== at ? ' · ' + esc(brl(Math.abs(tot - ant))) + (tot >= ant ? ' a mais' : ' a menos') + ' que no mês anterior' : ant > 0 && gMes === at ? ' · no mês passado inteiro, ' + esc(brl(ant)) : '') + '</div>' + (est.length ? '<div class="muted">Inclui ' + esc(brl(est.reduce((t, c) => t + valorDe(c), 0))) + ' estimados, sem o valor do caixa.</div>' : '') + '</div>' + htmlLimite(tot, gMes) +
+    '<button type="button" class="link" data-limite style="justify-self:start">' + (S.limite ? 'Mudar o limite do mês' : 'Definir um limite para o mês') + '</button></div>' +
+    '<div class="card"><div class="hd"><h2 style="font-size:19px">Últimos 6 meses</h2></div><div class="gmes">' + (S.limite ? '<div class="lim" style="bottom:' + (28 + alt(S.limite)) + 'px"></div>' : '') + ms.map((m, i) => '<button type="button" data-gmes="' + m + '" aria-pressed="' + (m === gMes) + '" aria-label="' + esc(nomeMesG(m) + ': ' + brl(vs[i])) + '"><span class="col"><span>' + (vs[i] ? esc(curto(vs[i])) : '') + '</span><i style="height:' + (vs[i] ? Math.max(3, alt(vs[i])) : 0) + 'px"></i></span><span class="m">' + esc(nomeMesG(m, true)) + '</span></button>').join('') + '</div><p class="muted" style="margin:8px 0 0">Toque num mês para ver as compras.' + (S.limite ? ' A linha tracejada é o seu limite.' : '') + '</p></div>' +
+    (cmp ? '<div class="card">' + cmp + '</div>' : '') +
+    (pms.length > 1 ? '<div class="card"><h2 style="font-size:19px;margin-bottom:6px">Por mercado</h2>' + pms.map(([n, x]) => '<div class="mk"><div class="t"><span>' + esc(n) + '</span><span>' + esc(brl(x)) + '</span></div><div class="bar"><i style="width:' + (100 * x / pms[0][1]).toFixed(1) + '%;background:var(--acc)"></i></div></div>').join('') + '</div>' : '') +
+    '<div class="card"><h2 style="font-size:19px;margin-bottom:6px">Compras de ' + esc(nomeMesG(gMes).split(' ')[0]) + '</h2>' + (cs.length ? cs.map(c => '<button type="button" class="row" data-compra="' + esc(c.id) + '"><span><b>' + esc(c.mercado || 'Compra') + '</b><br><span class="muted">' + esc(dataBR(c.data)) + (c.itens ? ' · ' + esc(pl(c.itens, 'item', 'itens')) : '') + '</span></span><span class="r"><b>' + esc(brl(valorDe(c))) + '</b>' + (c.pago > 0 ? '' : '<br><span class="muted">estimado</span>') + '</span></button>').join('') : '<p class="muted" style="margin:0">Nenhuma compra neste mês. No mercado, marque os itens e toque em <b>Concluir compra</b> na Lista.</p>') + '</div>';
+}
+$('#v-gastos').addEventListener('click', e => { const b = e.target.closest('[data-gmes]'); if (b) { gMes = b.dataset.gmes; renderGastos(); const n = $('[data-gmes="' + gMes + '"]'); if (n) n.focus(); } });
+let compraAberta = '';
+function abrirCompra(id, dados, titulo){
+  const c = dados || S.compras.find(x => x.id === id); if (!c) return; compraAberta = id; $('#tCompra').textContent = titulo || 'Compra de ' + dataBR(c.data); const dif = c.pago > 0 && c.total > 0 ? Math.round((c.pago - c.total) * 100) / 100 : 0, m = mesDe(c), outros = S.compras.filter(x => x.id !== id && mesDe(x) === m).reduce((t, x) => t + valorDe(x), 0), tm = outros + valorDe(c), comp = (c.lista || []).filter(i => i.marcado);
+  $('#compraCorpo').innerHTML = '<div><div class="big">' + esc(brl(valorDe(c))) + '</div><div class="muted">' + esc((c.mercado ? c.mercado + ' · ' : '') + dataBR(c.data) + (c.itens ? ' · ' + pl(c.itens, 'item', 'itens') : '')) + '</div>' + (c.pago > 0 ? (dif ? '<div class="muted">A lista estimava ' + esc(brl(c.total)) + ' (' + esc(c.comPreco) + ' de ' + esc(c.itens) + ' itens com preço).</div>' : '') : '<div class="muted">Valor estimado pela lista.</div>') + '</div>' +
+    '<div id="cxConvite" hidden></div>' + (titulo ? '<div><div class="lbl" style="margin-bottom:4px">Total de ' + esc(nomeMesG(m)) + ': ' + esc(brl(tm)) + '</div>' + htmlLimite(tm, m) + '</div>' : '') + htmlComparar(Object.assign({id}, c)) +
+    (comp.length ? '<details><summary>Ver os itens comprados</summary>' + comp.map(i => '<div class="cmp"><span>' + esc(i.nome) + '</span><span class="muted">' + esc(i.qtd) + ' un.</span></div>').join('') + '</details>' : '') +
+    '<div style="display:grid;gap:8px">' + ((c.lista || []).length && !titulo ? '<button type="button" class="pri" data-repetir="' + esc(id) + '">Repetir esta compra</button>' : '') + (titulo ? '<button type="button" class="pri" data-gastos data-sair>Ver meus gastos</button>' : '') + '<button type="button" id="bCorrigir">' + (c.pago > 0 ? 'Corrigir valor, data ou mercado' : 'Informar o valor do caixa') + '</button>' + (titulo ? '' : '<button type="button" class="link" id="bApagarC">Apagar esta compra</button>') + '</div>';
+  abrir('shCompra');
+}
+$('#compraCorpo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const c = S.compras.find(x => x.id === compraAberta);
+  if ('sair' in b.dataset) $('#shCompra').hidden = true;
+  if (b.id === 'bCorrigir' && c) abrirConcluir({compra: c});
+  if (b.id === 'bApagarC') { if (!b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para apagar'; return; } gravarJa(colUser('compras').doc(compraAberta).delete()); fechar($('#shCompra')); toast('Compra apagada'); }
+  if (b.id === 'bEnviarP') enviarPrecos(b); if (b.id === 'bNaoP' || b.id === 'bNuncaP') { if (b.id === 'bNuncaP') try { localStorage.setItem('lc-semconvite', '1'); } catch (x) {} $('#cxConvite').hidden = true; }
+});
+$('#fLimite').addEventListener('submit', e => { e.preventDefault(); const v = lerPreco($('#lmValor').value); if (!(v > 0)) { toast('Informe um valor, por exemplo 900.'); return; } gravarJa(colUser('config').doc('gastos').set({limite: v}, {merge: true})); fechar($('#shLimite')); toast('Limite salvo'); });
+$('#lmTirar').addEventListener('click', () => { gravarJa(colUser('config').doc('gastos').set({limite: 0}, {merge: true})); fechar($('#shLimite')); toast('Limite retirado'); });
+// ===== envio de preços do cupom: só os que o app leu com segurança, num toque, sem nada para corrigir =====
+let precosProntos = null;
+async function convidarPrecos(itens, mid, cnpj){
+  precosProntos = null; try { if (localStorage.getItem('lc-semconvite')) return; } catch (e) {}
+  if (!itens.length || !mid || !S.identificado || S.podeEscrever === false || !navigator.onLine) return; const id = compraAberta, ok = new Map();
+  for (const it of itens.slice(0, 80)) {
+    if (it.conferir || !(it.vUnit > 0)) continue; let p = null; const cb = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo);
+    if (cb) p = await carregarProduto(it.codigo); else if (cnpj && it.codigo) try { const v = await S.db.doc('vinculos/' + cnpj + '__' + segId(it.codigo)).get(); if (v.exists) p = await carregarProduto(v.data().produto); } catch (e) {}
+    if (!p || precoLista(p.codigo, mid)) continue; const md = mediana(precosUsar(p.codigo)); if (md && (it.vUnit < md * 0.5 || it.vUnit > md * 2)) continue;
+    if (ok.has(p.codigo) && ok.get(p.codigo).preco !== it.vUnit) { ok.get(p.codigo).preco = 0; continue; } ok.set(p.codigo, {codigo: p.codigo, nome: nomeProd(p), preco: it.vUnit});
+  }
+  const l = [...ok.values()].filter(x => x.preco > 0), el = $('#cxConvite'); if (l.length < 2 || compraAberta !== id || $('#shCompra').hidden || !el) return;
+  precosProntos = {mid, l}; el.hidden = false; el.innerHTML = '<div class="dica" style="display:grid;gap:8px"><div><b>Li ' + l.length + ' preços com segurança neste cupom.</b> Quer enviar para ajudar quem compra por perto? Vão só os preços, sem o valor da sua compra.</div><details><summary>Ver os preços</summary>' + l.map(x => '<div class="cmp"><span>' + esc(x.nome) + '</span><b>' + esc(brl(x.preco)) + '</b></div>').join('') + '</details><div style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center"><button type="button" class="pri" id="bEnviarP">Enviar ' + l.length + ' preços</button><button type="button" class="link" id="bNaoP">Agora não</button><button type="button" class="link" id="bNuncaP">Não perguntar mais</button></div></div>';
+}
+async function enviarPrecos(b){
+  const x = precosProntos; if (!x) return; b.disabled = true; let n = 0; try { for (let i = 0; i < x.l.length; i += 6) { b.textContent = 'Enviando…'; n += (await Promise.all(x.l.slice(i, i + 6).map(y => salvarPreco(y.codigo, x.mid, y.preco, 'nota')))).filter(y => y !== false).length; } } catch (e) { erroGravar(e); }
+  precosProntos = null; const el = $('#cxConvite'); if (n && el) el.innerHTML = '<div class="dica"><b>' + pl(n, 'preço enviado', 'preços enviados') + '. Obrigado!</b></div>'; else if (el) el.hidden = true;
+}
 
 const notaAtiva = mid => !!(S.nota && S.nota.mercadoId === mid && Date.now() - S.nota.t < 60 * 60e3);
 const lerPreco = t => { t = String(t || '').trim().replace(/[^0-9.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
@@ -1762,6 +1979,7 @@ async function aoEscolherFoto(inp){
   const f = inp.files && inp.files[0]; if (!f || inp.dataset.lido === '1') return;
   inp.dataset.lido = '1'; marcarPendente(false); scanAlvo = inp.dataset.alvo;
   if (scanAlvo === 'itens') { try { await processarFotoItens(f, false); } finally { try { inp.value = ''; } catch (e) {} } return; }
+  if (scanAlvo === 'cupom') { try { await lerCupomTotal(f); } finally { try { inp.value = ''; } catch (e) {} } return; }
   if (scanAlvo === 'nota') notaFoto = f;
   try { await processarFoto(f); }
   finally { try { inp.value = ''; } catch (e) {} }   // solta o arquivo da foto assim que a leitura termina
@@ -1974,10 +2192,12 @@ let auth = null, subsUser = [];
 function pararUser(){ subsUser.forEach(u => { try { u(); } catch (e) {} }); subsUser = []; }
 function assinarUsuario(){
   pararUser(); const db = S.db, uid = S.uid;
-  S.itens.clear(); S.compras = []; S.alertas.clear(); S.leads = []; S.eventos = [];
+  S.itens.clear(); S.compras = []; S.listas = []; S.limite = 0; S.alertas.clear(); S.leads = []; S.eventos = [];
   subsUser.push(db.collection('data/users/' + uid).onSnapshot(snap => { S.itens.clear(); for (const d of snap.docs) S.itens.set(d.id, Object.assign({id: d.id}, d.data())); okDados(snap); render(); }, erroDados));
+  subsUser.push(db.collection('data/users/' + uid + '/lists/listas').limit(40).onSnapshot(snap => { S.listas = snap.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (b.mudada || 0) - (a.mudada || 0)); renderListas(); }, () => {}));
   if (S.logado) {
-    subsUser.push(db.collection('data/users/' + uid + '/lists/compras').orderBy('criado', 'desc').limit(60).onSnapshot(snap => { S.compras = snap.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => {}));
+    subsUser.push(db.collection('data/users/' + uid + '/lists/config').onSnapshot(snap => { const g = snap.docs.find(d => d.id === 'gastos'); S.limite = (g && g.data().limite) || 0; renderGastos(); }, () => {}));
+    subsUser.push(db.collection('data/users/' + uid + '/lists/compras').orderBy('criado', 'desc').limit(150).onSnapshot(snap => { S.compras = snap.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => {}));
     subsUser.push(db.collection('data/users/' + uid + '/lists/alertas').onSnapshot(snap => { S.alertas.clear(); for (const d of snap.docs) S.alertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.alertas.values()].map(a => a.codigo)); render(); }, () => {}));
   }
   if (S.canEdit) {
@@ -2074,11 +2294,13 @@ $('#bVerifPronto').addEventListener('click', async () => {
 function pedirLogin(motivo){ const p = $('#loginMotivo'); p.textContent = motivo || ''; p.hidden = !motivo; abrir('shLogin'); }
 const msgAuth = c => ({'auth/invalid-email': 'E-mail inv\u00e1lido.', 'auth/missing-password': 'Digite a senha.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Este e-mail j\u00e1 tem conta. Toque em Entrar.', 'auth/popup-closed-by-user': 'Login cancelado.', 'auth/cancelled-popup-request': 'Login cancelado.', 'auth/popup-blocked': 'O navegador bloqueou a janela de login. Tente de novo.', 'auth/network-request-failed': 'Sem conex\u00e3o. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.', 'auth/unauthorized-domain': 'Este endere\u00e7o ainda n\u00e3o est\u00e1 autorizado no Firebase (veja o LEIAME).', 'auth/operation-not-allowed': 'Este tipo de login n\u00e3o est\u00e1 ativado no Firebase.'}[c] || 'N\u00e3o foi poss\u00edvel entrar (' + (c || 'erro') + ').');
 // leva a lista feita sem conta para a conta em que a pessoa entrou
-async function levarLista(itens){ if (!itens.length || !auth.currentUser) return; const col = S.db.collection('data/users/' + auth.currentUser.uid); for (const it of itens) { try { await col.add({nome: it.nome, codigo: it.codigo || null, qtd: it.qtd || 1, marcado: !!it.marcado, criado: it.criado || Date.now()}); } catch (e) {} } }
+let listasAnon = [];
+const guardarAnon = u => { const a = u && u.isAnonymous; listasAnon = a ? S.listas.slice() : []; return a ? [...S.itens.values()] : []; };
+async function levarLista(itens){ if (auth.currentUser) for (const l of listasAnon.splice(0)) { try { await S.db.doc('data/users/' + auth.currentUser.uid + '/lists/listas/' + l.id).set({nome: l.nome, itens: l.itens, criado: l.criado, mudada: l.mudada}); } catch (e) {} } if (!itens.length || !auth.currentUser) return; const col = S.db.collection('data/users/' + auth.currentUser.uid); for (const it of itens) { try { await col.add({nome: it.nome, codigo: it.codigo || null, qtd: it.qtd || 1, marcado: !!it.marcado, criado: it.criado || Date.now()}); } catch (e) {} } }
 function aposEntrar(){ fechar($('#shLogin')); toast('Pronto! Voc\u00ea entrou.'); }
 const dadosEmail = () => { const e = $('#lgEmail').value.trim(), p = $('#lgSenha').value; if (!e) { toast('Digite seu e-mail.'); $('#lgEmail').focus(); return null; } if (p.length < 6) { toast('A senha precisa de pelo menos 6 caracteres.'); $('#lgSenha').focus(); return null; } return [e, p]; };
 $('#bGoogle').addEventListener('click', async () => {
-  if (!auth) return; const u = auth.currentUser, itens = u && u.isAnonymous ? [...S.itens.values()] : [], prov = new firebase.auth.GoogleAuthProvider();
+  if (!auth) return; const u = auth.currentUser, itens = guardarAnon(u), prov = new firebase.auth.GoogleAuthProvider();
   try {
     if (u && u.isAnonymous) {
       try { await u.linkWithPopup(prov); await aoMudarConta(auth.currentUser); }
@@ -2089,7 +2311,7 @@ $('#bGoogle').addEventListener('click', async () => {
 });
 $('#fEmail').addEventListener('submit', async e => {
   e.preventDefault(); if (!auth) return; const d = dadosEmail(); if (!d) return;
-  const u = auth.currentUser, itens = u && u.isAnonymous ? [...S.itens.values()] : [];
+  const u = auth.currentUser, itens = guardarAnon(u);
   try { await auth.signInWithEmailAndPassword(d[0], d[1]); await levarLista(itens); aposEntrar(); } catch (err) { toast(msgAuth(err.code)); }
 });
 $('#bCriar').addEventListener('click', async () => {

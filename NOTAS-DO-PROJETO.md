@@ -59,3 +59,11 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - `destaques_dia/{loja}__{código}__{dia}`: código "-" conta quem viu os destaques da loja; os outros contam quem pôs o produto na lista. Uma gravação por aparelho, loja e dia.
 - Tabela: Loja Pro R$ 149 por loja; Rede a partir de R$ 990; 3 meses grátis para as 10 primeiras lojas Pro.
 - Ainda não existem: cobrança automática, funil de vendas, controle de vagas de publicidade por região e níveis de acesso na equipe.
+
+## Listas salvas e Meus gastos (29/12/2026, build10)
+- Tudo fica em `data/users/{uid}/lists/`: `listas` (nome, itens), `compras` e `config/gastos` (limite). As regras do banco não mudaram: só a própria pessoa lê.
+- `compras`: `pago` = valor do caixa (0 se não informado), `total` = estimado, `lista` = itens com até três preços: `pc` do cupom, `pm` do mercado escolhido, `pe` comum na região. A comparação só usa preços do mesmo tipo. `chave` evita lançar o mesmo cupom duas vezes.
+- A foto é lida no aparelho (Tesseract). `lerTotal` prefere "valor a pagar" e confere com a forma de pagamento; se não achar, pede para digitar.
+- Convite para enviar preços: só aparece com 2 ou mais preços lidos com segurança (código de barras conhecido, quantidade x preço conferindo, valor entre metade e o dobro do comum). Nada para corrigir; dá para desligar.
+- As gravações da lista e das compras não esperam a internet, para funcionar dentro do mercado.
+- Ideia futura: acordo com empresas de vale-alimentação (o limite do mês poderia virar o saldo do vale).
