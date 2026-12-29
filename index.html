@@ -60,6 +60,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </div>
 </header>
 <div id="aviso" hidden></div>
+<div id="barraNova" role="status" hidden style="background:#F4B53F;color:#3A2A06;padding:10px 16px;text-align:center">Há uma versão nova do Prezzino. <button type="button" id="bAtualizar" style="background:#1D4D44;border:0;color:#fff;margin-left:6px">Atualizar</button></div>
 
 <style>
 main.wrap{padding-top:16px;padding-bottom:24px}
@@ -146,6 +147,7 @@ ul.items{list-style:none;margin:0;padding:0}
 
 <section id="v-mais" hidden>
   <div class="card sec" id="cxConta"></div>
+  <div class="card sec"><div class="hd" style="margin-bottom:4px"><h2>Versão do app</h2></div><p class="muted" id="verApp" style="margin:0"></p><button type="button" class="link" id="bVerNova" style="padding:0">Procurar atualização</button></div>
   <div class="card sec" id="cxTema">
     <div class="hd" style="margin-bottom:10px"><h2>Aparência</h2></div>
     <div class="seg" role="group" aria-label="Tema do app">
@@ -1819,8 +1821,9 @@ function htmlLimite(tot, mes){
 let gMes = '';
 function irGastos(){ if (!S.logado) { pedirLogin('Entre para guardar suas compras e acompanhar os gastos.'); return; } gMes = mesesAtras(0); document.querySelectorAll('nav.tabs button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'mais'))); document.querySelectorAll('main section').forEach(x => x.hidden = x.id !== 'v-gastos'); renderGastos(); scrollTo(0, 0); }
 function renderGastos(){
-  const at = mesesAtras(0), tAt = somaMes(at), mini = $('#cxGastoMes'); mini.hidden = !S.logado || !(S.compras.length || S.limite);
-  if (!mini.hidden) mini.innerHTML = '<div class="hd" style="margin-bottom:6px"><div><div class="lbl">Seus gastos em ' + esc(nomeMesG(at).split(' ')[0]) + '</div><div class="big" style="font-size:26px">' + esc(brl(tAt)) + '</div></div><button type="button" class="link" data-gastos>Ver gastos</button></div>' + htmlLimite(tAt, at);
+  const at = mesesAtras(0), tAt = somaMes(at), mini = $('#cxGastoMes'); mini.hidden = !S.logado && !S.itens.size; const novoG = !S.logado || !(S.compras.length || S.limite);
+  if (!mini.hidden && novoG) mini.innerHTML = '<div class="hd" style="margin:0"><div><h2 style="font-size:19px">Meus gastos</h2><div class="muted">' + (S.logado ? 'Conclua ou lance uma compra para acompanhar quanto você gasta.' : 'Entre com sua conta para guardar suas compras e ver quanto gasta por mês.') + '</div></div><button type="button" class="link" data-gastos>' + (S.logado ? 'Abrir' : 'Entrar') + '</button></div>';
+  else if (!mini.hidden) mini.innerHTML = '<div class="hd" style="margin-bottom:6px"><div><div class="lbl">Seus gastos em ' + esc(nomeMesG(at).split(' ')[0]) + '</div><div class="big" style="font-size:26px">' + esc(brl(tAt)) + '</div></div><button type="button" class="link" data-gastos>Ver gastos</button></div>' + htmlLimite(tAt, at);
   const v = $('#v-gastos'); if (v.hidden) return; if (!S.logado) { v.innerHTML = ''; return; }
   const ms = [5, 4, 3, 2, 1, 0].map(mesesAtras); if (!ms.includes(gMes)) gMes = at; const vs = ms.map(somaMes), mx = Math.max(...vs, S.limite || 0, 1), tot = somaMes(gMes), cs = S.compras.filter(c => mesDe(c) === gMes).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0)), est = cs.filter(c => !(c.pago > 0)), ant = vs[ms.indexOf(gMes) - 1], H = 104, alt = x => Math.round(H * x / mx);
   const pm = {}; cs.forEach(c => { const k = c.mercado || 'Sem mercado informado'; pm[k] = (pm[k] || 0) + valorDe(c); }); const pms = Object.entries(pm).sort((a, b) => b[1] - a[1]), curto = x => 'R$ ' + Math.round(x).toLocaleString('pt-BR'), ult = S.compras.slice().sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0)).find(c => (c.lista || []).length), cmp = ult ? htmlComparar(ult) : '';
@@ -2235,6 +2238,21 @@ async function aoMudarConta(u){
 
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
+// ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
+const VERSAO_APP = 12; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
+async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
+async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
+async function verVersao(voltou){
+  if (Date.now() - checouEm < 20000 && !voltou) return; checouEm = Date.now(); try { versaoNova = await lerVersao(); } catch (e) { return; }
+  if (versaoNova <= VERSAO_APP) { $('#barraNova').hidden = true; return; }
+  // recarrega sozinho só ao abrir ou voltar depois de um tempo, sem nada pela metade, e uma única vez por versão
+  let ja = ''; try { ja = sessionStorage.getItem('lc-tentou'); } catch (e) {} if (voltou && !ocupado() && ja !== String(versaoNova)) { try { sessionStorage.setItem('lc-tentou', String(versaoNova)); } catch (e) {} trocarVersao(); return; }
+  $('#barraNova').hidden = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saiuEm = Date.now(); return; } verVersao(saiuEm && Date.now() - saiuEm > 120000); });
+addEventListener('pageshow', e => { if (e.persisted) verVersao(true); }); setInterval(() => { if (!document.hidden) verVersao(false); }, 30 * 60e3); setTimeout(() => verVersao(true), 1500);
+document.addEventListener('click', async e => { if (e.target.closest('#bAtualizar')) trocarVersao(); const b = e.target.closest('#bVerNova'); if (!b) return; b.disabled = true; b.textContent = 'Procurando…'; let v = 0; try { v = await lerVersao(); } catch (x) {} b.disabled = false; b.textContent = 'Procurar atualização'; if (v > VERSAO_APP) trocarVersao(); else toast(v ? 'Você já está na versão mais nova.' : 'Sem internet. Tente de novo.'); });
 const ehStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const icoShare = '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
@@ -2434,7 +2452,8 @@ async function importarOff(){
   } catch (e) { erroGravar(e); }
   importarOff.rodando = false; render();
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+$('#verApp').textContent = 'Versão 12 · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
 renderSeg(); render();
 }
 </script>

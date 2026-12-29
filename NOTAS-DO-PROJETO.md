@@ -67,3 +67,4 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - Convite para enviar preços: só aparece com 2 ou mais preços lidos com segurança (código de barras conhecido, quantidade x preço conferindo, valor entre metade e o dobro do comum). Nada para corrigir; dá para desligar.
 - As gravações da lista e das compras não esperam a internet, para funcionar dentro do mercado.
 - Ideia futura: acordo com empresas de vale-alimentação (o limite do mês poderia virar o saldo do vale).
+- Versão (build11): o número fica em `build11.py` e vai para o `index.html` (VERSAO_APP) e o `sw.js` (prezzino-vN). Os dois precisam ser iguais e subir juntos a cada entrega: é assim que o app instalado percebe que há versão nova.
