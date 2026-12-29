@@ -38,6 +38,11 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - A aba Preços abre sem lista: mostra só os destaques dos assinantes da região.
 - As sugestões ao montar a lista seguem a mesma ordem: com preço por perto e, depois, genéricos.
 
+## Menu e anúncio de produto (29/12/2026)
+- Menu App, Lojas, Anuncie e Adm no topo de todas as páginas, e botão "Voltar ao app" nas de gestão.
+- Assinante Loja Pro ou Rede pode ligar o anúncio a um produto da própria lista. Exige as regras desta data (44 verificações novas).
+- Decisão em aberto: mostrar o Adm no menu só para a equipe.
+
 ## Pendências
 - Os preços iniciais são de Anápolis e da média de São Paulo. Pelo limite de 90 dias, os últimos somem depois de 01/02/2027.
 

@@ -57,3 +57,5 @@ dialog::backdrop{background:rgba(8,20,17,.55)}dialog form{padding:22px;display:g
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .menuP{display:flex;justify-content:center;gap:4px;background:#14362f;padding:env(safe-area-inset-top) 8px 0}.menuP a{display:flex;align-items:center;min-height:44px;padding:0 16px;color:#d5e5df;text-decoration:none;font-size:15px;font-weight:600;border-bottom:3px solid transparent}.menuP a[aria-current]{color:#fff;border-bottom-color:#F4B53F}.menuP a:focus-visible{outline:3px solid #F4B53F;outline-offset:-3px}
 .abas button{flex:none}#v-hoje .hd{flex-wrap:nowrap}#v-hoje .hd button{flex:none}
+.topo .volta{color:#fff;font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);white-space:nowrap}
+@media(max-width:560px){.topo #quem{order:9;flex-basis:100%}.topo>div{gap:8px 10px}}

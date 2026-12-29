@@ -104,7 +104,7 @@ A demonstração usa dados inventados e não grava nada.
 
 **Destaques:** 5 por loja no Pro, 10 por loja na Rede. Aparecem com o rótulo "Patrocinado" na aba Lista e na abertura da aba Preços, com o preço real da lista, só para quem está na distância escolhida.
 
-**Publicidade:** o anunciante cria em `anuncie.html`, a equipe aprova e anota o valor em `adm.html`. Aparece com o rótulo "Publicidade", só para quem está na área escolhida. O pagamento é combinado por fora.
+**Publicidade:** o anunciante cria em `anuncie.html`, a equipe aprova e anota o valor em `adm.html`. Aparece com o rótulo "Publicidade", só para quem está na área escolhida. O pagamento é combinado por fora. Se o anunciante for assinante Loja Pro ou Rede (mesmo e-mail), ele pode escolher um produto da própria lista: o anúncio continua sem preço e ganha o botão "Ver produto e preço".
 
 ## Quem manda no preço
 

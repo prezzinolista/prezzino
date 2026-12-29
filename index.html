@@ -41,8 +41,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 </head>
 <body>
-<nav class="menuP" aria-label="Páginas do Prezzino"><a href="./" aria-current="page">Compras</a><a href="loja.html">Lojas</a><a href="anuncie.html">Anuncie</a><a href="adm.html">Adm</a></nav>
-<script>(m => { const q = new URLSearchParams(location.search); if (q.get('demo') !== null) m.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href'); a.href = (h === './' ? 'index.html' : h) + '?demo' + (h === 'loja.html' ? '=' + (q.get('demo') || 'pro') : ''); }); })(document.querySelector('.menuP'));</script>
+<nav class="menuP" aria-label="Páginas do Prezzino"><a href="./" aria-current="page">App</a><a href="loja.html">Lojas</a><a href="anuncie.html">Anuncie</a><a href="adm.html">Adm</a></nav>
+<script>(m => document.addEventListener('DOMContentLoaded', () => { const q = new URLSearchParams(location.search); if (q.get('demo') !== null) [...m.querySelectorAll('a'), ...document.querySelectorAll('.volta')].forEach(a => { const h = a.getAttribute('href'); a.href = (h === './' ? 'index.html' : h) + '?demo' + (h === 'loja.html' ? '=' + (q.get('demo') || 'pro') : h === 'anuncie.html' && q.get('demo') ? '=' + q.get('demo') : ''); }); }))(document.querySelector('.menuP'));</script>
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top{padding-top:env(safe-area-inset-top)}
@@ -1284,7 +1284,7 @@ function localizarPreco(o){
 }
 
 // ===== publicidade por região: sem preço, sempre rotulada; a escolha é feita no aparelho, a localização não é enviada =====
-const SORTE = Math.floor(Math.random() * 1e6); S.anun = []; const imgAn = new Map();
+const SORTE = Math.floor(Math.random() * 1e6); S.anun = []; const imgAn = new Map(), pedAn = new Set();
 const hoje0 = () => { try { const v = JSON.parse(localStorage.getItem('lc-an') || '{}'); return v.d === hoje() ? v : {d: hoje(), v: [], c: []}; } catch (e) { return {d: hoje(), v: [], c: []}; } };
 function contarAn(a, k){
   const m = hoje0(); if (m[k].includes(a.id) || !auth || !auth.currentUser) return; m[k].push(a.id); try { localStorage.setItem('lc-an', JSON.stringify(m)); } catch (e) {}
@@ -1295,12 +1295,15 @@ function renderAnuncios(){
   ['#anLista', '#anMerc'].forEach((s, i) => {
     const el = $(s), a = i && l.length < 2 ? null : l[(SORTE + i) % (l.length || 1)]; el.hidden = !a; if (!a) { el.innerHTML = ''; el.dataset.a = ''; return; }
     if (a.temImg && !imgAn.has(a.id)) { imgAn.set(a.id, ''); S.db.doc('anuncios_img/' + a.id).get().then(d => { if (d.exists) { imgAn.set(a.id, d.data().d); el.dataset.a = ''; renderAnuncios(); } }).catch(() => {}); }
-    if (el.dataset.a !== a.id) { const im = imgAn.get(a.id), seg = /^https:\/\//.test(a.link || ''); el.dataset.a = a.id;
-      el.innerHTML = '<div class="anu' + (im ? '' : ' sem') + '">' + (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><div class="muted">Publicidade · ' + esc(a.anunciante) + '</div><div class="nm">' + esc(a.titulo) + '</div>' + (a.texto ? '<div class="muted">' + esc(a.texto) + '</div>' : '') + (seg ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer sponsored" data-an="' + esc(a.id) + '">Saber mais</a>' : '') + '</div></div>'; }
+    const pr = a.produto && S.merc.has(a.mercadoId) && precoLista(a.produto, a.mercadoId), pc = pr && S.prod.get(segId(a.produto)), marca = a.id + (pr ? '+' : '') + (pc ? '*' : '');
+    if (pr && !pc && !pedAn.has(a.id)) { pedAn.add(a.id); carregarProduto(a.produto).then(renderAnuncios); }
+    if (el.dataset.a !== marca) { const im = imgAn.get(a.id) || (pc && fotoProd(pc)) || '', seg = /^https:\/\//.test(a.link || ''); el.dataset.a = marca;
+      el.innerHTML = '<div class="anu' + (im ? '' : ' sem') + '">' + (im ? '<img src="' + esc(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sem\');this.remove()">' : '') + '<div><div class="muted">Publicidade · ' + esc(a.anunciante) + '</div><div class="nm">' + esc(a.titulo) + '</div>' + (a.texto ? '<div class="muted">' + esc(a.texto) + '</div>' : '') + (pr ? '<button type="button" class="link" style="padding:0;margin-right:14px" data-anp="' + esc(a.id) + '">Ver produto e preço</button>' : '') + (seg ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer sponsored" data-an="' + esc(a.id) + '">Saber mais</a>' : '') + '</div></div>'; }
     if (el.offsetParent) contarAn(a, 'v');
   });
 }
-document.addEventListener('click', e => { const x = e.target.closest('[data-an]'); if (x) { const a = S.anun.find(y => y.id === x.dataset.an); if (a) contarAn(a, 'c'); } if (e.target.closest('nav.tabs')) setTimeout(renderAnuncios, 50); });
+document.addEventListener('click', async e => { const bp = e.target.closest('[data-anp]'); if (bp) { const a = S.anun.find(y => y.id === bp.dataset.anp); if (a) { contarAn(a, 'c'); S.sel = a.produto; await carregarProduto(a.produto); renderPainel(); abrir('shProd'); } return; }
+  const x = e.target.closest('[data-an]'); if (x) { const a = S.anun.find(y => y.id === x.dataset.an); if (a) contarAn(a, 'c'); } if (e.target.closest('nav.tabs')) setTimeout(renderAnuncios, 50); });
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
 function renderOfertas(){
   const el = $('#cxOfertas'), h = hoje();

@@ -25,7 +25,7 @@ function verInicio(){
     '<div class="bt"><button type="button" class="pri" data-ir="precos">Enviar lista de preços</button><button type="button" data-ir="destaques">Escolher destaques</button></div>' + (ass.ate ? '<p class="mut" style="margin:0">Assinatura válida até ' + esc(dBR(ass.ate)) + '.</p>' : '') + '</div>' +
     '<div class="cx"><h2>' + (rede() ? 'Suas lojas' : lojas.length > 1 ? 'Suas lojas' : 'Sua loja') + '</h2><div class="rol"><table><tr><th>Loja</th><th>Última lista</th><th class="n">Preços</th><th class="n">Destaques</th></tr>' +
     lojas.map(l => '<tr><td><b>' + esc(l.nome) + '</b><div class="mut">' + esc(l.local || '') + '</div></td><td>' + situacao(l.id) + '</td><td class="n">' + ((cat[l.id] || {}).total || 0).toLocaleString('pt-BR') + '</td><td class="n">' + ativos(l.id).length + '/' + VAGAS[ass.plano] + '</td></tr>').join('') + '</table></div></div>' +
-    '<div class="cx"><h2>Publicidade</h2><p style="margin:0">Quer divulgar a loja, um serviço ou um evento, sem falar de preço? Crie um anúncio para as pessoas da sua região.</p><a href="anuncie.html' + (DEMO ? '?demo' : '') + '">Criar anúncio</a></div>';
+    '<div class="cx"><h2>Publicidade</h2><p style="margin:0">Quer divulgar a loja, um serviço ou um evento, sem falar de preço? Crie um anúncio para as pessoas da sua região. Você também pode escolher um produto da sua lista.</p><a href="anuncie.html' + (DEMO ? '?demo=' + ass.plano : '') + '">Criar anúncio</a></div>';
   v.onclick = e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); };
 }
 // ----- preços -----

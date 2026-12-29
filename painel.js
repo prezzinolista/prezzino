@@ -139,4 +139,4 @@ async function buscarProdutos(q){
   const m = new Map(); for (const s of await Promise.all(qs.map(x => x.get()))) for (const p of docsDe(s)) if (/^\d+$/.test(n) || pal.every(w => norm(nomeProd(p)).includes(w))) m.set(p.id, p); return [...m.values()].slice(0, 40);
 }
 const imgAnuncio = async id => { try { const d = await db.doc('anuncios_img/' + id).get(); return d.exists ? d.data().d : ''; } catch (e) { return ''; } };
-const cartaoAnuncio = (a, img) => '<div class="anun' + (img ? '' : ' sem') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : '') + '<div><div class="rot">Publicidade · ' + esc(a.anunciante) + '</div><b>' + esc(a.titulo) + '</b><div class="mut">' + esc(a.texto) + '</div></div></div>';
+const cartaoAnuncio = (a, img) => '<div class="anun' + (img ? '' : ' sem') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : '') + '<div><div class="rot">Publicidade · ' + esc(a.anunciante) + '</div><b>' + esc(a.titulo) + '</b><div class="mut">' + esc(a.texto) + '</div>' + (a.produto ? '<div class="mut">Produto: <b>' + esc(a.produtoNome) + '</b></div>' : '') + '</div></div>';

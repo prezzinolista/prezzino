@@ -182,13 +182,16 @@ service cloud.firestore {
 
     // ----- publicidade: o anunciante cria, a equipe aprova; qualquer mudança volta para aprovação -----
     function anuncioValido() {
-      return novo().keys().hasOnly(['dono', 'tipo', 'anunciante', 'titulo', 'texto', 'link', 'temImg', 'lugar', 'lat', 'lng', 'raio', 'inicio', 'fim', 'status', 'motivo', 'criado', 'mudado'])
+      return novo().keys().hasOnly(['dono', 'tipo', 'anunciante', 'titulo', 'texto', 'link', 'temImg', 'produto', 'produtoNome', 'mercadoId', 'lugar', 'lat', 'lng', 'raio', 'inicio', 'fim', 'status', 'motivo', 'criado', 'mudado'])
         && novo().dono == request.auth.uid && novo().status == 'pendente' && novo().motivo == ''
         && novo().tipo in ['mercado', 'marca', 'negocio']
         && texto(novo().anunciante, 60) && texto(novo().titulo, 40) && textoOuVazio(novo().texto, 90)
         && textoOuVazio(novo().link, 300) && (novo().link == '' || novo().link.matches('^https://.*'))
         && novo().lat is number && novo().lng is number && novo().raio is number && novo().raio >= 1 && novo().raio <= 50
-        && novo().inicio is string && novo().fim is string && novo().fim >= novo().inicio;
+        && novo().inicio is string && novo().fim is string && novo().fim >= novo().inicio
+        // produto da lista: só assinante ativo, e só de loja dele
+        && (!('produto' in novo()) || novo().produto == ''
+          || (texto(novo().produto, 150) && texto(novo().produtoNome, 160) && lojaDe(novo().mercadoId)));
     }
     match /anuncios/{id} {
       allow read: if admin() || resource.data.status == 'aprovado' || (request.auth != null && resource.data.dono == request.auth.uid);
