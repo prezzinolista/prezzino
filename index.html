@@ -785,7 +785,7 @@ async function carregarListas(){
       } catch (e) {}
     }
   } finally { carregandoCat = false; }
-  if (mudou) { carregarProdutos([...new Set([...S.cat.values()].flatMap(c => Object.keys(c.itens).filter(k => /^ref-/.test(k))))]); render(); }
+  if (mudou) { carregarProdutos([...new Set([...S.cat.values()].flatMap(c => Object.keys(c.itens).filter(k => /^ref-/.test(k) || !c.itens[k][3]).slice(0, 400)))]); render(); } // semNome: listas antigas
 }
 const somaDias = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 

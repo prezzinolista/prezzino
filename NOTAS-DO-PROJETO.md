@@ -50,3 +50,4 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - O script `Codigo.gs` (pasta automacao-firebase) roda no Google Apps Script da conta prezzinolista@gmail.com, dona do projeto prezzino-57e18 no Firebase, todo dia por volta das 9h e das 13h.
 - A pasta precos-diarios é da conta egmarrocha@gmail.com e está compartilhada com a prezzinolista. Sem esse compartilhamento, o script para.
 - Para ver erros: script.google.com › Execuções. Para parar: executar a função `desinstalar`.
+- Criar anúncio: a lista de produtos da loja aparece sem precisar digitar; listas antigas, sem nome gravado, buscam o nome no catálogo. "Minha localização" usa um ponto arredondado para cerca de 1 km.
