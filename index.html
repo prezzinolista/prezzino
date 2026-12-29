@@ -91,10 +91,11 @@ ul.items{list-style:none;margin:0;padding:0}
 </style>
 <main class="wrap">
 <section id="v-lista">
-  <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem compra, perto de você</p></div>
+  <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem vende perto de você</p></div>
   <div class="card resumo" id="resumo"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
+  <div class="card" id="anLista" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxInstalar" hidden style="margin-bottom:16px"></div>
   <div class="card">
     <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
@@ -133,6 +134,7 @@ ul.items{list-style:none;margin:0;padding:0}
 <section id="v-mercados" hidden>
   <div class="card">
     <div class="hd"><h2>Mercados perto de você</h2><button type="button" class="ic pri" id="bNovoMerc" aria-label="Cadastrar mercado"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="anMerc" hidden style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)"></div>
     <div id="listaMerc"></div>
     <div id="admBox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button type="button" id="bAbrirImp">Importar catálogo de loja (Loja Pro)</button></div>
   </div>
@@ -163,14 +165,17 @@ ul.items{list-style:none;margin:0;padding:0}
     <p class="muted" style="margin-top:0">Mostre seus preços oficiais para quem monta a lista perto da sua loja.</p>
     <div style="display:grid;gap:8px">
       <div class="plano"><b>Loja Básica · grátis</b><span class="muted">Corrigir os dados da loja e acompanhar os preços informados.</span></div>
-      <div class="plano dest"><b>Loja Pro · R$ 149/mês por loja</b><span class="muted">Catálogo importado, selo de preço verificado, ofertas da semana e relatório de buscas na região. 3 meses grátis para os 10 primeiros.</span></div>
-      <div class="plano"><b>Rede · a partir de R$ 990/mês</b><span class="muted">Várias lojas, integração com planilha ou sistema e atendimento dedicado.</span></div>
+      <div class="plano dest"><b>Loja Pro · R$ 149/mês por loja</b><span class="muted">Envio da lista de preços, selo de preço verificado e 5 produtos em destaque para quem está por perto. 3 meses grátis para os 10 primeiros.</span></div>
+      <div class="plano"><b>Rede · a partir de R$ 990/mês</b><span class="muted">Várias lojas numa página só, lista única ou por loja, 10 destaques por loja e atendimento dedicado.</span></div>
     </div>
     <button type="button" class="pri" id="bQueroParceiro" style="width:100%;margin-top:12px">Quero ser parceiro</button>
+    <p style="margin:12px 0 0"><a href="loja.html" style="color:var(--acc)">Já sou assinante: abrir a página da loja</a></p>
+    <p style="margin:8px 0 0"><a href="anuncie.html" style="color:var(--acc)">Quero anunciar para a minha região</a></p>
   </div>
   <div class="card sec">
     <div class="hd"><h2>Privacidade e anúncios</h2></div>
-    <p style="margin-top:0"><b>O ranking não é pago.</b> O menor preço, a loja mais barata e a estimativa da compra nunca são vendidos. Lojas e marcas só compram espaço marcado como “Patrocinado”, e o preço mostrado é sempre o real.</p>
+    <p style="margin-top:0"><b>O ranking não é pago.</b> O menor preço, a loja mais barata e a estimativa da compra nunca são vendidos. Lojas destacam produtos no espaço “Patrocinado”, sempre com o preço real da lista delas. Lojas, marcas e outros negócios também compram espaço marcado como “Publicidade”, sem preço.</p>
+    <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio foi visto e tocado por dia.</p>
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
     <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
@@ -292,7 +297,9 @@ main section:not([hidden]){animation:entra .22s ease}
 body.loja .item{grid-template-columns:40px minmax(0,1fr) auto;padding:18px 0}
 body.loja .nm{font-size:19px}
 body.loja .item input[type=checkbox]{width:34px;height:34px}
-body.loja #cxOfertas,body.loja #cxAlertas{display:none!important}
+body.loja #cxOfertas,body.loja #cxAlertas,body.loja #anLista{display:none!important}
+#listaProd .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}#listaProd .linha .link{flex:none}.avisoG{margin-top:10px;background:var(--creme);border-radius:16px;padding:12px 16px}
+.anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anu.sem{grid-template-columns:1fr}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
 a.mapa{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
 a.mapa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a.mapa .pin{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--acc2);color:var(--acc)}
@@ -738,7 +745,8 @@ document.querySelectorAll('nav.tabs button[data-v]').forEach(b => b.addEventList
 // preços: último preço de cada mercado visível nos últimos 90 dias
 function precosDe(cod){
   const lim = new Date(Date.now() - 90*864e5).toISOString().slice(0,10), out = [];
-  for (const p of S.preco.values()) if (p.codigo === cod && visivel(S.merc.get(p.mercadoId)) && (p.data || '') >= lim && (!p.ate || p.ate >= hoje())) out.push(p);
+  for (const p of S.preco.values()) if (p.codigo === cod && !precoLista(cod, p.mercadoId) && visivel(S.merc.get(p.mercadoId)) && (p.data || '') >= lim && (!p.ate || p.ate >= hoje())) out.push(p);
+  for (const mid of S.cat.keys()) { const p = precoLista(cod, mid); if (p && visivel(S.merc.get(mid))) out.push(p); }
   return out.sort((a,b) => a.preco - b.preco);
 }
 const pertoDe = cod => precosDe(cod).filter(p => noRaio(S.merc.get(p.mercadoId)));
@@ -750,7 +758,32 @@ const FONTE = {loja: ['ver', 'Verificado pela loja'], patrocinador: ['ver', 'Ver
 const tagFonte = f => { const x = FONTE[f] || FONTE.usuario; return '<span class="tag ' + x[0] + '">' + esc(x[1]) + '</span>'; };
 const diasDe = d => Math.floor((Date.parse(hoje()) - Date.parse(d || '1970-01-01')) / 864e5);
 const quando = d => { const n = diasDe(d); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias'; };
-const ehLojaPro = id => { const p = S.patro.get(id); return !!(p && p.ativo); };
+const ehLojaPro = id => { const p = S.patro.get(id); return !!(p && p.ativo && (!p.ate || p.ate >= hoje())); };
+// lista de preços do assinante (Loja Pro ou Rede): vale sobre o preço informado por clientes enquanto a assinatura estiver ativa
+S.cat = new Map();
+function precoLista(cod, mid){
+  const c = S.cat.get(mid), i = c && ehLojaPro(mid) && c.itens[cod]; if (!i || diasDe(i[1]) > 90) return null;
+  if (!c.obj[cod]) c.obj[cod] = Object.assign({codigo: cod, mercadoId: mid, preco: i[0], data: i[1], fonte: 'loja'}, i[2] ? {marca: i[2]} : {});
+  return c.obj[cod];
+}
+const precoEm = (cod, mid) => precoLista(cod, mid) || S.preco.get(segId(cod) + '__' + mid) || null;
+let carregandoCat = false;
+async function carregarListas(){
+  if (carregandoCat || !S.db) return; carregandoCat = true; let mudou = false;
+  try {
+    for (const m of mercVis().filter(m => ehLojaPro(m.id))) {
+      if (S.cat.has(m.id) && Date.now() - S.cat.get(m.id).lido < 6e5) continue;
+      try {
+        const meta = await S.db.doc('catalogos/' + m.id).get(); if (!meta.exists) { S.cat.set(m.id, {itens: {}, obj: {}, v: 0, lido: Date.now()}); continue; }
+        const {versao, partes} = meta.data(), ant = S.cat.get(m.id); if (ant && ant.v === versao) { ant.lido = Date.now(); continue; }
+        // blocos já baixados saem da memória do aparelho; só busca no servidor o que mudou
+        const itens = {}; for (let n = 0; n < partes; n++) { const r = S.db.doc('catalogos/' + m.id + '/partes/' + n); let d = null; try { d = await r.get({source: 'cache'}); } catch (e) {} if (!d || !d.exists || d.data().v !== versao) d = await r.get(); if (d.exists && d.data().v === versao) Object.assign(itens, JSON.parse(d.data().j)); }
+        S.cat.set(m.id, {itens, obj: {}, v: versao, lido: Date.now()}); mudou = true;
+      } catch (e) {}
+    }
+  } finally { carregandoCat = false; }
+  if (mudou) { carregarProdutos([...new Set([...S.cat.values()].flatMap(c => Object.keys(c.itens).filter(k => /^ref-/.test(k))))]); render(); }
+}
 const somaDias = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 
 // localização
@@ -823,7 +856,7 @@ function gps(ok, falha){
 $('#bGps').addEventListener('click', () => gps((lat, lng) => setLoc({lat, lng, nome: regPerto(lat, lng) || 'Sua localização', aprox: false}),
   () => { const m = $('#locMsg'); m.textContent = 'Não recebemos sua localização. Libere a localização do celular (iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização; Android: Configurações › Local) e permita para o navegador. Se ainda assim não funcionar, escolha sua região abaixo.'; m.hidden = false; $('#locReg').focus(); }));
 
-function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); }
+function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderAnuncios(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); }
 
 function renderLista(){
   const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || String(a.nome).localeCompare(b.nome));
@@ -854,7 +887,7 @@ function renderResumo(itens){
     '<div class="anel" style="--p:' + pc + '" role="img" aria-label="' + pc + '% dos itens com preço"><span>' + pc + '%</span></div></div>';
   const fis = mercVis().sort((a,b) => dist(a) - dist(b));
   const comPreco = itens.filter(it => it.codigo && precosDe(it.codigo).length);
-  const tot1 = m => { let t = 0, n = 0; for (const it of comPreco) { const p = S.preco.get(segId(it.codigo) + '__' + m.id); if (p && precosDe(it.codigo).includes(p)) { t += p.preco * it.qtd; n++; } } return {m, t, n, d: dist(m)}; };
+  const tot1 = m => { let t = 0, n = 0; for (const it of comPreco) { const p = precosDe(it.codigo).find(x => x.mercadoId === m.id); if (p) { t += p.preco * it.qtd; n++; } } return {m, t, n, d: dist(m)}; };
   const linhas = fis.filter(noRaio).map(tot1).filter(r => r.n).sort((a,b) => (b.n - a.n) || (a.t - b.t) || (a.d - b.d));
   if (linhas.length) { const b = linhas[0]; h += '<div class="linha"><span>Mais barato: <b>' + esc(b.m.nome) + '</b> <span class="dist">' + esc(fmtKm(b.d)) + '</span>' + (b.n < comPreco.length ? ' <span class="muted">(' + esc(b.n) + ' de ' + esc(comPreco.length) + ' itens)</span>' : '') + '</span><span class="v">' + esc(brl(b.t)) + '</span></div>'; }
   if (fis.length && (!linhas.length || fis[0].id !== linhas[0].m.id)) { const t = linhas.find(r => r.m.id === fis[0].id); h += '<div class="linha"><span>Mais perto: <b>' + esc(fis[0].nome) + '</b> <span class="dist">' + esc(fmtKm(dist(fis[0]))) + '</span>' + (t && t.n < comPreco.length ? ' <span class="muted">(' + esc(t.n) + ' de ' + esc(comPreco.length) + ' itens)</span>' : '') + '</span><span class="v">' + (t ? esc(brl(t.t)) : '<span class="muted">sem preços</span>') + '</span></div>'; }
@@ -920,16 +953,46 @@ $('#bModoMerc').addEventListener('click', async () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.classList.contains('loja')) pedirTela(); });
 $('#bLimpar').addEventListener('click', async () => { for (const it of S.itens.values()) if (it.marcado) { try { await S.db.collection('data/users/' + S.uid).doc(it.id).delete(); } catch (err) { erroGravar(err); break; } } });
 
+// produtos com preço dentro da distância escolhida na Localização; a busca é feita no aparelho, sem ler o banco
+function comPreco(q){
+  const pal = norm(q).split(/[^a-z0-9]+/).filter(Boolean), out = new Map(), casa = t => pal.every(w => t.includes(w));
+  for (const p of S.preco.values()) if (!out.has(p.codigo)) { const x = S.prod.get(segId(p.codigo)); if (x && casa(norm(nomeProd(x)) + ' ' + x.codigo) && pertoDe(p.codigo).length) out.set(p.codigo, x); }
+  for (const [m, c] of S.cat) if (ehLojaPro(m) && noRaio(S.merc.get(m))) {
+    if (!c.busca) c.busca = Object.keys(c.itens).map(k => [k, norm((c.itens[k][3] || '') + ' ' + (c.itens[k][2] || '')) + ' ' + k]);
+    for (const [k, t] of c.busca) { if (out.has(k)) continue; const x = S.prod.get(segId(k)), i = c.itens[k]; if (!casa(x ? norm(nomeProd(x)) + ' ' + k : t) || !precoLista(k, m)) continue; if (x) out.set(k, x); else if (i[3]) { const n = {id: segId(k), codigo: k, nome: i[3], marca: i[2] || '', qtd: '', un: '', parcial: true}; S.prod.set(n.id, n); out.set(k, n); } }
+  }
+  const n = norm(q); return [...out.values()].sort((a, b) => (norm(b.nome).startsWith(n) - norm(a.nome).startsWith(n)) || a.nome.localeCompare(b.nome));
+}
+let GEN = null, GENP = null;
+const lerGenericos = () => GENP || (GENP = fetch('genericos.json').then(r => r.ok ? r.json() : []).catch(() => []).then(l => { GEN = l.map(([codigo, nome, qtd, un]) => ({codigo, nome, qtd, un, marca: ''})); if (!l.length) GENP = null; return GEN; }));
+// genéricos para o que foi digitado; se for marca ou código, descobre o tipo do produto no catálogo
+async function acharGenericos(q, volta){
+  const l = await lerGenericos(), acha = pal => pal.length ? l.filter(g => { const t = norm(g.nome).split(/[^a-z0-9]+/); return pal.every(w => t.some(x => x.startsWith(w))); }) : [], pal = t => norm(t).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(de|da|do|em|com|para)$|^\d/.test(w)), ini = norm(q);
+  const ord = r => r.sort((a, b) => (norm(b.nome).startsWith(ini) - norm(a.nome).startsWith(ini)) || a.nome.length - b.nome.length).slice(0, 6);
+  const r = acha(pal(q)); if (r.length) return ord(r);
+  const cat = await buscarCatalogo(q);
+  if (!volta && cat[0] && /^\d{6,14}$/.test(q.trim())) { S.buscaNome = nomeProd(cat[0]); const w = pal(cat[0].nome); for (const t of [w.slice(0, 2).join(' '), w[0], pal(cat[0].marca).join(' ')]) { const g = t ? await acharGenericos(t, true) : []; if (g.length) return g; } return []; }
+  const vistos = {}; for (const p of cat) { const w = pal(p.nome); for (const k of [w.slice(0, 2), w.slice(0, 1)]) { const g = acha(k); if (g.length) { g.forEach(x => { (vistos[x.codigo] = vistos[x.codigo] || {g: x, n: 0}).n += k.length; }); break; } } }
+  return Object.values(vistos).sort((a, b) => b.n - a.n).slice(0, 6).map(x => x.g);
+}
+function linhaProd(p){
+  const x = pertoDe(p.codigo)[0], m = x && S.merc.get(x.mercadoId);
+  return '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div class="pi">' + imgProd(p) + '<div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div></div><div class="r">' + (x ? '<b>' + esc(brl(x.preco)) + '</b><div class="muted">' + esc(m.nome) + '</div>' : '') + '</div></button>';
+}
 function renderProdutos(){
-  const q = $('#busca').value.trim();
-  let ps;
-  if (q.length >= 2) ps = S.busca || [];
-  else { const cods = new Set([...S.preco.values()].map(p => p.codigo)); ps = [...cods].map(c => S.prod.get(segId(c))).filter(Boolean).sort((a,b) => a.nome.localeCompare(b.nome)); }
-  $('#listaProd').innerHTML = (q.length < 2 && ps.length ? '<div class="muted" style="padding-bottom:6px">Produtos com preço perto de você. Busque para ver todo o catálogo.</div>' : '') + (ps.length ? ps.map(p => {
-    const pt = pertoDe(p.codigo), pr = pt.length ? pt : precosDe(p.codigo), x = pr[0], m = x && S.merc.get(x.mercadoId);
-    return '<button type="button" class="row" data-c="' + esc(p.codigo) + '"><div class="pi">' + imgProd(p) + '<div><div class="nm">' + esc(p.nome) + '</div><div class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') || ' ') + '</div></div></div><div class="r">' +
-      (x ? '<b>' + esc(brl(x.preco)) + '</b><div class="muted">' + esc(m.nome) + '</div>' : '<span class="muted">sem preço</span>') + '</div></button>';
-  }).join('') : '<div class="empty">' + (q.length >= 2 ? (S.busca ? 'Nenhum produto encontrado.' : 'Buscando…') : S.loc ? 'Nenhum preço perto de você ainda.<br>Busque um produto para ver o catálogo.' : 'Informe sua localização ou busque um produto.') + '</div>');
+  const q = $('#busca').value.trim(), el = $('#listaProd'), km = S.raio + ' km';
+  if (!S.loc) el.innerHTML = '<div class="empty">Informe sua localização para ver os preços por perto.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>';
+  else {
+    const ps = comPreco(q.length >= 2 ? q : '');
+    if (ps.length) el.innerHTML = '<div class="muted" style="padding-bottom:6px">' + (ps.length > 60 ? 'Mostrando 60 de ' + ps.length.toLocaleString('pt-BR') + ' produtos' : ps.length + (ps.length === 1 ? ' produto' : ' produtos')) + ' com preço até ' + esc(km) + '</div>' + ps.slice(0, 60).map(linhaProd).join('');
+    else if (q.length < 2) el.innerHTML = '<div class="empty">Nenhum preço até ' + esc(km) + ' ainda.<br><button type="button" class="link" data-loc>Aumentar a distância</button></div>';
+    else {
+      const g = S.busca, nq = (g && S.buscaNome) || q, na = new Set([...S.itens.values()].map(i => i.codigo)), longe = S.raio < LIMITE_KM && [...S.prod.values()].some(p => p && p.nome && norm(nomeProd(p)).includes(norm(q)) && precosDe(p.codigo).length);
+      el.innerHTML = '<div class="avisoG"><b>Sem preço para “' + esc(nq) + '” até ' + esc(km) + '.</b>' + (longe ? '<br><button type="button" class="link" data-loc>Há preço mais longe: aumentar a distância</button>' : '') + '</div>' +
+        (!g ? '<div class="empty">Buscando…</div>' : (g.length ? '<div class="lbl" style="margin:14px 0 2px">Adicione o genérico à sua lista</div>' + g.map(p => '<div class="linha"><span><span class="nm">' + esc(p.nome) + '</span> <span class="muted">' + esc(p.qtd ? p.qtd + ' ' + p.un : '') + '</span></span>' + (na.has(p.codigo) ? '<span class="muted">Na lista</span>' : '<button type="button" class="link" data-gen="' + esc(p.codigo) + '">Adicionar</button>') + '</div>').join('') : '<div class="linha"><span class="nm">' + esc(nq) + '</span><button type="button" class="link" data-gentxt>Adicionar assim mesmo</button></div>') +
+        '<p class="muted" style="margin:12px 0 0">Viu o preço em algum mercado? <button type="button" class="link" data-genpreco>Informar preço</button></p>');
+    }
+  }
   if (!$('#shProd').hidden) renderPainel();
 }
 // busca no banco: prefixo do nome, da marca ou o código exato (nada de baixar o catálogo inteiro)
@@ -950,28 +1013,28 @@ async function buscarCatalogo(q){
 }
 let tBusca = 0, nBusca = 0;
 $('#busca').addEventListener('input', () => {
-  clearTimeout(tBusca); S.busca = null; renderProdutos();
+  clearTimeout(tBusca); S.busca = null; S.buscaNome = ''; renderProdutos();
   const q = $('#busca').value.trim(); if (q.length < 2) return;
-  tBusca = setTimeout(async () => { const k = ++nBusca, r = await buscarCatalogo(q); if (k === nBusca) { S.busca = r; renderProdutos(); } }, 300);
+  tBusca = setTimeout(async () => { const k = ++nBusca, r = comPreco(q).length ? [] : await acharGenericos(q).catch(() => []); if (k === nBusca) { S.busca = r; renderProdutos(); } }, 300);
 });
 // sugestões próprias (a lista nativa do navegador escondia "Açúcar" quando se digitava "acucar")
 let tDl = 0, nDl = 0, sugAdd = [];
-const casaLocal = q => { const n = norm(q); return [...S.prod.values()].filter(p => p && p.nome && norm(nomeProd(p)).includes(n)).sort((a,b) => (norm(b.nome).startsWith(n) - norm(a.nome).startsWith(n)) || a.nome.localeCompare(b.nome)); };
+const casaLocal = q => S.loc ? comPreco(q) : [];
 function mostrarSug(lista){
   const el = $('#sugAdd'); sugAdd = lista.slice(0, 8); el.hidden = !sugAdd.length;
   $('#addNome').setAttribute('aria-expanded', String(!!sugAdd.length));
-  el.innerHTML = sugAdd.map((p, i) => { const b = p.codigo ? precosUsar(p.codigo)[0] : null; return '<button type="button" role="option" data-i="' + i + '"><span><span class="nm">' + esc(p.nome) + '</span> <span class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ')) + '</span></span><span class="muted">' + (b ? esc(brl(b.preco)) : '') + '</span></button>'; }).join('');
+  el.innerHTML = sugAdd.map((p, i) => { const b = p.codigo ? pertoDe(p.codigo)[0] : null; return '<button type="button" role="option" data-i="' + i + '"><span><span class="nm">' + esc(p.nome) + '</span> <span class="muted">' + esc([p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ')) + '</span></span><span class="muted">' + (b ? esc(brl(b.preco)) : '') + '</span></button>'; }).join('');
 }
 $('#addNome').addEventListener('input', () => {
   clearTimeout(tDl); const q = $('#addNome').value.trim(); if (q.length < 2) { ++nDl; mostrarSug([]); return; }
   mostrarSug(casaLocal(q));
-  tDl = setTimeout(async () => { const k = ++nDl, r = await buscarCatalogo(q); if (k !== nDl || $('#addNome').value.trim() !== q) return; mostrarSug(r); }, 250);
+  tDl = setTimeout(async () => { const k = ++nDl, c = comPreco(q).slice(0, 5), g = await acharGenericos(q).catch(() => []); if (k !== nDl || $('#addNome').value.trim() !== q) return; mostrarSug(c.concat(g.filter(x => !c.some(y => y.codigo === x.codigo)))); }, 250);
 });
 $('#sugAdd').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const p = sugAdd[+b.dataset.i]; if (!p) return; addItem(nomeProd(p), p.codigo, 1); limparCampo('#addNome'); mostrarSug([]); $('#addNome').focus(); });
 $('#addNome').addEventListener('keydown', e => { if (e.key === 'Escape') mostrarSug([]); else if (e.key === 'ArrowDown' && sugAdd.length) { e.preventDefault(); $('#sugAdd button').focus(); } });
 $('#sugAdd').addEventListener('keydown', e => { const b = e.target.closest('button'); if (!b) return; if (e.key === 'ArrowDown' && b.nextElementSibling) { e.preventDefault(); b.nextElementSibling.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || $('#addNome')).focus(); } else if (e.key === 'Escape') { mostrarSug([]); $('#addNome').focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('#sugAdd') && e.target.id !== 'addNome') mostrarSug([]); });
-$('#listaProd').addEventListener('click', async e => { const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
+$('#listaProd').addEventListener('click', async e => { if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; } const gb = e.target.closest('[data-gen]'), q = $('#busca').value.trim(); if (gb) { const g = (S.busca || []).find(x => x.codigo === gb.dataset.gen); if (g) { S.prod.set(g.codigo, S.prod.get(g.codigo) || Object.assign({id: g.codigo}, g)); await addItem(nomeProd(g), g.codigo, 1); renderProdutos(); } return; } if (e.target.closest('[data-gentxt]')) { await addItem(S.buscaNome || q, S.buscaNome ? q : null, 1); return; } if (e.target.closest('[data-genpreco]')) { abrirPreco(); if (!$('#shPreco').hidden) { $('#prBusca').value = q; $('#prBusca').dispatchEvent(new Event('input')); } return; } const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
 
 // produto de marca sem preço por perto: mostra o preço do item genérico equivalente (mesmo tipo e mesma embalagem).
 // [código do genérico, o nome precisa ter, o nome não pode ter]
@@ -1041,6 +1104,8 @@ function alertaHtml(p){
   return '<details id="dAlerta"><summary>' + (a ? 'Alerta: avisar abaixo de ' + esc(brl(a.alvo)) : 'Avisar quando baixar de preço') + '&nbsp;<span class="badge">Plus</span></summary><div class="f2" style="margin-top:8px"><input id="alVal" inputmode="decimal" placeholder="Preço alvo, ex.: 19,90" aria-label="Preço alvo"><button type="button" id="bAlerta">Salvar alerta</button></div>' + (a ? '<button type="button" class="link" id="bAlertaDel">Remover alerta</button>' : '') + '</details>';
 }
 async function salvarPreco(codigo, mercadoId, preco, fonte){
+  const daLista = ['usuario', 'nota'].includes(fonte) && precoLista(codigo, mercadoId);
+  if (daLista) { toast('Esta loja é parceira e informa o próprio preço: ' + brl(daLista.preco) + '.'); return false; }
   const ref = S.db.doc('precos/' + segId(codigo) + '__' + mercadoId);
   const ant = await ref.get(); const a = ant.exists ? ant.data() : null;
   if (['usuario', 'nota'].includes(fonte) && protegido(a)) { toast('Esta loja é parceira e informa o próprio preço: ' + brl(a.preco) + '.'); return false; }
@@ -1052,13 +1117,13 @@ async function salvarPreco(codigo, mercadoId, preco, fonte){
 function renderMercados(){
   const ms = mercVis().sort((a,b) => dist(a) - dist(b)); // ordem neutra: só a distância
   const tipo = {mercado:'Supermercado', atacarejo:'Atacarejo', atacado:'Atacado'};
-  const nPre = {}; for (const p of S.preco.values()) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1;
+  const nPre = {}; for (const p of S.preco.values()) if (!precoLista(p.codigo, p.mercadoId)) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1; for (const [m, c] of S.cat) if (ehLojaPro(m)) nPre[m] = (nPre[m] || 0) + Object.keys(c.itens).length;
   $('#listaMerc').innerHTML = !S.loc ? '<div class="empty">Informe sua localização para ver os mercados a até 30 km.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>' :
-    ms.length ? ms.map(m => { const pat = S.patro.get(m.id)?.ativo;
+    ms.length ? ms.map(m => { const pat = ehLojaPro(m.id);
       return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' +
-        '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + (S.canEdit ? '<button type="button" class="link" data-pat="' + esc(m.id) + '">' + (pat ? 'Tirar Loja Pro' : 'Ativar Loja Pro') + '</button>' + (pat ? '<button type="button" class="link" data-oferta="' + esc(m.id) + '">Criar oferta</button>' : '') : '') + '</div></div>'; }).join('') :
+        '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + '</div></div>'; }).join('') :
     '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
-  $('#admBox').hidden = !S.canEdit;
+  $('#admBox').hidden = true; // a gestão das lojas parceiras fica em adm.html
 }
 function modoMerc(m, nota){
   S.notaPendente = nota || null; const mn = $('#mNota'); mn.hidden = !nota;
@@ -1214,15 +1279,34 @@ function localizarPreco(o){
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 10000});
 }
 
+// ===== publicidade por região: sem preço, sempre rotulada; a escolha é feita no aparelho, a localização não é enviada =====
+const SORTE = Math.floor(Math.random() * 1e6); S.anun = []; const imgAn = new Map();
+const hoje0 = () => { try { const v = JSON.parse(localStorage.getItem('lc-an') || '{}'); return v.d === hoje() ? v : {d: hoje(), v: [], c: []}; } catch (e) { return {d: hoje(), v: [], c: []}; } };
+function contarAn(a, k){
+  const m = hoje0(); if (m[k].includes(a.id) || !auth || !auth.currentUser) return; m[k].push(a.id); try { localStorage.setItem('lc-an', JSON.stringify(m)); } catch (e) {}
+  const mais = firebase.firestore.FieldValue.increment; S.db.doc('anuncios_dia/' + a.id + '__' + hoje()).set({anuncio: a.id, dono: a.dono, dia: hoje(), v: mais(k === 'v' ? 1 : 0), c: mais(k === 'c' ? 1 : 0)}, {merge: true}).catch(() => {});
+}
+function renderAnuncios(){
+  const h = hoje(), l = !S.loc ? [] : S.anun.filter(a => a.inicio <= h && a.fim >= h && km(S.loc, a) <= a.raio).sort((a, b) => a.id.localeCompare(b.id));
+  ['#anLista', '#anMerc'].forEach((s, i) => {
+    const el = $(s), a = i && l.length < 2 ? null : l[(SORTE + i) % (l.length || 1)]; el.hidden = !a; if (!a) { el.innerHTML = ''; el.dataset.a = ''; return; }
+    if (a.temImg && !imgAn.has(a.id)) { imgAn.set(a.id, ''); S.db.doc('anuncios_img/' + a.id).get().then(d => { if (d.exists) { imgAn.set(a.id, d.data().d); el.dataset.a = ''; renderAnuncios(); } }).catch(() => {}); }
+    if (el.dataset.a !== a.id) { const im = imgAn.get(a.id), seg = /^https:\/\//.test(a.link || ''); el.dataset.a = a.id;
+      el.innerHTML = '<div class="anu' + (im ? '' : ' sem') + '">' + (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><div class="muted">Publicidade · ' + esc(a.anunciante) + '</div><div class="nm">' + esc(a.titulo) + '</div>' + (a.texto ? '<div class="muted">' + esc(a.texto) + '</div>' : '') + (seg ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer sponsored" data-an="' + esc(a.id) + '">Saber mais</a>' : '') + '</div></div>'; }
+    if (el.offsetParent) contarAn(a, 'v');
+  });
+}
+document.addEventListener('click', e => { const x = e.target.closest('[data-an]'); if (x) { const a = S.anun.find(y => y.id === x.dataset.an); if (a) contarAn(a, 'c'); } if (e.target.closest('nav.tabs')) setTimeout(renderAnuncios, 50); });
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
 function renderOfertas(){
   const el = $('#cxOfertas'), h = hoje();
   const os = [...S.ofertas.values()].filter(o => o.ate >= h && ehLojaPro(o.mercadoId) && noRaio(S.merc.get(o.mercadoId)));
+  { const g = new Map(); os.forEach(o => { if (!g.has(o.mercadoId)) g.set(o.mercadoId, []); g.get(o.mercadoId).push(o); }); const gira = l => l.length ? l.slice(SORTE % l.length).concat(l.slice(0, SORTE % l.length)) : l, f = gira([...g.keys()].sort()).map(k => gira(g.get(k).sort((a, b) => a.codigo.localeCompare(b.codigo)))); os.length = 0; for (let i = 0; f.some(l => l[i]); i++) f.forEach(l => { if (l[i]) os.push(l[i]); }); }
   if (!S.loc || !os.length) { el.hidden = true; return; }
   const naLista = new Set([...S.itens.values()].map(it => it.codigo).filter(Boolean));
-  os.sort((a,b) => (naLista.has(b.codigo) - naLista.has(a.codigo)) || (dist(S.merc.get(a.mercadoId)) - dist(S.merc.get(b.mercadoId))));
+  os.sort((a,b) => naLista.has(b.codigo) - naLista.has(a.codigo));
   el.hidden = false;
-  el.innerHTML = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Ofertas perto de você</h2><span class="pat">Patrocinado</span></div>' + os.slice(0, 4).map(o => {
+  el.innerHTML = '<div class="hd" style="margin-bottom:4px"><h2 style="font-size:19px">Ofertas perto de você</h2><span class="pat">Patrocinado</span></div>' + os.slice(0, 6).map(o => { const pl = precoLista(o.codigo, o.mercadoId); if (pl) o = Object.assign({}, o, {preco: pl.preco});
     const m = S.merc.get(o.mercadoId), p = S.prod.get(segId(o.codigo)), tem = naLista.has(o.codigo);
     return '<div class="oferta"><div><div class="nm">' + esc(p ? nomeProd(p) : o.nome || o.codigo) + (tem ? ' <span class="badge">na sua lista</span>' : '') + '</div><div class="muted">' + esc(brl(o.preco)) + ' · ' + esc(m.nome) + ' · <span class="dist">' + esc(fmtKm(dist(m))) + '</span>' + (o.titulo ? ' · ' + esc(o.titulo) : '') + ' · até ' + esc(String(o.ate).split('-').reverse().slice(0, 2).join('/')) + '</div></div>' + (tem ? '' : '<button type="button" class="link" data-of="' + esc(o.codigo) + '">Adicionar</button>') + '</div>';
   }).join('');
@@ -1260,7 +1344,7 @@ function renderMais(){
   const pn = $('#cxPainel'); pn.hidden = !S.canEdit; if (!S.canEdit) return;
   const ps = [...S.preco.values()], novos = ps.filter(x => diasDe(x.data) <= 7).length, sem = somaDias(-7);
   const lst7 = S.eventos.filter(e => e.tipo === 'lista_concluida' && e.dia >= sem).length, pro = [...S.patro.values()].filter(x => x.ativo).length;
-  pn.innerHTML = '<div class="hd"><h2>Painel do piloto</h2><span class="muted">só editores</span></div><div class="kpi">' +
+  pn.innerHTML = '<div class="hd"><h2>Painel do piloto</h2><a href="adm.html" style="color:var(--acc);font-weight:600">Abrir a página de Adm</a></div><div class="kpi">' +
     '<div><b>' + esc(lst7) + '</b><span class="muted">listas concluídas em 7 dias</span></div>' +
     '<div><b>' + esc(ps.length ? Math.round(100 * novos / ps.length) : 0) + '%</b><span class="muted">preços por perto com até 7 dias</span></div>' +
     '<div><b>' + esc(pro) + '</b><span class="muted">lojas Pro ativas</span></div>' +
@@ -1548,7 +1632,7 @@ function renderPrSel(){
 function infoPreco(){
   const el = $('#prInfo'); el.classList.remove('alerta'); prConfirma = false;
   if (!prSel) { el.textContent = ''; return; }
-  const atual = S.preco.get(segId(prSel.codigo) + '__' + $('#prMerc2').value), md = mediana(precosDe(prSel.codigo));
+  const atual = precoEm(prSel.codigo, $('#prMerc2').value), md = mediana(precosDe(prSel.codigo));
   el.textContent = atual ? 'Preço atual aqui: ' + brl(atual.preco) + ' (' + String(atual.data).split('-').reverse().join('/') + ').' : md != null ? 'Ainda sem preço neste mercado. Por perto costuma custar ' + brl(md) + '.' : 'Ainda sem preço por perto. O seu será o primeiro.';
 }
 $('#prSel').addEventListener('click', e => { if (e.target.id === 'bPrTrocar') { prSel = null; renderPrSel(); $('#prBusca').focus(); } });
@@ -1776,6 +1860,7 @@ function assinarMercados(){
 }
 // preços: só dos mercados a até 30 km e dos últimos 90 dias (filtro no banco)
 function atualizarPrecos(){
+  carregarListas();
   const ids = mercVis().map(m => m.id).sort(), k = ids.join(',');
   if (k === chavePrecos) return;
   chavePrecos = k; subPrecos.forEach(u => u()); subPrecos = []; S.preco.clear();
@@ -1792,7 +1877,7 @@ function atualizarPrecos(){
 }
 // produtos: só os que aparecem nos preços por perto, buscados pelo código
 async function carregarProdutos(cods){
-  const falta = cods.filter(c => !S.prod.has(segId(c)) && !pedidos.has(c)); if (!falta.length || !S.db) return;
+  const falta = cods.filter(c => (!S.prod.has(segId(c)) || S.prod.get(segId(c)).parcial) && !pedidos.has(c)); if (!falta.length || !S.db) return;
   falta.forEach(c => pedidos.add(c));
   for (let i = 0; i < falta.length; i += 30) {
     try { const snap = await S.db.collection('produtos').where('codigo', 'in', falta.slice(i, i + 30)).get(); for (const d of snap.docs) S.prod.set(d.id, Object.assign({id: d.id}, d.data())); }
@@ -1835,7 +1920,7 @@ async function buscarExterno(cod){
   return achou;
 }
 async function carregarProduto(cod){
-  const id = segId(cod); if (S.prod.has(id)) return S.prod.get(id);
+  const id = segId(cod); if (S.prod.has(id) && !S.prod.get(id).parcial) return S.prod.get(id);
   try { const d = await S.db.doc('produtos/' + id).get(); if (d.exists) { const v = Object.assign({id: d.id}, d.data()); S.prod.set(id, v); return v; } } catch (e) {}
   return null;
 }
@@ -1874,7 +1959,8 @@ async function aoMudarConta(u){
   const db = firebase.firestore();
   try { await db.enablePersistence({synchronizeTabs: true}); } catch (e) {}
   S.db = db; auth = firebase.auth();
-  db.collection('patrocinio').where('ativo', '==', true).limit(500).onSnapshot(snap => { S.patro.clear(); for (const d of snap.docs) S.patro.set(d.id, d.data()); render(); }, () => {});
+  db.collection('patrocinio').where('ativo', '==', true).limit(500).onSnapshot(snap => { S.patro.clear(); for (const d of snap.docs) S.patro.set(d.id, d.data()); carregarListas(); render(); }, () => {});
+  db.collection('anuncios').where('status', '==', 'aprovado').limit(200).onSnapshot(snap => { S.anun = snap.docs.map(d => Object.assign({id: d.id}, d.data())); imgAn.clear(); ['#anLista', '#anMerc'].forEach(s => $(s).dataset.a = ''); renderAnuncios(); }, () => {});
   db.collection('ofertas').where('ate', '>=', hoje()).limit(300).onSnapshot(snap => { S.ofertas.clear(); for (const d of snap.docs) S.ofertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.ofertas.values()].map(o => o.codigo)); render(); }, () => {});
   assinarMercados();
   auth.onAuthStateChanged(aoMudarConta);
@@ -2058,7 +2144,7 @@ async function importarOff(){
     const lista = await rq.json();
     // o que as pessoas cadastraram ou corrigiram vale mais que o catálogo: não é sobrescrito
     const manter = new Set();
-    for (const q of [S.db.collection('produtos').where('origem', 'in', ['usuario', 'nota', 'catalogo']), S.db.collection('produtos').where('corrigido', '>', '')]) for (const d of (await q.get()).docs) manter.add(d.id);
+    for (const q of [S.db.collection('produtos').where('origem', 'in', ['usuario', 'nota', 'catalogo', 'loja']), S.db.collection('produtos').where('corrigido', '>', '')]) for (const d of (await q.get()).docs) manter.add(d.id);
     let i = g.feitos || 0, hojeN = g.dia === hoje() ? (g.hoje || 0) : 0;
     // na primeira parte, atualiza também os termos de busca dos produtos que já estavam na base
     if (!i) {

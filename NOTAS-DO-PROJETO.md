@@ -27,6 +27,20 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - Super Veneza: o encarte lido em 29/12 vale só para as lojas EQNO 1/3 e 11/13 do Setor O, que não estão na base.
 - Formato: `{"tipo":"precos-prezzino","data":"...","regiao":"DF","precos":[{"codigo","mercadoId","preco","data","ate","marca","origem"}]}`. Códigos e lojas são os do `seed.json`.
 
+## Páginas de Adm, lojas e anunciantes (29/12/2026)
+- Arquivos: adm, loja e anuncie (.html e .js), mais painel.js, painel.css, lista.js e demo.js.
+- Decisões: linhas certas da lista são publicadas na hora e as duvidosas voltam para a loja; Pro tem 5 destaques e Rede tem 10 por loja; o anunciante cria e a equipe aprova; podem anunciar supermercados, marcas e outros negócios da região.
+- Exigem as regras novas de `firestore.rules`. Testadas em simulação (39 verificações novas, além das anteriores), não no emulador oficial.
+- Ainda não existem: cobrança dentro do app, relatório de buscas por região e aviso por e-mail quando chega anúncio para aprovar.
+
+## Busca de preços (29/12/2026)
+- A busca mostra só produtos com preço dentro da distância escolhida na Localização. Sem preço na área, oferece o genérico (`genericos.json`, gerado do `seed.json`) para adicionar à lista.
+- As sugestões ao montar a lista seguem a mesma ordem: com preço por perto e, depois, genéricos.
+
 ## Pendências
 - Os preços iniciais são de Anápolis e da média de São Paulo. Pelo limite de 90 dias, os últimos somem depois de 01/02/2027.
-- Para gravar os preços do dia no Firebase sem toque manual, instale o script da pasta Prezzino › automacao-firebase (instruções no início de `Codigo.gs`). Ele roda na conta Google do dono do projeto e não usa chave. Foi testado em simulação, ainda não no Firebase real.
+
+## Automação dos preços (ligada em 29/12/2026)
+- O script `Codigo.gs` (pasta automacao-firebase) roda no Google Apps Script da conta prezzinolista@gmail.com, dona do projeto prezzino-57e18 no Firebase, todo dia por volta das 9h e das 13h.
+- A pasta precos-diarios é da conta egmarrocha@gmail.com e está compartilhada com a prezzinolista. Sem esse compartilhamento, o script para.
+- Para ver erros: script.google.com › Execuções. Para parar: executar a função `desinstalar`.

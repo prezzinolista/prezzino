@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Prezzino para lojas</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo"><div><h1>Prezzino <small id="planoNome">para lojas</small></h1><span id="quem" style="font-size:14px"></span><button type="button" id="bSair" hidden>Sair</button></div></header>
+<nav class="abas" id="abas" hidden></nav>
+<main>
+  <div id="entrada"></div>
+  <section id="v-inicio" hidden style="display:grid;gap:16px"></section>
+  <section id="v-precos" hidden style="display:grid;gap:16px">
+    <div class="cx"><h2>Enviar lista de preços</h2>
+      <div class="cx" id="pLojas" hidden style="padding:14px"></div>
+      <label class="solta" id="solta"><b>Escolha o arquivo ou arraste para cá</b><span class="mut">Excel (.xlsx) ou CSV, com código de barras, nome e preço</span><input type="file" id="arq" accept=".xlsx,.csv,.txt" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label>
+      <button type="button" class="link" id="bModelo" style="justify-self:start">Baixar planilha modelo</button>
+    </div>
+    <div class="cx" id="pCol" hidden></div>
+    <div class="cx" id="pRes" hidden></div>
+    <div class="cx" id="pAtual"></div>
+  </section>
+  <section id="v-destaques" hidden style="display:grid;gap:16px"></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script src="demo.js"></script><script src="painel.js"></script><script src="lista.js"></script><script src="loja.js"></script>
+</body>
+</html>

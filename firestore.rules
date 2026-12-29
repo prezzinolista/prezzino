@@ -29,6 +29,40 @@ service cloud.firestore {
         && timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) >= request.time - duration.value(8, 'd');
     }
 
+    // ----- assinantes (Loja Pro e Rede) -----
+    // o cadastro fica em /assinantes/{e-mail em minúsculas}; só a equipe grava
+    function emDia(d) {
+      return !('ate' in d) || d.ate == '' || timestamp.date(int(d.ate.split('-')[0]), int(d.ate.split('-')[1]), int(d.ate.split('-')[2])) + duration.value(27, 'h') >= request.time;
+    }
+    function assinatura() {
+      let e = request.auth.token.email.lower();
+      return get(/databases/$(database)/documents/assinantes/$(e)).data;
+    }
+    function lojaDe(m) {
+      let a = assinatura();
+      return identificado() && a.ativo == true && m in a.lojas && emDia(a);
+    }
+    match /assinantes/{email} {
+      allow get: if admin() || (identificado() && request.auth.token.email.lower() == email);
+      allow list, create, update, delete: if admin();
+    }
+
+    // ----- lista de preços da loja, em blocos (um registro por bloco, não por produto) -----
+    match /catalogos/{m} {
+      allow read: if true;
+      allow create, update: if admin() || (lojaDe(m)
+        && novo().keys().hasOnly(['versao', 'data', 'partes', 'total', 'por'])
+        && novo().versao is int && novo().partes is int && novo().partes >= 0 && novo().partes <= 40
+        && novo().total is int && novo().por == request.auth.uid);
+      allow delete: if admin() || lojaDe(m);
+      match /partes/{n} {
+        allow read: if true;
+        allow create, update: if admin() || (lojaDe(m) && n.matches('^[0-9]{1,2}$')
+          && novo().keys().hasOnly(['v', 'j']) && novo().v is int && novo().j is string && novo().j.size() <= 200000);
+        allow delete: if admin() || lojaDe(m);
+      }
+    }
+
     // ----- produtos -----
     function produtoValido() {
       return texto(novo().codigo, 150) && texto(novo().nome, 160)
@@ -37,7 +71,7 @@ service cloud.firestore {
     match /produtos/{id} {
       allow read: if true;
       allow create: if admin() || (identificado() && assinado() && produtoValido()
-        && novo().origem in ['usuario', 'nota']
+        && novo().origem in ['usuario', 'nota', 'loja']
         && novo().por == request.auth.uid
         && novo().keys().hasOnly(['codigo', 'nome', 'marca', 'qtd', 'un', 'busca', 'buscaMarca', 'termos', 'criado', 'por',
           'origem', 'sugeridoPor', 'editadoPor', 'editadoNome', 'editadoEm']));
@@ -82,7 +116,8 @@ service cloud.firestore {
     // preço dado pela própria loja, com plano Loja Pro ativo, nos últimos 90 dias: cliente não troca
     function lojaPro(m) {
       return exists(/databases/$(database)/documents/patrocinio/$(m))
-        && get(/databases/$(database)/documents/patrocinio/$(m)).data.ativo == true;
+        && get(/databases/$(database)/documents/patrocinio/$(m)).data.ativo == true
+        && emDia(get(/databases/$(database)/documents/patrocinio/$(m)).data);
     }
     function daLojaPro() {
       return resource.data.fonte in ['loja', 'patrocinador'] && resource.data.data is string
@@ -129,7 +164,68 @@ service cloud.firestore {
 
     // ----- parceiros -----
     match /patrocinio/{id} { allow read: if true; allow write: if admin(); }
-    match /ofertas/{id}    { allow read: if true; allow write: if admin(); }
+    // produtos em destaque: a loja usa vagas numeradas, 5 no Pro e 10 na Rede
+    function destaqueValido(id) {
+      let vagas = assinatura().plano == 'rede' ? 10 : 5;
+      return novo().slot is int && novo().slot >= 1 && novo().slot <= vagas
+        && id == novo().mercadoId + '__d' + string(novo().slot)
+        && novo().keys().hasOnly(['codigo', 'nome', 'mercadoId', 'preco', 'ate', 'titulo', 'criado', 'slot'])
+        && texto(novo().codigo, 150) && texto(novo().nome, 160) && textoOuVazio(novo().titulo, 40)
+        && novo().preco is number && novo().preco > 0 && novo().preco < 100000
+        && novo().ate is string && novo().ate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    match /ofertas/{id} {
+      allow read: if true;
+      allow create, update: if admin() || (lojaDe(novo().mercadoId) && destaqueValido(id));
+      allow delete: if admin() || lojaDe(resource.data.mercadoId);
+    }
+
+    // ----- publicidade: o anunciante cria, a equipe aprova; qualquer mudança volta para aprovação -----
+    function anuncioValido() {
+      return novo().keys().hasOnly(['dono', 'tipo', 'anunciante', 'titulo', 'texto', 'link', 'temImg', 'lugar', 'lat', 'lng', 'raio', 'inicio', 'fim', 'status', 'motivo', 'criado', 'mudado'])
+        && novo().dono == request.auth.uid && novo().status == 'pendente' && novo().motivo == ''
+        && novo().tipo in ['mercado', 'marca', 'negocio']
+        && texto(novo().anunciante, 60) && texto(novo().titulo, 40) && textoOuVazio(novo().texto, 90)
+        && textoOuVazio(novo().link, 300) && (novo().link == '' || novo().link.matches('^https://.*'))
+        && novo().lat is number && novo().lng is number && novo().raio is number && novo().raio >= 1 && novo().raio <= 50
+        && novo().inicio is string && novo().fim is string && novo().fim >= novo().inicio;
+    }
+    match /anuncios/{id} {
+      allow read: if admin() || resource.data.status == 'aprovado' || (request.auth != null && resource.data.dono == request.auth.uid);
+      allow create: if admin() || (identificado() && anuncioValido());
+      // o dono edita (e volta a pendente) ou só pausa
+      allow update: if admin() || (identificado() && resource.data.dono == request.auth.uid
+        && (anuncioValido() || (mudou().hasOnly(['status', 'mudado']) && novo().status == 'pausado' && resource.data.status == 'aprovado')));
+      allow delete: if admin() || (identificado() && resource.data.dono == request.auth.uid);
+    }
+    function doAnuncio(id) { return get(/databases/$(database)/documents/anuncios/$(id)).data; }
+    match /anuncios_img/{id} {
+      allow get: if admin() || doAnuncio(id).status == 'aprovado' || (request.auth != null && doAnuncio(id).dono == request.auth.uid);
+      // a imagem só muda enquanto o anúncio espera aprovação
+      allow create, update: if admin() || (identificado() && doAnuncio(id).dono == request.auth.uid && doAnuncio(id).status == 'pendente'
+        && novo().keys().hasOnly(['d']) && novo().d is string && novo().d.size() <= 160000 && novo().d.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]*$'));
+      allow delete: if admin() || (identificado() && doAnuncio(id).dono == request.auth.uid);
+    }
+    // contagem por anúncio e dia: cada aparelho soma no máximo 1 por vez; sem nome, conta ou localização
+    match /anuncios_dia/{id} {
+      allow read: if admin() || (request.auth != null && resource.data.dono == request.auth.uid);
+      allow create: if request.auth != null && novo().keys().hasOnly(['anuncio', 'dono', 'dia', 'v', 'c'])
+        && dataRecente(novo().dia) && id == novo().anuncio + '__' + novo().dia
+        && novo().v in [0, 1] && novo().c in [0, 1]
+        && doAnuncio(novo().anuncio).status == 'aprovado' && doAnuncio(novo().anuncio).dono == novo().dono;
+      allow update: if request.auth != null && mudou().hasOnly(['v', 'c'])
+        && (novo().v - resource.data.v) in [0, 1] && (novo().c - resource.data.c) in [0, 1];
+      allow delete: if admin();
+    }
+    match /anunciantes/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list, delete: if admin();
+      allow create, update: if admin() || (identificado() && request.auth.uid == uid
+        && novo().keys().hasOnly(['nome', 'contato', 'documento', 'email', 'criado'])
+        && texto(novo().nome, 80) && texto(novo().contato, 80) && textoOuVazio(novo().documento, 20) && textoOuVazio(novo().email, 120));
+    }
+    // valores combinados e pagamentos: só a equipe
+    match /financeiro/{id} { allow read, write: if admin(); }
     match /interesse/{uid} {
       allow read: if admin() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if logado() && request.auth.uid == uid

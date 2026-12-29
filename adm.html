@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Prezzino Adm</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo"><div><h1>Prezzino <small>administração</small></h1><span id="quem" style="font-size:14px"></span><button type="button" id="bSair" hidden>Sair</button></div></header>
+<nav class="abas" id="abas" hidden></nav>
+<main>
+  <div id="entrada"></div>
+  <section id="v-hoje" hidden style="display:grid;gap:16px"></section>
+  <section id="v-assinantes" hidden style="display:grid;gap:16px"></section>
+  <section id="v-publicidade" hidden style="display:grid;gap:16px"></section>
+  <section id="v-lojas" hidden style="display:grid;gap:16px"></section>
+  <section id="v-produtos" hidden style="display:grid;gap:16px"></section>
+  <section id="v-correcoes" hidden style="display:grid;gap:16px"></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script src="demo.js"></script><script src="painel.js"></script><script src="adm.js"></script>
+</body>
+</html>

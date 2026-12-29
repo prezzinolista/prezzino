@@ -87,6 +87,24 @@ O que as pessoas cadastraram ou corrigiram não é sobrescrito.
 
 O preço de encarte some sozinho no fim da validade, e volta o último preço que ainda sirva. A carga não troca preço de loja com plano Loja Pro nem preço do mesmo dia informado por cliente.
 
+## Páginas de gestão
+
+| Página | Para quem | Demonstração |
+|---|---|---|
+| `adm.html` | Equipe (quem está na coleção `admins`) | `adm.html?demo` |
+| `loja.html` | Assinantes Loja Pro e Rede | `loja.html?demo=pro` e `loja.html?demo=rede` |
+| `anuncie.html` | Quem compra publicidade | `anuncie.html?demo` |
+
+A demonstração usa dados inventados e não grava nada.
+
+**Novo assinante:** em `adm.html`, abra **Assinantes › Nova assinatura**, informe o e-mail, o plano, a validade e as lojas. O assinante entra em `loja.html` com esse e-mail, por Google ou criando uma senha.
+
+**Lista de preços:** o assinante envia Excel (.xlsx) ou CSV. Linhas certas são publicadas; linhas com problema voltam para ele corrigir. A lista fica em `catalogos`, em blocos, para não estourar o limite do Firebase.
+
+**Destaques:** 5 por loja no Pro, 10 por loja na Rede. Aparecem em "Patrocinado", com o preço real da lista.
+
+**Publicidade:** o anunciante cria em `anuncie.html`, a equipe aprova e anota o valor em `adm.html`. Aparece com o rótulo "Publicidade", só para quem está na área escolhida. O pagamento é combinado por fora.
+
 ## Quem manda no preço
 
 - Loja com plano **Loja Pro** ativo: vale o preço que ela informou nos últimos 90 dias. Cliente não troca.
