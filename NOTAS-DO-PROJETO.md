@@ -51,3 +51,4 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - A pasta precos-diarios é da conta egmarrocha@gmail.com e está compartilhada com a prezzinolista. Sem esse compartilhamento, o script para.
 - Para ver erros: script.google.com › Execuções. Para parar: executar a função `desinstalar`.
 - Criar anúncio: a lista de produtos da loja aparece sem precisar digitar; listas antigas, sem nome gravado, buscam o nome no catálogo. "Minha localização" usa um ponto arredondado para cerca de 1 km.
+- Revezamento dos anúncios (build8): 5 segundos cada, só com o anúncio à vista; pausa ao tocar, com janela aberta ou no botão Pausar. Cada anúncio visto grava uma vez por dia por aparelho: acompanhar o limite de 20 mil gravações por dia do plano gratuito.

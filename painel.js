@@ -10,6 +10,8 @@ const dBR = d => d ? String(d).split('-').reverse().join('/') : '';
 const diasDe = d => Math.floor((Date.parse(hoje()) - Date.parse(d || '1970-01-01')) / 864e5);
 const quando = d => { const n = diasDe(d); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias'; };
 const segId = s => String(s).trim().replace(/[^A-Za-z0-9_\-.~:@+]/g, '-').slice(0, 150) || 'x';
+// trecho do anúncio que parece preço ou desconto; medidas como "1,25 L" não contam
+const falaPreco = t => { const m = /r\$\s*\d*(?:[.,]\d+)*|(?!100\s*%)\b\d+(?:,\d+)?\s*(?:%|reais\b)(?:\s*off\b)?|\bdescontos?\b|\b\d+,\d{2}\b(?!\s*(?:l|ml|lt|litros?|kg|g|gr|gramas?|mg|m|cm|mm|metros?|un|v|w)\b)/i.exec(String(t || '')); return m ? m[0].trim() : ''; };
 const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const termosBusca = (nome, marca) => [...new Set((norm(nome) + ' ' + norm(marca)).split(/[^a-z0-9]+/).filter(w => w.length >= 3 || /^\d+$/.test(w)))].slice(0, 20);
 const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca), termos: termosBusca(nome, marca)});

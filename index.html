@@ -176,7 +176,7 @@ ul.items{list-style:none;margin:0;padding:0}
   <div class="card sec">
     <div class="hd"><h2>Privacidade e anúncios</h2></div>
     <p style="margin-top:0"><b>O ranking não é pago.</b> O menor preço, a loja mais barata e a estimativa da compra nunca são vendidos. Lojas destacam produtos no espaço “Patrocinado”, sempre com o preço real da lista delas. Lojas, marcas e outros negócios também compram espaço marcado como “Publicidade”, sem preço.</p>
-    <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio foi visto e tocado por dia.</p>
+    <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio foi visto e tocado por dia. Se houver mais de um, eles se revezam a cada 5 segundos, e você pode pausar.</p>
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
     <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas.</p>
@@ -300,7 +300,7 @@ body.loja .nm{font-size:19px}
 body.loja .item input[type=checkbox]{width:34px;height:34px}
 body.loja #cxOfertas,body.loja #cxAlertas,body.loja #anLista{display:none!important}
 #listaProd .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}#listaProd .linha .link{flex:none}.oferta .pof{color:var(--ink);font-size:17px}.avisoG{margin-top:10px;background:var(--creme);border-radius:16px;padding:12px 16px}
-.anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anu.sem{grid-template-columns:1fr}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
+.anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anuT{display:grid;align-items:center}.anuT>.anu{grid-area:1/1;min-width:0}.anuT>.prox{visibility:hidden}.anuT>.on{animation:anuE .35s ease}@keyframes anuE{from{opacity:0}}.anuP{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink2);font-size:14px}.anuP[hidden]{display:none}.anuP .link{min-height:40px;padding:0}.anu.sem{grid-template-columns:1fr}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
 a.mapa{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
 a.mapa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a.mapa .pin{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--acc2);color:var(--acc)}
@@ -1290,18 +1290,39 @@ function contarAn(a, k){
   const m = hoje0(); if (m[k].includes(a.id) || !auth || !auth.currentUser) return; m[k].push(a.id); try { localStorage.setItem('lc-an', JSON.stringify(m)); } catch (e) {}
   const mais = firebase.firestore.FieldValue.increment; S.db.doc('anuncios_dia/' + a.id + '__' + hoje()).set({anuncio: a.id, dono: a.dono, dia: hoje(), v: mais(k === 'v' ? 1 : 0), c: mais(k === 'c' ? 1 : 0)}, {merge: true}).catch(() => {});
 }
+const TEMPO_AN = 5000; let giroAn = 0, andouAn = 0, pausaAn = 0, paradoAn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anuncios = () => { const h = hoje(); return !S.loc ? [] : S.anun.filter(a => a.inicio <= h && a.fim >= h && km(S.loc, a) <= a.raio).sort((a, b) => a.id.localeCompare(b.id)); };
+const anuncioDe = (l, i) => l[(SORTE + giroAn + i) % l.length];
+function htmlAnuncio(a, cl){
+  if (a.temImg && !imgAn.has(a.id)) { imgAn.set(a.id, ''); S.db.doc('anuncios_img/' + a.id).get().then(d => { if (d.exists) { imgAn.set(a.id, d.data().d); renderAnuncios(); } }).catch(() => {}); }
+  const pr = a.produto && S.merc.has(a.mercadoId) && precoLista(a.produto, a.mercadoId), pc = pr && S.prod.get(segId(a.produto));
+  if (pr && !pc && !pedAn.has(a.id)) { pedAn.add(a.id); carregarProduto(a.produto).then(renderAnuncios); }
+  const im = imgAn.get(a.id) || (pc && fotoProd(pc)) || '', seg = /^https:\/\//.test(a.link || '');
+  return '<div class="anu ' + cl + (im ? '' : ' sem') + '">' + (im ? '<img src="' + esc(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sem\');this.remove()">' : '') + '<div><div class="muted">Publicidade · ' + esc(a.anunciante) + '</div><div class="nm">' + esc(a.titulo) + '</div>' + (a.texto ? '<div class="muted">' + esc(a.texto) + '</div>' : '') + (pr ? '<button type="button" class="link" style="padding:0;margin-right:14px" data-anp="' + esc(a.id) + '">Ver produto e preço</button>' : '') + (seg ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer sponsored" data-an="' + esc(a.id) + '">Saber mais</a>' : '') + '</div></div>';
+}
+const htmlAn = new WeakMap();
 function renderAnuncios(){
-  const h = hoje(), l = !S.loc ? [] : S.anun.filter(a => a.inicio <= h && a.fim >= h && km(S.loc, a) <= a.raio).sort((a, b) => a.id.localeCompare(b.id));
+  const l = anuncios(), n = l.length;
   ['#anLista', '#anMerc'].forEach((s, i) => {
-    const el = $(s), a = i && l.length < 2 ? null : l[(SORTE + i) % (l.length || 1)]; el.hidden = !a; if (!a) { el.innerHTML = ''; el.dataset.a = ''; return; }
-    if (a.temImg && !imgAn.has(a.id)) { imgAn.set(a.id, ''); S.db.doc('anuncios_img/' + a.id).get().then(d => { if (d.exists) { imgAn.set(a.id, d.data().d); el.dataset.a = ''; renderAnuncios(); } }).catch(() => {}); }
-    const pr = a.produto && S.merc.has(a.mercadoId) && precoLista(a.produto, a.mercadoId), pc = pr && S.prod.get(segId(a.produto)), marca = a.id + (pr ? '+' : '') + (pc ? '*' : '');
-    if (pr && !pc && !pedAn.has(a.id)) { pedAn.add(a.id); carregarProduto(a.produto).then(renderAnuncios); }
-    if (el.dataset.a !== marca) { const im = imgAn.get(a.id) || (pc && fotoProd(pc)) || '', seg = /^https:\/\//.test(a.link || ''); el.dataset.a = marca;
-      el.innerHTML = '<div class="anu' + (im ? '' : ' sem') + '">' + (im ? '<img src="' + esc(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sem\');this.remove()">' : '') + '<div><div class="muted">Publicidade · ' + esc(a.anunciante) + '</div><div class="nm">' + esc(a.titulo) + '</div>' + (a.texto ? '<div class="muted">' + esc(a.texto) + '</div>' : '') + (pr ? '<button type="button" class="link" style="padding:0;margin-right:14px" data-anp="' + esc(a.id) + '">Ver produto e preço</button>' : '') + (seg ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer sponsored" data-an="' + esc(a.id) + '">Saber mais</a>' : '') + '</div></div>'; }
-    if (el.offsetParent) contarAn(a, 'v');
+    const el = $(s), a = !n || (i && n < 2) ? null : anuncioDe(l, i); el.hidden = !a; if (!a) { el.innerHTML = ''; htmlAn.delete(el); return; }
+    if (!el.firstChild) el.innerHTML = '<div class="anuT"></div><div class="anuP"><span></span><button type="button" class="link" data-anpausa></button></div>';
+    // o próximo já fica pronto, invisível: a imagem carrega antes e a altura não pula
+    const h = htmlAnuncio(a, 'on') + (n > 1 ? htmlAnuncio(anuncioDe(l, i + 1), 'prox') : ''), t = el.firstChild;
+    if (htmlAn.get(el) !== h) { htmlAn.set(el, h); t.innerHTML = h; }
+    if (t.offsetHeight) { if (t.dataset.w !== String(t.offsetWidth)) { t.style.minHeight = ''; t.dataset.w = t.offsetWidth; } t.style.minHeight = Math.max(parseFloat(t.style.minHeight) || 0, t.offsetHeight) + 'px'; }
+    el.lastChild.hidden = n < 2; el.querySelector('.anuP span').textContent = (l.indexOf(a) + 1) + ' de ' + n; const b = el.querySelector('[data-anpausa]'), tx = paradoAn ? 'Continuar' : 'Pausar'; if (b.textContent !== tx) { b.textContent = tx; b.setAttribute('aria-label', tx + ' a troca de anúncios'); }
   });
 }
+// o tempo só corre com o anúncio à vista, sem janela aberta por cima e sem a pessoa mexendo nele
+setInterval(() => {
+  const el = ['#anLista', '#anMerc'].map($).find(e => { if (e.hidden || !e.offsetParent) return false; const q = e.getBoundingClientRect(), m = (q.top + q.bottom) / 2; return m > 0 && m < innerHeight; });
+  if (!el || document.hidden || document.querySelector('.sheet:not([hidden]),dialog[open]')) return;
+  const l = anuncios(), i = el.id === 'anMerc' ? 1 : 0; if (!l.length) return; andouAn += 250; if (andouAn >= 1000) contarAn(anuncioDe(l, i), 'v');
+  if (andouAn < TEMPO_AN || l.length < 2 || paradoAn || Date.now() < pausaAn || el.matches(':hover') && matchMedia('(hover: hover)').matches || el.contains(document.activeElement)) return;
+  andouAn = 0; giroAn++; renderAnuncios();
+}, 250);
+document.addEventListener('pointerdown', e => { if (e.target.closest('#anLista,#anMerc')) pausaAn = Date.now() + 10000; });
+document.addEventListener('click', e => { if (e.target.closest('nav.tabs')) andouAn = 0; const b = e.target.closest('[data-anpausa]'); if (!b) return; paradoAn = !paradoAn; andouAn = 0; pausaAn = 0; b.blur(); renderAnuncios(); });
 document.addEventListener('click', async e => { const bp = e.target.closest('[data-anp]'); if (bp) { const a = S.anun.find(y => y.id === bp.dataset.anp); if (a) { contarAn(a, 'c'); S.sel = a.produto; await carregarProduto(a.produto); renderPainel(); abrir('shProd'); } return; }
   const x = e.target.closest('[data-an]'); if (x) { const a = S.anun.find(y => y.id === x.dataset.an); if (a) contarAn(a, 'c'); } if (e.target.closest('nav.tabs')) setTimeout(renderAnuncios, 50); });
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
@@ -1972,7 +1993,7 @@ async function aoMudarConta(u){
   try { await db.enablePersistence({synchronizeTabs: true}); } catch (e) {}
   S.db = db; auth = firebase.auth();
   db.collection('patrocinio').where('ativo', '==', true).limit(500).onSnapshot(snap => { S.patro.clear(); for (const d of snap.docs) S.patro.set(d.id, d.data()); carregarListas(); render(); }, () => {});
-  db.collection('anuncios').where('status', '==', 'aprovado').limit(200).onSnapshot(snap => { S.anun = snap.docs.map(d => Object.assign({id: d.id}, d.data())); imgAn.clear(); ['#anLista', '#anMerc'].forEach(s => $(s).dataset.a = ''); renderAnuncios(); }, () => {});
+  db.collection('anuncios').where('status', '==', 'aprovado').limit(200).onSnapshot(snap => { S.anun = snap.docs.map(d => Object.assign({id: d.id}, d.data())); imgAn.clear(); renderAnuncios(); }, () => {});
   db.collection('ofertas').where('ate', '>=', hoje()).limit(300).onSnapshot(snap => { S.ofertas.clear(); for (const d of snap.docs) S.ofertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.ofertas.values()].map(o => o.codigo)); render(); }, () => {});
   assinarMercados();
   auth.onAuthStateChanged(aoMudarConta);
