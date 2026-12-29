@@ -738,7 +738,7 @@ document.querySelectorAll('nav.tabs button[data-v]').forEach(b => b.addEventList
 // preços: último preço de cada mercado visível nos últimos 90 dias
 function precosDe(cod){
   const lim = new Date(Date.now() - 90*864e5).toISOString().slice(0,10), out = [];
-  for (const p of S.preco.values()) if (p.codigo === cod && visivel(S.merc.get(p.mercadoId)) && (p.data || '') >= lim) out.push(p);
+  for (const p of S.preco.values()) if (p.codigo === cod && visivel(S.merc.get(p.mercadoId)) && (p.data || '') >= lim && (!p.ate || p.ate >= hoje())) out.push(p);
   return out.sort((a,b) => a.preco - b.preco);
 }
 const pertoDe = cod => precosDe(cod).filter(p => noRaio(S.merc.get(p.mercadoId)));
@@ -746,7 +746,7 @@ const precosUsar = cod => { const n = pertoDe(cod); return n.length ? n : precos
 const mediana = a => { if (!a.length) return null; const v = a.map(x => x.preco).sort((x,y) => x-y), m = Math.floor(v.length/2); return v.length % 2 ? v[m] : (v[m-1]+v[m])/2; };
 const nomeProd = p => p ? [p.nome, p.marca, p.qtd ? p.qtd + ' ' + (p.un || '') : ''].filter(Boolean).join(' · ') : '';
 // origem do preço: loja (verificado) > nota fiscal > cliente
-const FONTE = {loja: ['ver', 'Verificado pela loja'], patrocinador: ['ver', 'Verificado pela loja'], nota: ['nota', 'Com nota fiscal'], usuario: ['usr', 'Informado por cliente'], pesquisa: ['nota', 'Pesquisa pública de preços']};
+const FONTE = {loja: ['ver', 'Verificado pela loja'], patrocinador: ['ver', 'Verificado pela loja'], nota: ['nota', 'Com nota fiscal'], usuario: ['usr', 'Informado por cliente'], pesquisa: ['nota', 'Pesquisa pública de preços'], encarte: ['nota', 'Encarte da loja']};
 const tagFonte = f => { const x = FONTE[f] || FONTE.usuario; return '<span class="tag ' + x[0] + '">' + esc(x[1]) + '</span>'; };
 const diasDe = d => Math.floor((Date.parse(hoje()) - Date.parse(d || '1970-01-01')) / 864e5);
 const quando = d => { const n = diasDe(d); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias'; };
@@ -973,6 +973,41 @@ $('#sugAdd').addEventListener('keydown', e => { const b = e.target.closest('butt
 document.addEventListener('click', e => { if (!e.target.closest('#sugAdd') && e.target.id !== 'addNome') mostrarSug([]); });
 $('#listaProd').addEventListener('click', async e => { const d = e.target.closest('.row'); if (d) { S.sel = d.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); } });
 
+// produto de marca sem preço por perto: mostra o preço do item genérico equivalente (mesmo tipo e mesma embalagem).
+// [código do genérico, o nome precisa ter, o nome não pode ter]
+const GENERICOS = [
+  ['ref-acucar-cristal-5kg', /\bacucar\b.*\bcristal\b/, /organico|demerara/],
+  ['ref-agua-sanitaria-1l', /\bagua sanitaria\b/, null],
+  ['ref-arroz-5kg', /^arroz\b/, /integral|parboilizado|arborio|basmati|japones|organico|doce|farinha/],
+  ['ref-cafe-em-po-500g', /^cafe\b/, /soluvel|capsula|grao|descafeinado|leite|gourmet|especial|organico|cappuccino|gelado/],
+  ['ref-creme-dental-90g', /^(creme|gel) dental\b/, /infantil|kids/],
+  ['ref-detergente-liquido-500ml', /^detergente\b/, /\bpo\b|roupa|maquina/],
+  ['ref-farinha-de-trigo-1kg', /^farinha de trigo\b/, /integral|organic|sem gluten/],
+  ['ref-feijao-carioca-1kg', /^feijao\b.*\bcarioca\b/, /organico|cozido|pronto/],
+  ['ref-leite-uht-1l', /^leite\b/, /\bpo\b|coco|condensado|fermentado|soja|amendoa|aveia|castanha|zero|sem lactose|cabra|a2|organico|pasteurizado|sabor|chocolate|creme/],
+  ['ref-macarrao-espaguete-500g', /\bespaguete\b|\bspaghetti\b/, /integral|sem gluten|instantaneo|organico|arroz|molho/],
+  ['ref-margarina-500g', /^margarina\b/, null],
+  ['ref-oleo-de-soja-900ml', /^oleo\b.*\bsoja\b/, null],
+  ['ref-papel-higienico-folha-simples-4un', /^papel higienico\b.*\bsimples\b/, null],
+  ['ref-sabao-em-po-800g', /^(sabao|lava roupas) (em )?po\b/, null],
+  ['ref-sabonete-85g', /^sabonete\b/, /liquido|intimo|infantil/]
+];
+const medida = (q, u) => { const v = parseFloat(String(q || '').replace(',', '.')); if (!(v > 0)) return ''; u = String(u || '').toLowerCase(); return u === 'kg' ? v * 1000 + 'g' : u === 'l' ? v * 1000 + 'ml' : v + u; };
+function generico(p){
+  if (!p || /^ref-/.test(p.codigo)) return null;
+  const n = norm(p.nome), l = p.qtd ? p : lerQtd(p.nome), med = medida(l.qtd, l.un); if (!med) return null;
+  for (const [cod, sim, nao] of GENERICOS) {
+    if (!sim.test(n) || (nao && nao.test(n))) continue;
+    const g = S.prod.get(cod), b = g && medida(g.qtd, g.un) === med && pertoDe(cod)[0];
+    if (b) return {g, b};
+  }
+  return null;
+}
+function genericoHtml(p){
+  const r = generico(p); if (!r) return '';
+  const m = S.merc.get(r.b.mercadoId);
+  return '<div class="mk"><div class="lbl">Referência: ' + esc(r.g.nome) + ', ' + esc(r.g.qtd + ' ' + r.g.un) + '</div><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(r.b.preco)) + '</span></div><div class="muted">' + esc(quando(r.b.data)) + ' · não é o preço desta marca</div><button type="button" class="link" id="bAddGen">Adicionar o genérico à lista</button></div>';
+}
 function renderPainel(){
   const el = $('#painelProd'), p = S.sel && S.prod.get(segId(S.sel));
   if (!p) return;
@@ -985,8 +1020,8 @@ function renderPainel(){
   el.innerHTML = '<div class="bh"><h2 id="tProd">' + esc(p.nome) + '</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>' +
     '<div class="muted" style="margin-top:-8px">' + esc([p.marca, p.qtd ? p.qtd + ' ' + p.un : ''].filter(Boolean).join(' · ')) + '</div>' +
     (!S.loc ? '<p class="muted">Informe sua localização para ver os preços por perto.</p>' :
-      (best ? '<div><div class="lbl">Melhor preço até ' + esc(S.raio) + ' km</div><div class="big">' + esc(brl(best.preco)) + '</div><div class="muted">' + esc(bm.nome) + ' · <span class="dist">' + esc(fmtKm(dist(bm))) + '</span></div></div>' : '<p class="muted" style="margin:0">Ainda sem preço até ' + esc(S.raio) + ' km.</p>') +
-      (pr.length ? '<div>' + pr.map(x => { const m = S.merc.get(x.mercadoId); return '<div class="mk"><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(x.preco)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(dist(m))) + '</span> · <span' + (diasDe(x.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(x.data)) + '</span> · ' + tagFonte(x.fonte) + (S.podeEscrever !== false ? ' · <button type="button" class="link" data-corr-preco="' + esc(x.mercadoId) + '">Corrigir</button>' : '') + '</div></div>'; }).join('') + '</div>' : '')) +
+      (best ? '<div><div class="lbl">Melhor preço até ' + esc(S.raio) + ' km</div><div class="big">' + esc(brl(best.preco)) + '</div><div class="muted">' + esc(bm.nome) + ' · <span class="dist">' + esc(fmtKm(dist(bm))) + '</span></div></div>' : '<p class="muted" style="margin:0">Ainda sem preço até ' + esc(S.raio) + ' km.</p>' + genericoHtml(p)) +
+      (pr.length ? '<div>' + pr.map(x => { const m = S.merc.get(x.mercadoId); return '<div class="mk"><div class="t"><span>' + esc(m.nome) + '</span><span>' + esc(brl(x.preco)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(dist(m))) + '</span> · <span' + (diasDe(x.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(x.data)) + '</span> · ' + tagFonte(x.fonte) + (x.marca ? ' · ' + esc(x.marca) : '') + (x.ate ? ' · até ' + esc(x.ate.slice(8) + '/' + x.ate.slice(5, 7)) : '') + (S.podeEscrever !== false ? ' · <button type="button" class="link" data-corr-preco="' + esc(x.mercadoId) + '">Corrigir</button>' : '') + '</div></div>'; }).join('') + '</div>' : '')) +
     '<div class="f2" style="grid-template-columns:1fr 1fr"><button type="button" class="pri" id="bAddLista">Adicionar à lista</button>' +
     (S.podeEscrever !== false ? '<button type="button" id="bInfPreco">Informar preço</button></div>' : '</div>') + alertaHtml(p) +
     (S.podeEscrever !== false ? '<button type="button" class="link" id="bCorrProd" style="justify-self:start">Corrigir nome ou dados do produto</button>' : '');
@@ -995,6 +1030,7 @@ function renderPainel(){
   const bc = $('#bCorrProd'); if (bc) bc.addEventListener('click', () => { if (precisaIdentificar('Entre para corrigir produtos.')) return; fechar($('#shProd')); voltarPreco = false; abrirModal(p.codigo, p); });
   el.querySelectorAll('[data-corr-preco]').forEach(b => b.addEventListener('click', () => { if (precisaIdentificar('Entre para corrigir preços.')) return; fechar($('#shProd')); abrirPreco({codigo: p.codigo, mercadoId: b.dataset.corrPreco}); }));
   $('#bAddLista').addEventListener('click', () => addItem(nomeProd(p), p.codigo, 1));
+  const bg = $('#bAddGen'); if (bg) bg.addEventListener('click', () => { const r = generico(p); if (r) addItem(nomeProd(r.g), r.g.codigo, 1); });
   const refAl = () => S.db.doc('data/users/' + S.uid + '/lists/alertas/' + segId(p.codigo));
   const ba = $('#bAlerta'); if (ba) ba.addEventListener('click', async () => { const v = lerPreco($('#alVal').value); if (!(v > 0)) { toast('Digite o preço alvo, ex.: 19,90.'); return; } try { await refAl().set({codigo: p.codigo, nome: nomeProd(p), alvo: v, criado: Date.now()}); $('#alVal').blur(); toast('Alerta salvo. Ele aparece na Lista quando baixar.'); } catch (err) { erroGravar(err); } });
   const bd = $('#bAlertaDel'); if (bd) bd.addEventListener('click', async () => { try { await refAl().delete(); toast('Alerta removido'); } catch (err) { erroGravar(err); } });
@@ -1007,7 +1043,8 @@ function alertaHtml(p){
 async function salvarPreco(codigo, mercadoId, preco, fonte){
   const ref = S.db.doc('precos/' + segId(codigo) + '__' + mercadoId);
   const ant = await ref.get(); const a = ant.exists ? ant.data() : null;
-  const hist = a ? [...(a.hist || []), {preco: a.preco, data: a.data}].slice(-5) : [];
+  if (['usuario', 'nota'].includes(fonte) && protegido(a)) { toast('Esta loja é parceira e informa o próprio preço: ' + brl(a.preco) + '.'); return false; }
+  const hist = a ? [...(a.hist || []), itemHist(a)].slice(-5) : [];
   await ref.set({codigo, mercadoId, preco: Math.round(preco*100)/100, data: hoje(), fonte, por: S.uid || '', hist});
   if (fonte === 'usuario') toast('Preço salvo. Obrigado!');
 }
@@ -1229,6 +1266,7 @@ function renderMais(){
     '<div><b>' + esc(pro) + '</b><span class="muted">lojas Pro ativas</span></div>' +
     '<div><b>' + esc(S.leads.length) + '</b><span class="muted">mercados interessados</span></div></div>' +
     '<button type="button" id="bSeed" style="width:100%;margin-top:12px">Carregar dados iniciais (seed.json)</button>' +
+    '<button type="button" id="bDia" style="width:100%;margin-top:8px">Carregar preços do dia (arquivo da rotina)</button>' +
     '<button type="button" id="bOff" style="width:100%;margin-top:8px">' + esc(textoOff()) + '</button>' +
     (S.leads.length ? '<div class="lbl" style="margin-top:12px">Interessados</div>' + S.leads.slice(0, 30).map(l => '<div class="linha"><span><b>' + esc(l.mercado) + '</b> <span class="muted">· ' + esc(l.plano) + ' · ' + esc(l.responsavel) + ' · ' + esc(l.contato) + (l.local ? ' · ' + esc(l.local) : '') + '</span></span><span class="muted">' + esc(String(l.dia || '').split('-').reverse().join('/')) + '</span></div>').join('') : '');
 }
@@ -1477,7 +1515,7 @@ $('#bItensSalvar').addEventListener('click', async () => {
       const pz = document.querySelector('#itensLista [data-pz="' + sel.dataset.i + '"]'); if (pz) it.vUnit = lerPreco(pz.value);
       if (!(it.vUnit > 0)) continue;
       if (cod === '__novo') { cod = it.codigo; const ex = await S.db.doc('produtos/' + segId(cod)).get(); if (!ex.exists) await S.db.doc('produtos/' + segId(cod)).set(Object.assign(assinatura(), {codigo: cod, nome: it.nome.slice(0, 120), marca: '', qtd: '', un: (it.un || 'un').toLowerCase() === 'kg' ? 'kg' : 'un', criado: Date.now(), por: S.uid || '', origem: 'nota'}, camposBusca(it.nome, ''))); }
-      await salvarPreco(cod, mid, it.vUnit, 'nota');
+      if (await salvarPreco(cod, mid, it.vUnit, 'nota') === false) continue;
       try { await S.db.doc('vinculos/' + cnpj + '__' + segId(it.codigo || norm(it.nome))).set({cnpj, codigoLoja: it.codigo || '', nomeNota: it.nome.slice(0, 120), produto: cod, por: S.uid, em: hoje()}); } catch (e) {}
       n++; b.textContent = 'Salvando ' + n + '…';
     }
@@ -1549,13 +1587,9 @@ $('#fPreco2').addEventListener('submit', async e => {
     prConfirma = true; const el = $('#prInfo'); el.classList.add('alerta');
     el.textContent = brl(v) + ' está bem longe do comum por perto (' + brl(md) + '). Confira a embalagem e toque em Salvar de novo para confirmar.'; return;
   }
-  const fonte = notaAtiva(mid) ? 'nota' : 'usuario', atual = S.preco.get(segId(prSel.codigo) + '__' + mid);
-  if (fonte === 'usuario' && atual && FONTE[atual.fonte] && FONTE[atual.fonte][0] === 'ver' && diasDe(atual.data) <= 7 && Math.abs(atual.preco - v) > 0.009 && !prConfirma) {
-    prConfirma = true; const el = $('#prInfo'); el.classList.add('alerta');
-    el.textContent = 'A loja informou ' + brl(atual.preco) + ' ' + quando(atual.data) + '. Se o preço na gôndola é outro, toque em Salvar de novo.'; return;
-  }
+  const fonte = notaAtiva(mid) ? 'nota' : 'usuario';
   const b = $('#bPrSalvar'); b.disabled = true; b.textContent = 'Salvando…';
-  try { await salvarPreco(prSel.codigo, mid, v, fonte); if (fonte === 'nota') { toast('Preço da nota salvo. Informe o próximo item.'); abrirPreco({mercadoId: mid}); } else fechar($('#shPreco')); }
+  try { if (await salvarPreco(prSel.codigo, mid, v, fonte) === false) { fechar($('#shPreco')); return; } if (fonte === 'nota') { toast('Preço da nota salvo. Informe o próximo item.'); abrirPreco({mercadoId: mid}); } else fechar($('#shPreco')); }
   catch (err) { if (err && err.code === 'permission-denied' && !S.identificado) precisaIdentificar('Entre para informar preços.'); else erroGravar(err); }
   finally { b.disabled = false; b.textContent = 'Salvar preço'; }
 });
@@ -1718,6 +1752,16 @@ function erroDados(err){ clearTimeout(okDados.t); aviso('Não foi possível ler 
 const esperar = () => { clearTimeout(okDados.t); okDados.t = setTimeout(() => aviso('Os dados ainda não chegaram. O app continua tentando.'), 10000); };
 let subMerc = null, subPrecos = [], chavePrecos = null;
 const pedidos = new Set();
+// preço de encarte só vale até a data final; depois volta o último preço do histórico que ainda sirva
+function vigente(p, lim){
+  const ok = x => (x.data || '') >= lim && (!x.ate || x.ate >= hoje());
+  if (ok(p)) return p;
+  const h = (p.hist || []).filter(ok).pop();
+  return h ? Object.assign({}, p, {ate: null, fonte: 'usuario'}, h) : null;
+}
+// preço dado pela própria loja, com plano Loja Pro ativo: cliente não troca
+const protegido = p => !!p && ['loja', 'patrocinador'].includes(p.fonte) && ehLojaPro(p.mercadoId) && diasDe(p.data) <= 90;
+const itemHist = a => Object.assign({preco: a.preco, data: a.data}, a.fonte ? {fonte: a.fonte} : {}, a.ate ? {ate: a.ate} : {});
 // mercados: caixa de ±30 km em volta do usuário (filtro no banco); a distância exata é conferida no aparelho
 function assinarMercados(){
   if (subMerc) { subMerc(); subMerc = null; }
@@ -1740,7 +1784,7 @@ function atualizarPrecos(){
     const parte = ids.slice(i, i + 30);
     subPrecos.push(S.db.collection('precos').where('mercadoId', 'in', parte).limit(3000).onSnapshot(snap => {
       for (const [id, p] of S.preco) if (parte.includes(p.mercadoId)) S.preco.delete(id);
-      for (const d of snap.docs) { const v = d.data(); if ((v.data || '') >= lim) S.preco.set(d.id, Object.assign({id: d.id}, v)); }
+      for (const d of snap.docs) { const v = vigente(d.data(), lim); if (v) S.preco.set(d.id, Object.assign({id: d.id}, v)); }
       carregarProdutos([...new Set([...S.preco.values()].map(p => p.codigo))]);
       render();
     }, erroDados));
@@ -1816,6 +1860,8 @@ async function aoMudarConta(u){
   const pd = (u.providerData || [])[0] || {};
   S.uid = u.uid; S.logado = !u.isAnonymous; S.conta = S.logado ? (u.displayName || pd.displayName || u.email || pd.email || 'Sua conta') : null;
   S.email = u.email || pd.email || ''; S.identificado = S.logado && ((u.providerData || []).some(x => x.providerId === 'google.com') || !!u.emailVerified);
+  // as regras do banco leem a confirmação do e-mail no token: renova se ele for de antes da confirmação
+  if (S.identificado) { try { const t = await u.getIdTokenResult(); if (!t.claims.email_verified) await u.getIdToken(true); } catch (e) {} }
   S.canEdit = false;
   if (S.logado) { try { S.canEdit = (await S.db.doc('admins/' + u.uid).get()).exists; } catch (e) {} }
   assinarUsuario(); render();
@@ -1872,7 +1918,9 @@ function precisaIdentificar(motivo){
   return false;
 }
 // assinatura gravada em cada alteração de mercado ou produto (as regras do banco exigem)
-const assinatura = () => ({editadoPor: S.uid, editadoNome: S.conta || '', editadoEm: Date.now()});
+// é pública: leva só o primeiro nome, nunca o e-mail (quem entra por e-mail aparece como "Cliente")
+const nomePublico = () => { const c = String(S.conta || '').trim(); return !c || c.includes('@') ? 'Cliente' : c.split(/\s+/)[0].slice(0, 40); };
+const assinatura = () => ({editadoPor: S.uid, editadoNome: nomePublico(), editadoEm: Date.now()});
 // registro de correções, para a equipe revisar
 async function registrarEdicao(tipo, alvo, antes, depois){
   const mud = {}; for (const k of Object.keys(depois)) if (['nome','marca','qtd','un','tipo','local'].includes(k) && (antes || {})[k] !== depois[k]) mud[k] = {de: (antes || {})[k] ?? '', para: depois[k]};
@@ -1933,24 +1981,63 @@ document.addEventListener('click', e => {
   if (e.target.id === 'bSair' && auth) { auth.signOut(); toast('Voc\u00ea saiu da conta.'); return; }
   if (e.target.id === 'bSeed') carregarSeed();
   if (e.target.id === 'bOff') importarOff();
+  if (e.target.id === 'bDia') escolherDia();
 });
 // carga inicial (s\u00f3 administradores): grava produtos, mercados e pre\u00e7os do arquivo seed.json
+async function lerPorId(col, ids){
+  const out = new Map(), campo = firebase.firestore.FieldPath.documentId();
+  for (let i = 0; i < ids.length; i += 30) { const s = await S.db.collection(col).where(campo, 'in', ids.slice(i, i + 30)).get(); for (const d of s.docs) out.set(d.id, d.data()); }
+  return out;
+}
 async function carregarSeed(){
   if (!S.canEdit) return;
   if (!carregarSeed.ok) { carregarSeed.ok = true; toast('Toque de novo para confirmar a carga de produtos, mercados e pre\u00e7os iniciais.'); return; }
   carregarSeed.ok = false;
   try {
-    const d = await (await fetch('seed.json', {cache: 'no-store'})).json(); let n = 0, tot = 0;
+    const d = await (await fetch('seed.json', {cache: 'no-store'})).json(); let n = 0, tot = 0, pulados = 0;
     for (const k of ['produtos', 'mercados', 'precos']) tot += Object.keys(d[k] || {}).length;
     for (const col of ['produtos', 'mercados', 'precos']) {
-      const ent = Object.entries(d[col] || {});
+      // não passa por cima do que já foi atualizado no banco: preço igual ou mais novo, produto ou mercado corrigido por alguém
+      const tem = await lerPorId(col, Object.keys(d[col] || {}));
+      const ent = Object.entries(d[col] || {}).filter(([id, v]) => { const a = tem.get(id); return !a || (col === 'precos' ? (a.data || '') < (v.data || '') : !a.editadoPor); });
+      pulados += Object.keys(d[col] || {}).length - ent.length;
       for (let i = 0; i < ent.length; i += 400) {
         const batch = S.db.batch();
         for (const [id, v] of ent.slice(i, i + 400)) batch.set(S.db.collection(col).doc(id), v, {merge: true});
         await batch.commit(); n += Math.min(400, ent.length - i); toast('Gravando ' + n + ' de ' + tot + '\u2026'); clearTimeout(toast.t);
       }
     }
-    toast('Dados iniciais carregados: ' + n + ' registros.');
+    toast('Dados iniciais: ' + n + ' gravados' + (pulados ? ', ' + pulados + ' mantidos como estavam no banco' : '') + '.');
+  } catch (e) { erroGravar(e); }
+}
+// ===== preços do dia: arquivo precos-df-AAAA-MM-DD.json feito pela rotina de encartes =====
+function escolherDia(){
+  if (!S.canEdit) return;
+  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
+  f.addEventListener('change', async () => { const a = f.files && f.files[0]; if (!a) return; let d = null; try { d = JSON.parse(await a.text()); } catch (e) {} await importarDia(d); });
+  f.click();
+}
+async function importarDia(d){
+  if (!S.canEdit) return;
+  const dt = /^\d{4}-\d{2}-\d{2}$/;
+  if (!d || d.tipo !== 'precos-prezzino' || !Array.isArray(d.precos)) { toast('Este arquivo não é o de preços do dia.'); return; }
+  const novos = new Map();
+  for (const p of d.precos) if (p && p.codigo && p.mercadoId && p.preco > 0 && p.preco < 100000 && dt.test(p.data) && p.data <= hoje() && dt.test(p.ate) && p.ate >= hoje()) novos.set(segId(p.codigo) + '__' + p.mercadoId, p);
+  if (!novos.size) { toast('Nenhum preço deste arquivo está na validade.'); return; }
+  try {
+    const mercs = await lerPorId('mercados', [...new Set([...novos.values()].map(p => p.mercadoId))]);
+    const prods = await lerPorId('produtos', [...new Set([...novos.values()].map(p => segId(p.codigo)))]);
+    const tem = await lerPorId('precos', [...novos.keys()]);
+    const lim = somaDias(-90), grava = []; let mantidos = 0, semCad = 0;
+    for (const [id, p] of novos) {
+      if (!mercs.has(p.mercadoId) || !prods.has(segId(p.codigo))) { semCad++; continue; }
+      const a = tem.get(id), v = a && vigente(a, lim);
+      // fica o que já está: preço de loja Pro, preço do mesmo dia ou mais novo, ou o mesmo encarte
+      if (v && (protegido(v) || v.data > p.data || (v.data === p.data && v.fonte !== 'encarte') || (v.fonte === 'encarte' && v.preco === p.preco && v.ate === p.ate))) { mantidos++; continue; }
+      grava.push([id, Object.assign({codigo: p.codigo, mercadoId: p.mercadoId, preco: Math.round(p.preco * 100) / 100, data: p.data, ate: p.ate, fonte: 'encarte', por: 'rotina-diaria', hist: a ? [...(a.hist || []), itemHist(a)].slice(-5) : []}, p.marca ? {marca: String(p.marca).slice(0, 60)} : {}, p.origem ? {origem: String(p.origem).slice(0, 300)} : {})]);
+    }
+    for (let i = 0; i < grava.length; i += 400) { const b = S.db.batch(); for (const [id, v] of grava.slice(i, i + 400)) b.set(S.db.collection('precos').doc(id), v); await b.commit(); }
+    toast('Preços do dia: ' + grava.length + ' gravados' + (mantidos ? ', ' + mantidos + ' mantidos' : '') + (semCad ? ', ' + semCad + ' sem cadastro' : '') + '.');
   } catch (e) { erroGravar(e); }
 }
 // ===== catálogo Open Food Facts (produtos-off.json): importação pela equipe, em partes =====
@@ -1966,7 +2053,12 @@ async function importarOff(){
   if (!importarOff.ok) { importarOff.ok = true; toast('Toque de novo para confirmar a importação do catálogo.'); return; }
   importarOff.ok = false; importarOff.rodando = true;
   try {
-    const lista = await (await fetch('produtos-off.json')).json();
+    const rq = await fetch('produtos-off.json', {cache: 'no-store'});
+    if (!rq.ok) { toast('Falta o arquivo produtos-off.json na pasta do app. Envie-o para o GitHub e tente de novo.'); importarOff.rodando = false; return; }
+    const lista = await rq.json();
+    // o que as pessoas cadastraram ou corrigiram vale mais que o catálogo: não é sobrescrito
+    const manter = new Set();
+    for (const q of [S.db.collection('produtos').where('origem', 'in', ['usuario', 'nota', 'catalogo']), S.db.collection('produtos').where('corrigido', '>', '')]) for (const d of (await q.get()).docs) manter.add(d.id);
     let i = g.feitos || 0, hojeN = g.dia === hoje() ? (g.hoje || 0) : 0;
     // na primeira parte, atualiza também os termos de busca dos produtos que já estavam na base
     if (!i) {
@@ -1976,6 +2068,7 @@ async function importarOff(){
     while (i < lista.length && hojeN < OFF_DIA) {
       const b = S.db.batch(), parte = lista.slice(i, i + 400);
       for (const [codigo, nome, marca, qtd, un, categoria, img] of parte) {
+        if (manter.has(segId(codigo))) continue;
         const v = Object.assign({codigo, nome, marca, qtd, un, categoria, origem: 'openfoodfacts'}, camposBusca(nome, marca));
         if (img) v.img = img;
         b.set(S.db.collection('produtos').doc(segId(codigo)), v, {merge: true});
@@ -1994,5 +2087,3 @@ renderSeg(); render();
 </script>
 </body>
 </html>
-
-</body></html>

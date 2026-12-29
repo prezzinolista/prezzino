@@ -38,7 +38,7 @@ O app tem duas partes:
 1. Crie uma conta em https://github.com (o nome de usuário entra no endereço do app).
 2. Clique em **New repository** › nome `prezzino` › **Public** › **Create repository**.
 3. Na página do repositório vazio, clique em **uploading an existing file**.
-4. Arraste **todos os arquivos e a pasta `icons`** desta pasta (inclusive o `config.js` já preenchido) e clique em **Commit changes**.
+4. Arraste **todos os arquivos** desta pasta (inclusive o `config.js` já preenchido) e clique em **Commit changes**.
    - O arquivo `.nojekyll` pode não aparecer no seu computador por começar com ponto; não tem problema.
 5. Vá em **Settings › Pages**. Em **Source**, escolha **Deploy from a branch**, branch **main**, pasta **/ (root)** › **Save**.
 6. Em 1 ou 2 minutos o app estará em: `https://SEU-USUARIO.github.io/prezzino/`
@@ -72,6 +72,30 @@ Para dar acesso de administrador a outra pessoa, repita o passo 3 com o código 
 
 No GitHub, abra o repositório, arraste o arquivo novo (por exemplo, `index.html`) com **Add file › Upload files** e faça o commit. O app se atualiza sozinho na próxima vez que for aberto.
 
+## Importar o catálogo Open Food Facts
+
+1. Envie o arquivo `produtos-off.json` para o GitHub, junto dos demais.
+2. No app, em **Mais › Painel do piloto**, toque duas vezes em **Importar catálogo Open Food Facts**.
+3. São 28.131 produtos. O plano gratuito grava 20 mil por dia, então a importação para em 18 mil: volte no dia seguinte, no mesmo aparelho e navegador, e toque de novo para terminar.
+
+O que as pessoas cadastraram ou corrigiram não é sobrescrito.
+
+## Preços do dia (DF)
+
+1. A rotina diária lê os encartes das redes do DF e salva `precos-df-AAAA-MM-DD.json` na pasta **Prezzino › precos-diarios** do Drive.
+2. No app, em **Mais › Painel do piloto**, toque em **Carregar preços do dia** e escolha o arquivo.
+
+O preço de encarte some sozinho no fim da validade, e volta o último preço que ainda sirva. A carga não troca preço de loja com plano Loja Pro nem preço do mesmo dia informado por cliente.
+
+## Quem manda no preço
+
+- Loja com plano **Loja Pro** ativo: vale o preço que ela informou nos últimos 90 dias. Cliente não troca.
+- Demais lojas: vale o que o cliente informar.
+
+## Validade dos preços
+
+O app só mostra preços dos últimos 90 dias. Os que vêm no `seed.json` somem até 01/02/2027 se não forem atualizados.
+
 ## O que muda em relação à versão dentro do Claude
 
 - Ninguém precisa de conta no Claude. A lista funciona na hora, sem cadastro.
@@ -83,7 +107,10 @@ No GitHub, abra o repositório, arraste o arquivo novo (por exemplo, `index.html
 ## Segurança (arquivo `firestore.rules`)
 
 - Qualquer pessoa pode ver produtos, mercados e preços.
-- Só quem entrou com conta grava preços, e só com valor válido. O selo "Verificado pela loja" só a equipe (administradores) consegue dar.
+- Só quem entrou com conta e confirmou o e-mail grava preços, produtos e mercados, e só com valor válido.
+- Ao trocar um preço, o anterior fica no histórico. Correções de produtos e mercados ficam na coleção `edicoes`, que só a equipe lê.
+- Nos dados públicos aparece só o primeiro nome de quem editou, nunca o e-mail.
+- O selo "Verificado pela loja" só a equipe (administradores) consegue dar.
 - A lista, o histórico e os alertas de cada pessoa só ela vê.
 - Pedidos de parceria e estatísticas só a equipe vê.
 - As chaves do `config.js` não são segredo; quem protege os dados são essas regras.

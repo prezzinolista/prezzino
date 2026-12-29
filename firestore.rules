@@ -1,64 +1,161 @@
 rules_version = '2';
+// Prezzino: regras do Firestore, revisão de 29/12/2026.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // pessoa com conta (Google ou e-mail); o uso sem conta é "anônimo"
-    function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
-    // administradores: quem tem um documento em /admins com o próprio código de usuário
-    // conta identificada: entrou com Google ou confirmou o e-mail pelo link
-    function identificado() { return logado() && (request.auth.token.firebase.sign_in_provider == 'google.com' || request.auth.token.email_verified == true); }
-    // toda alteração de mercado ou produto leva a assinatura de quem alterou
-    function assinado() { return request.resource.data.editadoPor == request.auth.uid && request.resource.data.editadoEm is number; }
-    function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function texto(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
 
+    // ----- quem é a pessoa -----
+    // com conta (Google ou e-mail); o uso sem conta é "anônimo"
+    function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // com conta E e-mail confirmado (contas Google já vêm confirmadas)
+    function identificado() { return logado() && request.auth.token.email_verified == true; }
+    // administradores: quem tem um documento em /admins com o próprio código de usuário
+    function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // ----- conferência dos dados -----
+    function novo() { return request.resource.data; }
+    function texto(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+    function textoOuVazio(v, n) { return v is string && v.size() <= n; }
+    function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // toda alteração pública leva a assinatura de quem fez
+    function assinado() {
+      return novo().editadoPor == request.auth.uid
+        && textoOuVazio(novo().editadoNome, 120)
+        && novo().editadoEm is number;
+    }
+    // data AAAA-MM-DD, de até 7 dias atrás (preço salvo sem internet) e nunca no futuro
+    function dataRecente(d) {
+      return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) <= request.time + duration.value(1, 'd')
+        && timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) >= request.time - duration.value(8, 'd');
+    }
+
+    // ----- produtos -----
+    function produtoValido() {
+      return texto(novo().codigo, 150) && texto(novo().nome, 160)
+        && textoOuVazio(novo().marca, 80) && textoOuVazio(novo().qtd, 20) && textoOuVazio(novo().un, 10);
+    }
     match /produtos/{id} {
       allow read: if true;
-      allow create, update: if admin() || (identificado() && assinado() && texto(request.resource.data.nome, 160) && request.resource.data.codigo is string);
+      allow create: if admin() || (identificado() && assinado() && produtoValido()
+        && novo().origem in ['usuario', 'nota']
+        && novo().por == request.auth.uid
+        && novo().keys().hasOnly(['codigo', 'nome', 'marca', 'qtd', 'un', 'busca', 'buscaMarca', 'termos', 'criado', 'por',
+          'origem', 'sugeridoPor', 'editadoPor', 'editadoNome', 'editadoEm']));
+      // correção: não troca o código, a origem nem quem cadastrou
+      allow update: if admin() || (identificado() && assinado() && produtoValido()
+        && mudou().hasOnly(['nome', 'marca', 'qtd', 'un', 'busca', 'buscaMarca', 'termos', 'corrigido', 'corrigidoPor',
+          'editadoPor', 'editadoNome', 'editadoEm']));
       allow delete: if admin();
+    }
+
+    // ----- mercados -----
+    function mercadoValido() {
+      return texto(novo().nome, 120) && textoOuVazio(novo().local, 200)
+        && novo().tipo in ['mercado', 'atacarejo', 'atacado']
+        && novo().lat is number && novo().lat >= -34 && novo().lat <= 6
+        && novo().lng is number && novo().lng >= -74 && novo().lng <= -28;
     }
     match /mercados/{id} {
       allow read: if true;
-      allow create, update: if admin() || (identificado() && assinado() && texto(request.resource.data.nome, 120)
-        && request.resource.data.lat is number && request.resource.data.lng is number);
+      allow create: if admin() || (identificado() && assinado() && mercadoValido()
+        && novo().keys().hasOnly(['nome', 'tipo', 'local', 'lat', 'lng', 'geoAprox', 'cnpj', 'criado',
+          'editadoPor', 'editadoNome', 'editadoEm']));
+      // o CNPJ pode ser preenchido uma vez (pela nota fiscal); depois, só a equipe troca
+      allow update: if admin() || (identificado() && assinado() && mercadoValido()
+        && mudou().hasOnly(['nome', 'tipo', 'local', 'lat', 'lng', 'geoAprox', 'cnpj', 'editadoPor', 'editadoNome', 'editadoEm'])
+        && (!('cnpj' in resource.data) || !('cnpj' in mudou())));
       allow delete: if admin();
+    }
+
+    // ----- preços -----
+    // clientes gravam só em nome próprio; o selo "Verificado pela loja" só a equipe dá
+    function precoValido() {
+      return identificado()
+        && novo().keys().hasOnly(['codigo', 'mercadoId', 'preco', 'data', 'fonte', 'por', 'hist'])
+        && texto(novo().codigo, 150) && texto(novo().mercadoId, 150)
+        && novo().preco is number && novo().preco > 0 && novo().preco < 100000
+        && novo().fonte in ['usuario', 'nota']
+        && novo().por == request.auth.uid
+        && dataRecente(novo().data)
+        && novo().hist is list && novo().hist.size() <= 5;
+    }
+    // preço dado pela própria loja, com plano Loja Pro ativo, nos últimos 90 dias: cliente não troca
+    function lojaPro(m) {
+      return exists(/databases/$(database)/documents/patrocinio/$(m))
+        && get(/databases/$(database)/documents/patrocinio/$(m)).data.ativo == true;
+    }
+    function daLojaPro() {
+      return resource.data.fonte in ['loja', 'patrocinador'] && resource.data.data is string
+        && timestamp.date(int(resource.data.data.split('-')[0]), int(resource.data.data.split('-')[1]), int(resource.data.data.split('-')[2])) >= request.time - duration.value(91, 'd')
+        && lojaPro(resource.data.mercadoId);
     }
     match /precos/{id} {
       allow read: if true;
-      // clientes só gravam preços próprios, com valor válido; selo de loja só pela equipe
-      allow create, update: if admin() || (identificado()
-        && request.resource.data.preco is number && request.resource.data.preco > 0 && request.resource.data.preco < 100000
-        && request.resource.data.fonte in ['usuario', 'nota']
-        && request.resource.data.por == request.auth.uid);
+      allow create: if admin() || (precoValido()
+        && novo().hist.size() == 0
+        && exists(/databases/$(database)/documents/mercados/$(novo().mercadoId)));
+      // ao trocar um preço, o anterior tem de ficar no histórico: nada some sem rastro
+      allow update: if admin() || (precoValido()
+        && novo().codigo == resource.data.codigo && novo().mercadoId == resource.data.mercadoId
+        && !daLojaPro()
+        && novo().hist.size() > 0
+        && novo().hist[novo().hist.size() - 1].preco == resource.data.preco
+        && novo().hist[novo().hist.size() - 1].data == resource.data.data);
       allow delete: if admin();
     }
-    // ligação entre o código interno de cada loja (na nota fiscal) e o produto da base
+
+    // ----- notas fiscais: qual produto corresponde a cada item do cupom de uma loja -----
     match /vinculos/{id} {
-      allow read: if true;
-      allow create, update: if admin() || (identificado() && request.resource.data.produto is string && request.resource.data.por == request.auth.uid);
+      allow get: if request.auth != null;
+      allow list: if admin();
+      allow create, update: if admin() || (identificado()
+        && novo().keys().hasOnly(['cnpj', 'codigoLoja', 'nomeNota', 'produto', 'por', 'em'])
+        && texto(novo().cnpj, 20) && textoOuVazio(novo().codigoLoja, 60)
+        && textoOuVazio(novo().nomeNota, 120) && texto(novo().produto, 150)
+        && novo().por == request.auth.uid);
       allow delete: if admin();
     }
-    // registro das correções (quem mudou o quê), lido só pela equipe
+
+    // ----- registro de correções: a pessoa grava, só a equipe lê, ninguém altera -----
     match /edicoes/{id} {
-      allow create: if identificado() && request.resource.data.por == request.auth.uid && request.resource.data.tipo in ['produto', 'mercado'];
-      allow read: if admin();
+      allow create: if identificado()
+        && novo().keys().hasOnly(['tipo', 'alvo', 'mudou', 'por', 'nome', 'em'])
+        && novo().tipo in ['produto', 'mercado'] && texto(novo().alvo, 150)
+        && novo().mudou is map && novo().mudou.size() <= 6
+        && textoOuVazio(novo().nome, 120)
+        && novo().por == request.auth.uid;
+      allow read, delete: if admin();
     }
+
+    // ----- parceiros -----
     match /patrocinio/{id} { allow read: if true; allow write: if admin(); }
     match /ofertas/{id}    { allow read: if true; allow write: if admin(); }
     match /interesse/{uid} {
       allow read: if admin() || (request.auth != null && request.auth.uid == uid);
-      allow create, update: if logado() && request.auth.uid == uid;
+      allow create, update: if logado() && request.auth.uid == uid
+        && novo().keys().hasOnly(['mercado', 'responsavel', 'contato', 'plano', 'local', 'dia', 'criado'])
+        && texto(novo().mercado, 120) && textoOuVazio(novo().responsavel, 80)
+        && textoOuVazio(novo().contato, 120) && textoOuVazio(novo().local, 80);
       allow delete: if admin();
     }
-    // estatística anônima: qualquer pessoa conectada grava, só a equipe lê
+
+    // ----- estatística sem identificação: qualquer pessoa conectada grava, só a equipe lê -----
     match /eventos/{id} {
-      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['tipo', 'dia', 'itens', 'comPreco', 'regiao']);
+      allow create: if request.auth != null
+        && novo().keys().hasOnly(['tipo', 'dia', 'itens', 'comPreco', 'regiao'])
+        && novo().tipo == 'lista_concluida' && dataRecente(novo().dia)
+        && novo().itens is int && novo().itens >= 0 && novo().itens <= 1000
+        && novo().comPreco is int && novo().comPreco >= 0 && novo().comPreco <= 1000
+        && textoOuVazio(novo().regiao, 60);
       allow read: if admin();
     }
+
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
-    // lista, histórico e alertas: só a própria pessoa
+
+    // ----- lista, histórico e alertas: só a própria pessoa -----
     match /data/users/{uid}/{doc=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
