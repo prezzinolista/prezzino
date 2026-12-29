@@ -140,3 +140,5 @@ async function buscarProdutos(q){
 }
 const imgAnuncio = async id => { try { const d = await db.doc('anuncios_img/' + id).get(); return d.exists ? d.data().d : ''; } catch (e) { return ''; } };
 const cartaoAnuncio = (a, img) => '<div class="anun' + (img ? '' : ' sem') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : '') + '<div><div class="rot">Publicidade · ' + esc(a.anunciante) + '</div><b>' + esc(a.titulo) + '</b><div class="mut">' + esc(a.texto) + '</div>' + (a.produto ? '<div class="mut">Produto: <b>' + esc(a.produtoNome) + '</b></div>' : '') + '</div></div>';
+// equipe na página de um assinante: Lojas e Anuncie do menu continuam nele
+document.addEventListener('DOMContentLoaded', () => { const c = new URLSearchParams(location.search).get('como'); if (c) $$('.menuP a').forEach(a => { if (/loja|anuncie/.test(a.getAttribute('href'))) a.href += (a.getAttribute('href').includes('?') ? '&' : '?') + 'como=' + encodeURIComponent(c); }); });

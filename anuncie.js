@@ -1,13 +1,16 @@
 // Prezzino: página do anunciante. Cria anúncios sem preço, por região; a equipe aprova antes de aparecer.
 'use strict';
-let minhasLojas = [], perfil = null, meus = [], cont = [], ir = null, edit = null, img = null;
+let minhasLojas = [], semProduto = '', perfil = null, meus = [], cont = [], ir = null, edit = null, img = null;
 const EST = {pendente: ['am', 'Em análise'], aprovado: ['', 'Aprovado'], recusado: ['er', 'Recusado'], pausado: ['am', 'Pausado']};
 const estado = a => a.status === 'aprovado' && a.fim < hoje() ? ['er', 'Encerrado'] : a.status === 'aprovado' && a.inicio > hoje() ? ['', 'Começa em ' + dBR(a.inicio)] : a.status === 'aprovado' ? ['', 'No ar'] : EST[a.status] || ['', a.status];
 ligar(async () => {
   const d = await db.doc('anunciantes/' + eu.uid).get(); perfil = d.exists ? d.data() : null; await carregar();
   // assinante Loja Pro ou Rede pode anunciar um produto da própria lista
-  const as = await db.doc('assinantes/' + eu.email.toLowerCase()).get(), s = as.exists ? as.data() : null;
+  // a equipe pode criar o anúncio por um assinante: anuncie.html?como=e-mail
+  const como = new URLSearchParams(location.search).get('como'), mail = (como || eu.email).toLowerCase(), as = await db.doc('assinantes/' + mail).get(), s = as.exists ? as.data() : null;
+  if (como && s) document.body.insertAdjacentHTML('afterbegin', '<div class="avisoB" style="border-radius:0;text-align:center">Você está anunciando por <b>' + esc(s.nome) + '</b>, como equipe.</div>');
   if (s && s.ativo && emDia(s)) { const ms = await lerPorId('mercados', s.lojas); minhasLojas = s.lojas.filter(i => ms.has(i)).map(i => Object.assign({id: i}, ms.get(i))).sort((a, b) => a.nome.localeCompare(b.nome)); }
+  if (!minhasLojas.length) semProduto = !s ? 'Assinantes Loja Pro e Rede podem escolher um produto da própria lista. O e-mail conectado, ' + mail + ', não tem assinatura. Se a loja já assina, saia e entre com o e-mail da assinatura.' : !s.ativo ? 'A assinatura de ' + mail + ' está suspensa. Por isso, não dá para escolher um produto da lista.' : !emDia(s) ? 'A assinatura de ' + mail + ' venceu em ' + dBR(s.ate) + '. Por isso, não dá para escolher um produto da lista.' : 'A assinatura de ' + mail + ' não tem loja vinculada. Fale com a equipe do Prezzino.';
   pronto();
   ir = abas([['meus', 'Meus anúncios'], ['novo', 'Criar anúncio'], ['dados', 'Meus dados']], v => { if (v === 'meus') verMeus(); if (v === 'novo') verNovo(); if (v === 'dados') verDados(); });
   ir(!perfil ? 'dados' : meus.length ? 'meus' : 'novo');
@@ -35,7 +38,7 @@ async function verNovo(){
   const a = edit || {tipo: 'negocio', anunciante: perfil.nome.slice(0, 60), titulo: '', texto: '', link: '', raio: 10, inicio: hoje(), fim: somaDias(30), lugar: ''}; img = null; const im0 = edit && edit.temImg ? await imgAnuncio(edit.id) : ''; let prod = a.produto ? {codigo: a.produto, nome: a.produtoNome, loja: a.mercadoId} : null, naLoja = null;
   $('#v-novo').innerHTML = '<form class="cx" id="fA"><div class="hd"><h2>' + (edit ? 'Editar anúncio' : 'Criar anúncio') + '</h2>' + (edit ? '<button type="button" class="link" id="aCanc">Criar outro em vez de editar</button>' : '') + '</div>' +
     '<p style="margin:0">O anúncio aparece com o rótulo Publicidade, só para quem está na área escolhida. Para divulgar preço de produto, use os destaques do plano Loja Pro ou Rede.</p>' + (edit && edit.status === 'aprovado' ? '<div class="avisoB">Ao salvar, o anúncio sai do ar até a equipe aprovar a mudança.</div>' : '') +
-    (minhasLojas.length ? '<div class="avisoB" style="display:grid;gap:10px"><b>Anunciar um produto da sua lista (opcional)</b><div id="aProd"></div></div>' : '') +
+    (minhasLojas.length ? '<div class="avisoB" style="display:grid;gap:10px"><b>Anunciar um produto da sua lista (opcional)</b><div id="aProd"></div></div>' : '<p class="mut" id="aSem" style="margin:0">' + esc(semProduto) + '</p>') +
     '<div class="g2"><label class="c">Quem anuncia<select id="aTipo"><option value="mercado">Supermercado</option><option value="marca">Marca ou indústria</option><option value="negocio">Outro negócio da região</option></select></label><label class="c">Nome que aparece<input id="aNome" maxlength="60" required value="' + esc(a.anunciante) + '"></label></div>' +
     '<label class="c">Título (até 40 letras)<input id="aTit" maxlength="40" required value="' + esc(a.titulo) + '"></label><label class="c">Texto (até 90 letras)<input id="aTxt" maxlength="90" value="' + esc(a.texto) + '"></label>' +
     '<div class="g2"><label class="c">Link ao tocar (opcional)<input id="aLink" type="url" maxlength="300" placeholder="https://" pattern="https://.*" value="' + esc(a.link) + '"></label><label class="c">Imagem (opcional)<input id="aImg" type="file" accept="image/*"></label></div>' +
