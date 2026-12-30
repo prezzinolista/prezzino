@@ -98,13 +98,19 @@ O preço de encarte some sozinho no fim da validade, e volta o último preço qu
 
 A demonstração usa dados inventados e não grava nada.
 
-**Novo assinante:** em `adm.html`, abra **Assinantes › Nova assinatura**, informe o e-mail, o plano, a validade e as lojas. O assinante entra em `loja.html` com esse e-mail, por Google ou criando uma senha.
+**Novo assinante:** em `adm.html`, abra **Lojas parceiras › Nova assinatura**, informe o e-mail, o plano, a validade e as lojas. O assinante entra em `loja.html` com esse e-mail, por Google ou criando uma senha.
 
 **Listas e gastos do cliente:** na aba Lista, a pessoa salva a lista com nome, repete a última compra e, ao concluir, fotografa o cupom ou digita quanto pagou. O valor do caixa vale mais que o estimado. Em Meus gastos ela vê o gráfico de 6 meses, o limite do mês, o gasto por mercado e quanto da diferença veio dos preços. Para ver com dados inventados, abra `index.html?demo`.
 
-**Cobrança:** no contrato (Assinantes › Contrato), informe o valor por mês e o próximo vencimento. Em **Financeiro**, use **Cobrar** para mandar a mensagem com a chave Pix e **Receber** para registrar o pagamento: o vencimento avança sozinho. Sem pagamento, o acesso, o selo e os destaques da loja saem do ar 5 dias depois do vencimento. O app não recebe dinheiro: o Pix vai direto para a sua conta.
+**Ficha da loja parceira:** em Lojas parceiras › **Abrir ficha** ficam contato, contrato, pagamentos, resultados do mês, anúncios e observações internas. Ali a equipe edita os dados que aparecem no app (telefone, horário, site, entrega), abre os preços e destaques da loja, e o responsável suspende, troca o e-mail de acesso ou exclui a assinatura.
 
-**Resultados:** a loja e o anunciante têm a aba Resultados, por mês, com botão para salvar em PDF. A equipe abre a da loja em Assinantes › Abrir página.
+**Usuários:** a aba Usuários lista as contas. Dá para corrigir o nome, anotar uma observação, mandar o link de nova senha, desfazer os preços que a pessoa enviou, bloquear e excluir. Conta bloqueada continua usando a lista, mas não envia preços, correções nem anúncios. Para trazer todas as contas e poder excluir, siga o `CONTAS-AUTOMACAO.md`.
+
+**Papéis:** o **Responsável** faz tudo. A **Equipe** aprova anúncios, cuida de mercados, produtos e correções e bloqueia contas, mas não vê o Financeiro, não muda contratos e não exclui contas. A aba Equipe mostra quem tem acesso e o que cada um fez.
+
+**Cobrança:** no contrato (Lojas parceiras › Contrato), informe o valor por mês e o próximo vencimento. Em **Financeiro**, use **Cobrar** para mandar a mensagem com a chave Pix e **Receber** para registrar o pagamento: o vencimento avança sozinho. Sem pagamento, o acesso, o selo e os destaques da loja saem do ar 5 dias depois do vencimento. O app não recebe dinheiro: o Pix vai direto para a sua conta.
+
+**Resultados:** a loja e o anunciante têm a aba Resultados, por mês, com botão para salvar em PDF. A equipe abre a da loja em Lojas parceiras › Abrir ficha › Resultados.
 
 **Lista de preços:** o assinante envia Excel (.xlsx) ou CSV. Linhas certas são publicadas; linhas com problema voltam para ele corrigir. A lista fica em `catalogos`, em blocos, para não estourar o limite do Firebase.
 
@@ -136,7 +142,8 @@ O app só mostra preços dos últimos 90 dias. Os que vêm no `seed.json` somem 
 - Ao trocar um preço, o anterior fica no histórico. Correções de produtos e mercados ficam na coleção `edicoes`, que só a equipe lê.
 - Nos dados públicos aparece só o primeiro nome de quem editou, nunca o e-mail.
 - O selo "Verificado pela loja" só a equipe (administradores) consegue dar.
-- A lista, o histórico e os alertas de cada pessoa só ela vê.
+- A lista, as compras, os gastos e os alertas de cada pessoa só ela vê, nem a equipe.
+- A equipe vê nome, e-mail e datas de acesso de cada conta.
 - Pedidos de parceria e estatísticas só a equipe vê.
 - As chaves do `config.js` não são segredo; quem protege os dados são essas regras.
 

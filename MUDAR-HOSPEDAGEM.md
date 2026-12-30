@@ -30,7 +30,7 @@ Você não precisa mexer no menu de Hosting. Se já entrou nele e ficou no meio,
 1. Copie a linha abaixo para um bloco de notas e troque **SEU-USUARIO** pelo seu usuário do GitHub:
 
 ```
-rm -rf ~/site && git clone --depth 1 https://github.com/SEU-USUARIO/prezzino ~/site && cd ~/site && firebase deploy --only hosting,firestore:rules --project prezzino-57e18
+cd ~ && rm -rf ~/site && git clone --depth 1 https://github.com/SEU-USUARIO/prezzino ~/site && cd ~/site && firebase deploy --only hosting,firestore:rules --project prezzino-57e18
 ```
 
 O usuário e o nome do repositório aparecem no endereço da sua página no GitHub: `github.com/usuario/repositorio`. Se o repositório não se chamar `prezzino`, troque também esse nome, logo depois do usuário.
@@ -65,6 +65,7 @@ Deixe o site antigo no ar por 1 ou 2 meses. Depois, desligue em GitHub › Setti
 
 ## Se der errado
 
+- **"Unable to read current working directory"**: faltou o `cd ~ &&` no começo da linha. Use a linha da Parte 3 como está aqui.
 - **"Repository not found"**: o nome de usuário ou do repositório está errado.
 - **O GitHub pede usuário e senha** (*Username for github.com*): o endereço está errado ou o repositório é privado. Aperte Ctrl+C e confira o nome. Não digite senha ali.
 - **"Permission denied" ou erro 403**: você não está na conta prezzinolista@gmail.com.

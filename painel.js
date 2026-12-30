@@ -78,6 +78,12 @@ const opReg = v => '<option value="">' + esc(v) + '</option>' + REG.map((r, i) =
 // ----- conta -----
 const DEMO = new URLSearchParams(location.search).get('demo') !== null;
 let db = null, auth = null, eu = null;
+// guarda nome, e-mail e último acesso da conta, uma vez por dia neste aparelho, para a equipe administrar as contas
+async function registrarConta(u){
+  const k = u.uid + ' ' + hoje(); try { if (localStorage.getItem('lc-conta') === k) return; } catch (e) {}
+  try { const r = db.doc('usuarios/' + u.uid), s = await r.get(), g = (u.providerData || []).some(p => p.providerId === 'google.com'), o = {email: u.email || '', tipo: g ? 'google' : 'senha', ultimo: hoje()};
+    if (s.exists) await r.update(o); else { const c = u.metadata && new Date(u.metadata.creationTime); await r.set(Object.assign(o, {nome: (u.displayName || '').slice(0, 120), criado: c && !isNaN(c) ? dataLocal(c) : hoje()})); } try { localStorage.setItem('lc-conta', k); } catch (e) {} } catch (e) {}
+}
 // ligar(quandoEntrar): cuida do login e só chama a página com e-mail confirmado
 function ligar(entrou){
   const cfg = window.LC_FIREBASE;
@@ -90,7 +96,7 @@ function ligar(entrou){
     $('#bSair').hidden = !eu; $('#abas').hidden = true; $$('main>section').forEach(s => s.hidden = true); $('#entrada').hidden = false; $('#quem').textContent = eu ? (eu.email || '') : '';
     if (!eu) { telaEntrar(); return; }
     if (!eu.emailVerified) { telaVerificar(entrou); return; }
-    try { const t = await eu.getIdTokenResult(); if (!t.claims.email_verified) await eu.getIdToken(true); $('#entrada').innerHTML = '<div class="cx">Carregando…</div>'; await entrou(eu); }
+    try { const t = await eu.getIdTokenResult(); if (!t.claims.email_verified) await eu.getIdToken(true); if ((await db.doc('bloqueados/' + eu.uid).get()).exists) { $('#entrada').innerHTML = '<div class="cx entrar"><h2>Conta bloqueada</h2><p style="margin:0">Esta conta não pode usar as páginas de lojas e anunciantes. Fale com a equipe do Prezzino.</p></div>'; return; } registrarConta(eu); $('#entrada').innerHTML = '<div class="cx">Carregando…</div>'; await entrou(eu); }
     catch (e) { falha(e); $('#entrada').innerHTML = '<div class="cx">Não foi possível carregar. Recarregue a página.</div>'; }
   });
 }

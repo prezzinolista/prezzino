@@ -1,5 +1,5 @@
 rules_version = '2';
-// Prezzino: regras do Firestore, revisão de 29/12/2026.
+// Prezzino: regras do Firestore, revisão de 30/12/2026.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -7,9 +7,16 @@ service cloud.firestore {
     // com conta (Google ou e-mail); o uso sem conta é "anônimo"
     function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     // com conta E e-mail confirmado (contas Google já vêm confirmadas)
-    function identificado() { return logado() && request.auth.token.email_verified == true; }
+    // conta bloqueada pela equipe continua usando a própria lista, mas não grava nada público
+    function bloqueado() { return exists(/databases/$(database)/documents/bloqueados/$(request.auth.uid)); }
+    function identificado() { return logado() && request.auth.token.email_verified == true && !bloqueado(); }
     // administradores: quem tem um documento em /admins com o próprio código de usuário
     function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // responsável: cuida também de dinheiro, contratos, equipe e exclusão de contas; "equipe" faz o resto
+    function dono() {
+      let a = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+      return request.auth != null && (!('papel' in a) || a.papel != 'equipe');
+    }
 
     // ----- conferência dos dados -----
     function novo() { return request.resource.data; }
@@ -44,7 +51,8 @@ service cloud.firestore {
     }
     match /assinantes/{email} {
       allow get: if admin() || (identificado() && request.auth.token.email.lower() == email);
-      allow list, create, update, delete: if admin();
+      allow list: if admin();
+      allow create, update, delete: if dono();
     }
 
     // ----- lista de preços da loja, em blocos (um registro por bloco, não por produto) -----
@@ -163,7 +171,7 @@ service cloud.firestore {
     }
 
     // ----- parceiros -----
-    match /patrocinio/{id} { allow read: if true; allow write: if admin(); }
+    match /patrocinio/{id} { allow read: if true; allow write: if dono(); }
     // produtos em destaque: a loja usa vagas numeradas, 5 no Pro e 10 na Rede
     function destaqueValido(id) {
       let vagas = assinatura().plano == 'rede' ? 10 : 5;
@@ -228,8 +236,8 @@ service cloud.firestore {
         && texto(novo().nome, 80) && texto(novo().contato, 80) && textoOuVazio(novo().documento, 20) && textoOuVazio(novo().email, 120));
     }
     // valores combinados e pagamentos: só a equipe
-    match /financeiro/{id} { allow read, write: if admin(); }
-    match /pagamentos/{id} { allow read, write: if admin(); }
+    match /financeiro/{id} { allow read, write: if dono(); }
+    match /pagamentos/{id} { allow read, write: if dono(); }
     // resultado dos destaques, por loja, produto e dia ("-" conta quem viu os destaques da loja); sem nome, conta ou localização
     match /destaques_dia/{id} {
       allow read: if admin() || lojaDe(resource.data.loja);
@@ -262,8 +270,43 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      // só um responsável muda a equipe, e ninguém mexe no próprio acesso
+      allow create, update: if dono() && request.auth.uid != uid && novo().papel in ['dono', 'equipe'] && textoOuVazio(novo().nome, 120);
+      allow delete: if dono() && request.auth.uid != uid;
+    }
+
+    // ----- contas: nome, e-mail e último acesso; nunca a lista nem os gastos -----
+    match /usuarios/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list, delete: if admin();
+      allow create, update: if admin() || (logado() && request.auth.uid == uid
+        && camposConta().hasOnly(['nome', 'email', 'tipo', 'criado', 'ultimo'])
+        && novo().email == request.auth.token.email && textoOuVazio(novo().nome, 120)
+        && novo().tipo in ['google', 'senha'] && dataRecente(novo().ultimo));
+    }
+    function camposConta() { return resource == null ? novo().keys() : mudou(); }
+    match /bloqueados/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      allow create, update, delete: if admin() && request.auth.uid != uid && !exists(/databases/$(database)/documents/admins/$(uid));
+    }
+    // observações internas sobre contas e parceiras
+    match /fichas/{id} { allow read, write: if admin(); }
+    // pedidos para a automação (excluir conta, atualizar a lista de contas)
+    match /pedidos/{id} {
+      allow read: if admin();
+      allow create, update: if dono() && novo().acao in ['excluir', 'sincronizar'] && novo().por == request.auth.uid
+        && request.auth.uid != id && !exists(/databases/$(database)/documents/admins/$(id));
+      allow delete: if dono();
+    }
+    // o que a equipe fez: ninguém altera nem apaga
+    match /registro/{id} {
+      allow create: if admin() && novo().keys().hasOnly(['em', 'por', 'quem', 'acao', 'alvo']) && novo().por == request.auth.uid
+        && texto(novo().acao, 80) && textoOuVazio(novo().alvo, 200) && textoOuVazio(novo().quem, 120) && novo().em is number;
+      allow read: if dono();
+      allow update, delete: if false;
     }
 
     // ----- lista, histórico e alertas: só a própria pessoa -----

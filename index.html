@@ -184,7 +184,7 @@ ul.items{list-style:none;margin:0;padding:0}
     <p><b>Anúncios da sua região:</b> o aparelho recebe os anúncios ativos e escolhe os que ficam perto de você. Sua localização não é enviada ao anunciante nem a nós. Contamos só quantas vezes cada anúncio ou destaque foi visto e tocado por dia. Se houver mais de um, eles se revezam a cada 5 segundos, e você pode pausar.</p>
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
-    <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas. Do cupom ficam só o valor, a data, o mercado e o número da nota, para não lançar duas vezes. As lojas não têm acesso aos seus gastos, e o app não os mostra à equipe.</p>
+    <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas. Do cupom ficam só o valor, a data, o mercado e o número da nota, para não lançar duas vezes. As lojas não têm acesso aos seus gastos, e o app não os mostra à equipe. Se você cria uma conta, a equipe vê seu nome, e-mail, data de criação, último acesso e os preços e correções que você enviou.</p>
     <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Nenhum dado individual é vendido.</p>
     <p><b>Catálogo de produtos:</b> inclui nomes e fotos do <a href="https://br.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base colaborativa aberta (licença ODbL; fotos CC BY-SA).</p>
     <p class="muted" style="margin-bottom:0">Pedidos sobre seus dados: fale com o responsável pelo Prezzino.</p>
@@ -193,7 +193,7 @@ ul.items{list-style:none;margin:0;padding:0}
 </main>
 
 <style>
-.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
+.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
 .f2>div{display:grid;gap:4px;align-content:start}.fixo{position:sticky;bottom:0}
 .usar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.usar input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.usar.ja{color:var(--ink2)}
 .lsal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -1139,13 +1139,19 @@ async function salvarPreco(codigo, mercadoId, preco, fonte){
   if (fonte === 'usuario') toast('Preço salvo. Obrigado!');
 }
 
+// dados que a equipe preenche na ficha do mercado
+function infoMerc(m){
+  const tel = String(m.tel || ''), n = tel.replace(/\D/g, ''), z = n.length === 11 || n.length === 13, partes = [m.horario ? esc(m.horario) : '', m.entrega ? 'Faz entrega' : ''].filter(Boolean).join(' · ');
+  const ls = (n.length >= 8 ? '<a href="' + (z ? 'https://wa.me/' + (n.length === 11 ? '55' : '') + n + '" target="_blank" rel="noopener noreferrer' : 'tel:' + n) + '">' + (z ? 'WhatsApp ' : 'Ligar ') + esc(tel) + '</a>' : '') + (/^https:\/\//i.test(m.site || '') ? '<a href="' + esc(m.site) + '" target="_blank" rel="noopener noreferrer">Site</a>' : '');
+  return (partes ? '<div class="muted">' + partes + '</div>' : '') + (ls ? '<div class="infoM">' + ls + '</div>' : '');
+}
 function renderMercados(){
   const ms = mercVis().sort((a,b) => dist(a) - dist(b)); // ordem neutra: só a distância
   const tipo = {mercado:'Supermercado', atacarejo:'Atacarejo', atacado:'Atacado'};
   const nPre = {}; for (const p of S.preco.values()) if (!precoLista(p.codigo, p.mercadoId)) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1; for (const [m, c] of S.cat) if (ehLojaPro(m)) nPre[m] = (nPre[m] || 0) + Object.keys(c.itens).length;
   $('#listaMerc').innerHTML = !S.loc ? '<div class="empty">Informe sua localização para ver os mercados a até 30 km.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>' :
     ms.length ? ms.map(m => { const pat = ehLojaPro(m.id);
-      return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' +
+      return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' + infoMerc(m) +
         '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + '</div></div>'; }).join('') :
     '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
   $('#admBox').hidden = true; // a gestão das lojas parceiras fica em adm.html
@@ -1858,7 +1864,7 @@ $('#lmTirar').addEventListener('click', () => { gravarJa(colUser('config').doc('
 let precosProntos = null;
 async function convidarPrecos(itens, mid, cnpj){
   precosProntos = null; try { if (localStorage.getItem('lc-semconvite')) return; } catch (e) {}
-  if (!itens.length || !mid || !S.identificado || S.podeEscrever === false || !navigator.onLine) return; const id = compraAberta, ok = new Map();
+  if (!itens.length || !mid || !S.identificado || S.bloqueado || S.podeEscrever === false || !navigator.onLine) return; const id = compraAberta, ok = new Map();
   for (const it of itens.slice(0, 80)) {
     if (it.conferir || !(it.vUnit > 0)) continue; let p = null; const cb = /^\d{8,14}$/.test(it.codigo || '') && digitoOk(it.codigo);
     if (cb) p = await carregarProduto(it.codigo); else if (cnpj && it.codigo) try { const v = await S.db.doc('vinculos/' + cnpj + '__' + segId(it.codigo)).get(); if (v.exists) p = await carregarProduto(v.data().produto); } catch (e) {}
@@ -2208,6 +2214,12 @@ function assinarUsuario(){
     subsUser.push(db.collection('eventos').where('dia', '>=', somaDias(-30)).limit(2000).onSnapshot(snap => { S.eventos = snap.docs.map(d => d.data()); render(); }, () => {}));
   }
 }
+// nome, e-mail e último acesso, uma vez por dia, para a equipe administrar as contas; a lista e os gastos não vão
+async function registrarConta(u){
+  const k = u.uid + ' ' + hoje(); try { if (localStorage.getItem('lc-conta') === k) return; } catch (e) {} if (!navigator.onLine) return;
+  try { const ref = S.db.doc('usuarios/' + u.uid), d = await ref.get(), g = (u.providerData || []).some(x => x.providerId === 'google.com'), o = {email: u.email || '', tipo: g ? 'google' : 'senha', ultimo: hoje()};
+    if (d.exists) await ref.update(o); else { const c = u.metadata && new Date(u.metadata.creationTime); await ref.set(Object.assign(o, {nome: (u.displayName || '').slice(0, 120), criado: c && !isNaN(c) ? c.getFullYear() + '-' + String(c.getMonth() + 1).padStart(2, '0') + '-' + String(c.getDate()).padStart(2, '0') : hoje()})); } try { localStorage.setItem('lc-conta', k); } catch (e) {} } catch (e) {}
+}
 async function aoMudarConta(u){
   if (!u) { try { await auth.signInAnonymously(); } catch (e) { clearTimeout(okDados.t); aviso('N\u00e3o foi poss\u00edvel conectar (' + (e.code || 'erro') + '). Confira a internet ou a configura\u00e7\u00e3o do Firebase.'); } return; }
   const pd = (u.providerData || [])[0] || {};
@@ -2217,7 +2229,8 @@ async function aoMudarConta(u){
   if (S.identificado) { try { const t = await u.getIdTokenResult(); if (!t.claims.email_verified) await u.getIdToken(true); } catch (e) {} }
   S.canEdit = false;
   if (S.logado) { try { S.canEdit = (await S.db.doc('admins/' + u.uid).get()).exists; } catch (e) {} }
-  assinarUsuario(); render();
+  assinarUsuario(); render(); S.bloqueado = false;
+  if (S.logado) { registrarConta(u); S.db.doc('bloqueados/' + u.uid).get().then(d => { S.bloqueado = d.exists; }).catch(() => {}); }
 }
 (async () => {
   esperar();
@@ -2239,7 +2252,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 12; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 13; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
@@ -2284,6 +2297,7 @@ document.addEventListener('click', async e => {
 function precisaIdentificar(motivo){
   if (!S.logado) { pedirLogin(motivo); return true; }
   if (!S.identificado) { pedirConfirmacao(); return true; }
+  if (S.bloqueado) { toast('Esta conta está impedida de enviar preços e correções. Sua lista continua normal.'); return true; }
   return false;
 }
 // assinatura gravada em cada alteração de mercado ou produto (as regras do banco exigem)
@@ -2453,7 +2467,7 @@ async function importarOff(){
   importarOff.rodando = false; render();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
-$('#verApp').textContent = 'Versão 12 · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
+$('#verApp').textContent = 'Versão 13 · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
 renderSeg(); render();
 }
 </script>

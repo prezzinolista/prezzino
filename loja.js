@@ -12,7 +12,7 @@ ligar(async () => {
   if (!lojas.length) { $('#entrada').innerHTML = '<div class="cx entrar">Sua assinatura ainda não tem loja vinculada. Fale com a equipe do Prezzino.</div>'; return; }
   for (const l of lojas) { const c = await db.doc('catalogos/' + l.id).get(); cat[l.id] = c.exists ? c.data() : null; }
   await lerDestaques(); $('#planoNome').textContent = NOME_PLANO[ass.plano] + ' · ' + (ass.nome || nomeLoja(lojas[0].id)); pronto();
-  ir = abas([['inicio', 'Início'], ['precos', 'Preços'], ['destaques', 'Destaques'], ['resultados', 'Resultados']], v => ({inicio: verInicio, precos: verPrecos, destaques: verDestaques, resultados: verResultados}[v])()); ir('inicio');
+  ir = abas([['inicio', 'Início'], ['precos', 'Preços'], ['destaques', 'Destaques'], ['resultados', 'Resultados']], v => ({inicio: verInicio, precos: verPrecos, destaques: verDestaques, resultados: verResultados}[v])()); { const q = new URLSearchParams(location.search), a = q.get('aba'); ir(['precos', 'destaques', 'resultados'].includes(a) ? a : 'inicio'); const l = q.get('loja'); if (l && a === 'precos' && lojas.length > 1) $$('[data-loja]').forEach(c => { c.checked = c.dataset.loja === l; }); }
 });
 async function lerDestaques(){ dest = []; for (let i = 0; i < lojas.length; i += 30) dest.push(...docsDe(await db.collection('ofertas').where('mercadoId', 'in', lojas.slice(i, i + 30).map(l => l.id)).get())); }
 const ativos = m => dest.filter(o => o.mercadoId === m && o.ate >= hoje());

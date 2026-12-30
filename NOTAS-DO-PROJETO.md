@@ -1,9 +1,9 @@
-# Prezzino: onde o projeto está (29/12/2026)
+# Prezzino: onde o projeto está (30/12/2026)
 
 Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 
 ## Situação
-- Esta pasta tem o app completo e atualizado. Ainda não foi publicado no GitHub nem no Firebase.
+- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 12 conferida no ar em 29/12/2026; a 13 foi entregue em 30/12/2026).
 - Antes de publicar `firestore.rules`, guarde uma cópia das regras ativas no Firebase e compare.
 - As regras foram testadas em simulação (31 verificações), não no emulador oficial. Depois de publicar, teste um preço e uma correção.
 
@@ -68,3 +68,13 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - As gravações da lista e das compras não esperam a internet, para funcionar dentro do mercado.
 - Ideia futura: acordo com empresas de vale-alimentação (o limite do mês poderia virar o saldo do vale).
 - Versão (build11): o número fica em `build11.py` e vai para o `index.html` (VERSAO_APP) e o `sw.js` (prezzino-vN). Os dois precisam ser iguais e subir juntos a cada entrega: é assim que o app instalado percebe que há versão nova.
+
+## Usuários, equipe e ficha das parceiras (30/12/2026, build12, versão 13)
+- `equipe.js` (novo, carregado antes do `adm.js`): abas Usuários e Equipe e a ficha da parceira. `build12.py` muda o `index.html`: registra a conta, trata conta bloqueada e mostra telefone, horário, site e entrega do mercado.
+- Coleções novas: `usuarios/{uid}` (nome, email, tipo, criado, ultimo), `bloqueados/{uid}`, `fichas` (`u_{uid}`, `l_{e-mail}`, `_contas`), `pedidos` (fila da automação) e `registro` (o que a equipe fez; não dá para apagar).
+- `admins/{uid}.papel`: 'equipe' limita; sem `papel` ou 'dono' é responsável. Ninguém muda o próprio acesso.
+- Excluir conta passa pela automação (função `contas`, a cada 10 minutos), que confere de novo se quem pediu é responsável. O navegador não consegue apagar o login de outra pessoa.
+- Trocar o e-mail de acesso leva junto contrato, pagamentos e observações.
+- Sem assinatura ativa, a lista de preços da loja não aparece no app.
+- Testes: 92 regras simuladas e os fluxos no navegador, mais a automação com um Google simulado. Falta conferir a automação de verdade (`testarContas`).
+- Ideias: a própria pessoa excluir a conta pelo app (LGPD), funil de vendas, vagas de publicidade por região.
