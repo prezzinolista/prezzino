@@ -2104,6 +2104,9 @@ $('#bScanErrado').addEventListener('click', () => { const {p, alvo} = leitura; f
 
 // dados: só o necessário para a localização do usuário
 function okDados(snap){ if (!snap.metadata.fromCache) { clearTimeout(okDados.t); aviso(''); } }
+// com dados já guardados no aparelho, o banco só avisa que conferiu com o servidor se includeMetadataChanges estiver ligado;
+// sem isso, a faixa "ainda não chegaram" aparecia mesmo com tudo carregado. Não gera leituras a mais nem redesenha a tela.
+function ouvir(q, f){ let ini = false; return q.onSnapshot({includeMetadataChanges: true}, snap => { okDados(snap); if (ini && !snap.docChanges().length) return; ini = true; f(snap); }, erroDados); }
 function erroDados(err){ clearTimeout(okDados.t); aviso('Não foi possível ler os dados agora (' + err.code + ').'); }
 const esperar = () => { clearTimeout(okDados.t); okDados.t = setTimeout(() => aviso('Os dados ainda não chegaram. O app continua tentando.'), 10000); };
 let subMerc = null, subPrecos = [], chavePrecos = null;
@@ -2125,10 +2128,9 @@ function assinarMercados(){
   if (!S.db || !S.loc) { atualizarPrecos(); render(); return; }
   const dLat = LIMITE_KM / 110.574 + 0.01, dLng = LIMITE_KM / (111.320 * Math.cos(S.loc.lat * Math.PI / 180)) + 0.01;
   esperar();
-  subMerc = S.db.collection('mercados')
+  subMerc = ouvir(S.db.collection('mercados')
     .where('lat', '>=', S.loc.lat - dLat).where('lat', '<=', S.loc.lat + dLat)
-    .limit(2000)
-    .onSnapshot(snap => { S.merc.clear(); for (const d of snap.docs) { const v = d.data(); if (Math.abs((v.lng || 0) - S.loc.lng) <= dLng) S.merc.set(d.id, Object.assign({id: d.id}, v)); } okDados(snap); atualizarPrecos(); render(); }, erroDados);
+    .limit(2000), snap => { S.merc.clear(); for (const d of snap.docs) { const v = d.data(); if (Math.abs((v.lng || 0) - S.loc.lng) <= dLng) S.merc.set(d.id, Object.assign({id: d.id}, v)); } atualizarPrecos(); render(); });
 }
 // preços: só dos mercados a até 30 km e dos últimos 90 dias (filtro no banco)
 function atualizarPrecos(){
@@ -2202,7 +2204,7 @@ function pararUser(){ subsUser.forEach(u => { try { u(); } catch (e) {} }); subs
 function assinarUsuario(){
   pararUser(); const db = S.db, uid = S.uid;
   S.itens.clear(); S.compras = []; S.listas = []; S.limite = 0; S.alertas.clear(); S.leads = []; S.eventos = [];
-  subsUser.push(db.collection('data/users/' + uid).onSnapshot(snap => { S.itens.clear(); for (const d of snap.docs) S.itens.set(d.id, Object.assign({id: d.id}, d.data())); okDados(snap); render(); }, erroDados));
+  subsUser.push(ouvir(db.collection('data/users/' + uid), snap => { S.itens.clear(); for (const d of snap.docs) S.itens.set(d.id, Object.assign({id: d.id}, d.data())); render(); }));
   subsUser.push(db.collection('data/users/' + uid + '/lists/listas').limit(40).onSnapshot(snap => { S.listas = snap.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (b.mudada || 0) - (a.mudada || 0)); renderListas(); }, () => {}));
   if (S.logado) {
     subsUser.push(db.collection('data/users/' + uid + '/lists/config').onSnapshot(snap => { const g = snap.docs.find(d => d.id === 'gastos'); S.limite = (g && g.data().limite) || 0; renderGastos(); }, () => {}));
@@ -2252,7 +2254,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 13; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 14; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
