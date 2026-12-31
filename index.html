@@ -672,7 +672,8 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const brl = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const segId = s => String(s).trim().replace(/[^A-Za-z0-9_\-.~:@+]/g, '-').slice(0, 150) || 'x';
-const S = {prod:new Map(), preco:new Map(), merc:new Map(), patro:new Map(), itens:new Map(), uid:null, canEdit:false, sel:null, db:null};
+const S = {prod:new Map(), preco:new Map(), merc:new Map(), patro:new Map(), itens:new Map(), uid:null, canEdit:false, sel:null, db:null, mercEstado:'lendo'};
+const semMerc = () => S.mercEstado === 'ok' ? 'Nenhum mercado cadastrado a até 30 km.' : S.mercEstado === 'erro' ? 'Não foi possível carregar os mercados agora.' : 'Procurando mercados perto de você…';
 let csvRows = [], scanAlvo = 'lista';
 const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const termosBusca = (nome, marca) => [...new Set((norm(nome) + ' ' + norm(marca)).split(/[^a-z0-9]+/).filter(w => w.length >= 3 || /^\d+$/.test(w)))].slice(0, 20);
@@ -927,7 +928,7 @@ function renderResumo(itens){
   let t2 = 0; const lojas = new Set();
   for (const it of comPreco) { const p = pertoDe(it.codigo)[0]; if (p) { t2 += p.preco * it.qtd; lojas.add(p.mercadoId); } }
   if (lojas.size > 1 && linhas.length && t2 < linhas[0].t - 0.5) h += '<div class="linha"><span>Dividindo entre ' + esc(lojas.size) + ' mercados</span><span class="v">' + esc(brl(t2)) + '</span></div>';
-  if (!fis.length) h += '<div class="linha"><span class="muted">Nenhum mercado cadastrado a até 30 km.</span><button type="button" class="link" data-ir="mercados">Cadastrar</button></div>';
+  if (!fis.length) h += '<div class="linha"><span class="muted">' + semMerc() + '</span>' + (S.mercEstado === 'ok' ? '<button type="button" class="link" data-ir="mercados">Cadastrar</button>' : '') + '</div>';
   else if (comPreco.length && !linhas.length) h += '<div class="linha"><span class="muted">Sem preços até ' + esc(S.raio) + ' km.</span><button type="button" class="link" data-loc>Aumentar</button></div>';
   if (linhas.length > 1) { const mx = Math.max(...linhas.map(r => r.t)) || 1; h += '<details><summary>Comparar ' + esc(linhas.length) + ' mercados</summary>' + linhas.map((r,i) => '<div class="mk' + (i ? '' : ' best') + '"><div class="t"><span>' + esc(r.m.nome) + (ehLojaPro(r.m.id) ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span>' + esc(brl(r.t)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(r.d)) + '</span> · ' + esc(r.n) + ' de ' + esc(comPreco.length) + ' itens</div><div class="bar"><i style="width:' + (100*r.t/mx).toFixed(1) + '%"></i></div></div>').join('') + '</details>'; }
   if (itens.some(it => it.marcado)) h += '<div class="linha"><span class="muted">Terminou as compras?</span><button type="button" class="link" data-concluir>Concluir compra</button></div>';
@@ -1153,7 +1154,7 @@ function renderMercados(){
     ms.length ? ms.map(m => { const pat = ehLojaPro(m.id);
       return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' + infoMerc(m) +
         '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + '</div></div>'; }).join('') :
-    '<div class="empty">Nenhum mercado cadastrado a até 30 km.<br>Cadastre os lugares onde você compra.</div>';
+    '<div class="empty">' + semMerc() + (S.mercEstado === 'ok' ? '<br>Cadastre os lugares onde você compra.' : '') + '</div>';
   $('#admBox').hidden = true; // a gestão das lojas parceiras fica em adm.html
 }
 function modoMerc(m, nota){
@@ -2105,8 +2106,8 @@ $('#bScanErrado').addEventListener('click', () => { const {p, alvo} = leitura; f
 // dados: só o necessário para a localização do usuário
 function okDados(snap){ if (!snap.metadata.fromCache) { clearTimeout(okDados.t); aviso(''); } }
 // com dados já guardados no aparelho, o banco só avisa que conferiu com o servidor se includeMetadataChanges estiver ligado;
-// sem isso, a faixa "ainda não chegaram" aparecia mesmo com tudo carregado. Não gera leituras a mais nem redesenha a tela.
-function ouvir(q, f){ let ini = false; return q.onSnapshot({includeMetadataChanges: true}, snap => { okDados(snap); if (ini && !snap.docChanges().length) return; ini = true; f(snap); }, erroDados); }
+// sem isso, a faixa "ainda não chegaram" aparecia mesmo com tudo carregado. Não gera leituras a mais.
+function ouvir(q, f, conferiu, falhou){ let ini = false; return q.onSnapshot({includeMetadataChanges: true}, snap => { okDados(snap); if (!ini || snap.docChanges().length) { ini = true; f(snap); } if (conferiu && !snap.metadata.fromCache) conferiu(); }, err => { if (falhou) falhou(); erroDados(err); }); }
 function erroDados(err){ clearTimeout(okDados.t); aviso('Não foi possível ler os dados agora (' + err.code + ').'); }
 const esperar = () => { clearTimeout(okDados.t); okDados.t = setTimeout(() => aviso('Os dados ainda não chegaram. O app continua tentando.'), 10000); };
 let subMerc = null, subPrecos = [], chavePrecos = null;
@@ -2124,13 +2125,14 @@ const itemHist = a => Object.assign({preco: a.preco, data: a.data}, a.fonte ? {f
 // mercados: caixa de ±30 km em volta do usuário (filtro no banco); a distância exata é conferida no aparelho
 function assinarMercados(){
   if (subMerc) { subMerc(); subMerc = null; }
-  S.merc.clear();
+  S.merc.clear(); S.mercEstado = 'lendo';
   if (!S.db || !S.loc) { atualizarPrecos(); render(); return; }
   const dLat = LIMITE_KM / 110.574 + 0.01, dLng = LIMITE_KM / (111.320 * Math.cos(S.loc.lat * Math.PI / 180)) + 0.01;
   esperar();
   subMerc = ouvir(S.db.collection('mercados')
     .where('lat', '>=', S.loc.lat - dLat).where('lat', '<=', S.loc.lat + dLat)
-    .limit(2000), snap => { S.merc.clear(); for (const d of snap.docs) { const v = d.data(); if (Math.abs((v.lng || 0) - S.loc.lng) <= dLng) S.merc.set(d.id, Object.assign({id: d.id}, v)); } atualizarPrecos(); render(); });
+    .limit(2000), snap => { S.merc.clear(); for (const d of snap.docs) { const v = d.data(); if (Math.abs((v.lng || 0) - S.loc.lng) <= dLng) S.merc.set(d.id, Object.assign({id: d.id}, v)); } if (S.merc.size) S.mercEstado = 'ok'; atualizarPrecos(); render(); },
+    () => { if (S.mercEstado !== 'ok') { S.mercEstado = 'ok'; render(); } }, () => { S.mercEstado = 'erro'; render(); });
 }
 // preços: só dos mercados a até 30 km e dos últimos 90 dias (filtro no banco)
 function atualizarPrecos(){
@@ -2254,7 +2256,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 14; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 15; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
@@ -2469,7 +2471,7 @@ async function importarOff(){
   importarOff.rodando = false; render();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
-$('#verApp').textContent = 'Versão 13 · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
+$('#verApp').textContent = 'Versão ' + VERSAO_APP + ' · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
 renderSeg(); render();
 }
 </script>
