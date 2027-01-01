@@ -1,9 +1,9 @@
-# Prezzino: onde o projeto está (30/12/2026)
+# Prezzino: onde o projeto está (01/01/2027)
 
 Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 
 ## Situação
-- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 12 conferida no ar em 29/12/2026; a 13 foi entregue em 30/12/2026).
+- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 15 no ar em 31/12/2026; a 16 foi entregue em 01/01/2027).
 - Antes de publicar `firestore.rules`, guarde uma cópia das regras ativas no Firebase e compare.
 - As regras foram testadas em simulação (31 verificações), não no emulador oficial. Depois de publicar, teste um preço e uma correção.
 
@@ -78,3 +78,12 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - Sem assinatura ativa, a lista de preços da loja não aparece no app.
 - Testes: 92 regras simuladas e os fluxos no navegador, mais a automação com um Google simulado. Falta conferir a automação de verdade (`testarContas`).
 - Ideias: a própria pessoa excluir a conta pelo app (LGPD), funil de vendas, vagas de publicidade por região.
+
+## Escolha de mercado e preços por mercado (01/01/2027, versão 16)
+- Partiu da versão 15 publicada no GitHub (feita em outra conversa em 31/12: aviso correto enquanto os mercados carregam). Antes de mexer, sempre comparar com o GitHub: pode haver versão mais nova que a desta pasta.
+- Janela única "Escolher mercado" (`shEscM`) na nota fiscal, em Concluir compra e em Informar preço: busca por nome ou bairro, ordem por distância ou de A a Z e cadastro sem perder o que já foi preenchido. Os `<select>` continuam na página, escondidos, guardando o valor.
+- Nota de CNPJ desconhecido não escolhe mais o mercado mais perto sozinha, porque a ligação do CNPJ é definitiva.
+- Mercado criado a partir de um cupom com a chave lida já nasce com o CNPJ. Nome repetido por perto pede confirmação.
+- Tocar no mercado abre `shMercP`: todos os preços válidos, com origem (loja, clientes, encartes) e data. Em loja parceira, o preço da lista da loja substitui os outros do mesmo produto. Não gera leituras a mais no banco.
+- As regras do banco não mudaram.
+

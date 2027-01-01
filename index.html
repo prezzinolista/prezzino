@@ -193,7 +193,7 @@ ul.items{list-style:none;margin:0;padding:0}
 </main>
 
 <style>
-.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
+#shEscM [data-ord][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tEscM:focus{outline:none}#shMercP{z-index:9}#shMercP .box{min-height:min(70vh,620px);align-content:start}#tMercP:focus{outline:none}#mpOrig[hidden]{display:none}#mpOrig button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#mpLista .tag{display:inline-block}.escM{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:52px;height:auto;padding:8px 14px;font-weight:600}.escM small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.escM i{font-style:normal;font-weight:600;color:var(--acc);white-space:nowrap}#emNovo{width:100%;min-height:48px;height:auto;padding:8px 14px}#shEscM .box{min-height:min(70vh,620px);align-content:start}#emLista .row[aria-current=true] .nm::after{content:" ✓"}#shEscM{z-index:11}#shMerc{z-index:12}#shLogin,#shVerif{z-index:13}.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
 .f2>div{display:grid;gap:4px;align-content:start}.fixo{position:sticky;bottom:0}
 .usar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.usar input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.usar.ja{color:var(--ink2)}
 .lsal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -534,7 +534,7 @@ input,select,textarea{scroll-margin:96px 0 24px}
     <div id="prRes"></div>
   </div>
   <div class="lbl">Mercado</div>
-  <select id="prMerc2" aria-label="Mercado"></select>
+  <select id="prMerc2" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="escM" data-esc="prMerc2" aria-label="Escolher o mercado"></button>
   <div id="prGps" class="muted" aria-live="polite"></div>
   <div class="lbl">Preço que você viu</div>
   <div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2)">R$</span><input id="prVal2" inputmode="decimal" placeholder="0,00" aria-label="Preço em reais" style="padding-left:40px;font-size:22px;font-weight:700;min-height:54px"></div>
@@ -618,7 +618,8 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <div id="ccEstado" hidden><div class="muted" id="ccTxt"></div><div class="ocrbar"><i id="ccBar"></i></div></div>
   <label class="lbl" for="ccValor">Valor pago (R$)</label><input id="ccValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 234,50" class="valorG">
   <p class="muted" id="ccInfo" role="status" style="margin:0"></p>
-  <div class="f2"><div><label class="lbl" for="ccData">Data</label><input id="ccData" type="date" required></div><div><label class="lbl" for="ccMerc">Mercado (opcional)</label><select id="ccMerc"></select></div></div>
+  <div style="display:grid;gap:6px"><div class="lbl">Mercado (opcional)</div><select id="ccMerc" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="escM" data-esc="ccMerc" aria-label="Escolher o mercado da compra"></button></div>
+  <label class="lbl" for="ccData">Data</label><input id="ccData" type="date" required>
   <label class="chk" id="ccSobraL"><input type="checkbox" id="ccSobra" checked><span id="ccSobraT"></span></label>
   <button class="pri" type="submit" id="ccOk">Guardar compra</button></form></div>
 <div class="sheet" id="shCompra" hidden role="dialog" aria-modal="true" aria-labelledby="tCompra"><div class="box"><div class="bh"><h2 id="tCompra">Compra</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><div id="compraCorpo" style="display:grid;gap:14px"></div></div></div>
@@ -629,10 +630,30 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <div class="bh"><h2 id="tNota">Nota fiscal lida</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
   <div id="notaInfo"></div>
   <div class="lbl">De qual mercado é esta nota?</div>
-  <select id="notaMerc" aria-label="Mercado da nota"></select>
-  <button type="button" class="link" id="bNotaNovoMerc" style="justify-self:start">O mercado não está na lista? Cadastrar mercado</button>
+  <select id="notaMerc" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="escM" data-esc="notaMerc" aria-label="Escolher o mercado da nota"></button>
   <button type="button" class="pri" id="bNotaOk">Informar preços desta nota</button>
   <a id="notaLink" target="_blank" rel="noopener noreferrer" hidden>Abrir a nota no site da Sefaz</a>
+</div></div>
+
+<!-- preços de um mercado -->
+<div class="sheet" id="shMercP" hidden role="dialog" aria-modal="true" aria-labelledby="tMercP"><div class="box">
+  <div class="bh"><h2 id="tMercP" tabindex="-1"></h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <div id="mpInfo"></div>
+  <div class="f2" style="grid-template-columns:1fr 1fr"><button type="button" class="pri" id="mpRota">Como chegar</button><button type="button" id="mpPreco">Informar preço</button></div>
+  <input id="mpBusca" type="search" placeholder="Buscar produto neste mercado" aria-label="Buscar produto neste mercado" autocomplete="off">
+  <div class="chips" id="mpOrig" role="group" aria-label="Quem informou o preço"></div>
+  <p class="muted" id="mpTxt" role="status" style="margin:0"></p>
+  <div id="mpLista"></div>
+</div></div>
+
+<!-- escolher mercado -->
+<div class="sheet" id="shEscM" hidden role="dialog" aria-modal="true" aria-labelledby="tEscM"><div class="box">
+  <div class="bh"><h2 id="tEscM" tabindex="-1">Escolher mercado</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <input id="emBusca" type="search" placeholder="Buscar por nome ou bairro" aria-label="Buscar mercado" autocomplete="off">
+  <button type="button" id="emNovo"></button>
+  <div class="chips" role="group" aria-label="Ordem da lista"><button type="button" data-ord="km">Mais perto</button><button type="button" data-ord="az">Nome, de A a Z</button></div>
+  <p class="muted" id="emInfo" role="status" style="margin:0"></p>
+  <div id="emLista"></div>
 </div></div>
 
 <!-- parceiro -->
@@ -715,7 +736,7 @@ function fechar(s){ s.hidden = true; if (s.id === 'shScan') limparMiniatura(); i
 const soltarImg = x => { try { if (x && typeof x.close === 'function') x.close(); } catch (e) {} };
 function limparMiniatura(){ const cv = $('#scanCv'); if (cv) { cv.width = 0; cv.height = 0; } }
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-fechar]')) fechar(s); }));
-addEventListener('keydown', e => { if (e.key === 'Escape') { const s = [...document.querySelectorAll('.sheet')].find(x => !x.hidden); if (s) fechar(s); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const z = x => +getComputedStyle(x).zIndex || 0, s = [...document.querySelectorAll('.sheet')].filter(x => !x.hidden).sort((a, b) => z(a) - z(b)).pop(); if (s) fechar(s); } });
 const icoX = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
 
 // aparência: automático (segue o celular), claro ou escuro
@@ -854,7 +875,7 @@ function lerCoord(s){
   const lat = parseFloat(m[1].replace(',','.')), lng = parseFloat(m[2].replace(',','.'));
   return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) ? {lat, lng} : null;
 }
-const opcoesReg = vazio => '<option value="">' + esc(vazio) + '</option>' + REG.map((r,i) => '<option value="' + i + '">' + esc(r[0]) + '</option>').join('');
+const opcoesReg = vazio => '<option value="">' + esc(vazio) + '</option>' + REG.map((r,i) => [r[0], i]).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([n, i]) => '<option value="' + i + '">' + esc(n) + '</option>').join('');
 try { S.loc = JSON.parse(localStorage.getItem('lc-loc') || 'null'); S.raio = +(localStorage.getItem('lc-raio') ?? 10); } catch (e) { S.loc = null; S.raio = 10; }
 if (/[?&]demo\b/.test(location.search)) { S.loc = {lat: -15.763, lng: -47.883, nome: 'Asa Norte'}; S.raio = 30; document.body.insertAdjacentHTML('afterbegin', '<div style="background:#F4B53F;color:#3A2A06;text-align:center;padding:8px 14px;font-size:14px"><b>Demonstração.</b> Lojas, preços e anúncios são inventados.</div>'); }
 if (!(S.raio > 0) || S.raio > 30) S.raio = 30;
@@ -1146,20 +1167,92 @@ function infoMerc(m){
   const ls = (n.length >= 8 ? '<a href="' + (z ? 'https://wa.me/' + (n.length === 11 ? '55' : '') + n + '" target="_blank" rel="noopener noreferrer' : 'tel:' + n) + '">' + (z ? 'WhatsApp ' : 'Ligar ') + esc(tel) + '</a>' : '') + (/^https:\/\//i.test(m.site || '') ? '<a href="' + esc(m.site) + '" target="_blank" rel="noopener noreferrer">Site</a>' : '');
   return (partes ? '<div class="muted">' + partes + '</div>' : '') + (ls ? '<div class="infoM">' + ls + '</div>' : '');
 }
+// todos os preços que valem hoje neste mercado; em loja parceira, o preço da própria loja substitui os outros
+function precosDoMerc(mid){
+  const out = [], c = S.cat.get(mid); for (const p of S.preco.values()) if (p.mercadoId === mid && !precoLista(p.codigo, mid) && diasDe(p.data) <= 90 && (!p.ate || p.ate >= hoje())) out.push(p);
+  if (c && ehLojaPro(mid)) for (const k of Object.keys(c.itens)) { const p = precoLista(k, mid); if (p) out.push(p); } return out;
+}
+const ORIG = {loja: 'Da loja', cliente: 'De clientes', encarte: 'De encartes', pesquisa: 'De pesquisa'}, origDe = p => ['loja', 'patrocinador'].includes(p.fonte) ? 'loja' : ORIG[p.fonte] ? p.fonte : 'cliente';
+let mpId = '', mpOrig = '', mpMax = 60, mpPed = '';
+function abrirMercP(mid){
+  if (!S.merc.has(mid)) return; mpId = mid; mpOrig = ''; mpMax = 60; $('#mpBusca').value = ''; ultimoFoco = document.activeElement; $('#shMercP').hidden = false; listarMercP(); $('#shMercP .box').scrollTop = 0; setTimeout(() => $('#tMercP').focus({preventScroll: true}), 30);
+}
+function listarMercP(){
+  const m = S.merc.get(mpId); if (!m || $('#shMercP').hidden) return; const c = S.cat.get(mpId), ps = precosDoMerc(mpId), d = dist(m), pro = ehLojaPro(mpId);
+  const falta = ps.map(p => p.codigo).filter(k => !S.prod.has(segId(k)) && !(c && c.itens[k] && c.itens[k][3])); if (falta.length && mpPed !== mpId + falta.length) { mpPed = mpId + falta.length; carregarProdutos([...new Set(falta)]); }
+  const ls = ps.map(p => { const x = S.prod.get(segId(p.codigo)), i = p.fonte === 'loja' && c && c.itens[p.codigo]; return {p, o: origDe(p), n: (x && x.nome) || (i && i[3]) || 'Produto ' + p.codigo, s: [p.marca || (x && x.marca), x && x.qtd ? x.qtd + ' ' + (x.un || '') : ''].filter(Boolean).join(' · ')}; });
+  const cont = {}; ls.forEach(l => { cont[l.o] = (cont[l.o] || 0) + 1; }); if (mpOrig && !cont[mpOrig]) mpOrig = '';
+  $('#tMercP').textContent = m.nome;
+  $('#mpInfo').innerHTML = '<div class="muted">' + esc([m.local, d != null ? fmtKm(d) : ''].filter(Boolean).join(' · ')) + (pro ? ' <span class="tag ver">Verificada</span>' : '') + '</div>' + infoMerc(m);
+  $('#mpPreco').hidden = S.podeEscrever === false; $('#mpBusca').hidden = ls.length < 6 && !$('#mpBusca').value;
+  const ks = Object.keys(ORIG).filter(k => cont[k]); $('#mpOrig').hidden = ks.length < 2; $('#mpOrig').innerHTML = [['', 'Todos', ls.length], ...ks.map(k => [k, ORIG[k], cont[k]])].map(([k, t, n]) => '<button type="button" data-orig="' + k + '" aria-pressed="' + (k === mpOrig) + '">' + esc(t) + ' (' + n + ')</button>').join('');
+  const ts = norm($('#mpBusca').value).split(' ').filter(Boolean), v = ls.filter(l => (!mpOrig || l.o === mpOrig) && (!ts.length || (t => ts.every(x => t.includes(x)))(norm(l.n + ' ' + l.s + ' ' + l.p.codigo)))).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', {numeric: true}) || a.p.preco - b.p.preco);
+  $('#mpTxt').textContent = !ls.length ? 'Ainda não há preços deste mercado. Seja a primeira pessoa a informar.' : !v.length ? 'Nenhum preço encontrado com essa busca.' : pl(v.length, 'preço', 'preços') + (ks.length === 1 ? ' ' + ORIG[ks[0]].toLowerCase() : '') + ', em ordem alfabética';
+  $('#mpLista').innerHTML = v.slice(0, mpMax).map(l => '<button type="button" class="row" data-mpc="' + esc(l.p.codigo) + '"><div><div class="nm">' + esc(l.n) + '</div>' + (l.s ? '<div class="muted">' + esc(l.s) + '</div>' : '') + '<div class="muted">' + tagFonte(l.p.fonte) + ' <span' + (diasDe(l.p.data) > 7 ? ' class="velho"' : '') + '>' + esc(quando(l.p.data)) + '</span>' + (l.p.ate ? ' · até ' + esc(l.p.ate.slice(8) + '/' + l.p.ate.slice(5, 7)) : '') + '</div></div><div class="r"><b>' + esc(brl(l.p.preco)) + '</b></div></button>').join('') + (v.length > mpMax ? '<button type="button" id="mpMais" style="width:100%;margin-top:10px">Mostrar mais ' + Math.min(60, v.length - mpMax) + '</button>' : '');
+}
+$('#mpBusca').addEventListener('input', () => { mpMax = 60; listarMercP(); });
+$('#mpBusca').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('#mpRota').addEventListener('click', () => abrirRota(mpId)); $('#mpPreco').addEventListener('click', () => abrirPreco({mercadoId: mpId}));
+$('#mpOrig').addEventListener('click', e => { const b = e.target.closest('[data-orig]'); if (b) { mpOrig = b.dataset.orig; mpMax = 60; listarMercP(); } });
+$('#mpLista').addEventListener('click', async e => { if (e.target.closest('#mpMais')) { mpMax += 60; listarMercP(); return; } const b = e.target.closest('[data-mpc]'); if (!b) return; S.sel = b.dataset.mpc; await carregarProduto(S.sel); if (!S.prod.has(segId(S.sel))) { toast('Este produto ainda não tem mais detalhes.'); return; } renderPainel(); abrir('shProd'); });
 function renderMercados(){
+  listarMercP();
   const ms = mercVis().sort((a,b) => dist(a) - dist(b)); // ordem neutra: só a distância
   const tipo = {mercado:'Supermercado', atacarejo:'Atacarejo', atacado:'Atacado'};
-  const nPre = {}; for (const p of S.preco.values()) if (!precoLista(p.codigo, p.mercadoId)) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1; for (const [m, c] of S.cat) if (ehLojaPro(m)) nPre[m] = (nPre[m] || 0) + Object.keys(c.itens).length;
+  const nPre = {}, hj = hoje(), lim90 = somaDias(-90); for (const p of S.preco.values()) if ((p.data || '') >= lim90 && (!p.ate || p.ate >= hj) && !precoLista(p.codigo, p.mercadoId)) nPre[p.mercadoId] = (nPre[p.mercadoId] || 0) + 1;
+  for (const [k, c] of S.cat) if (ehLojaPro(k)) nPre[k] = (nPre[k] || 0) + Object.values(c.itens).filter(i => i[1] >= lim90).length;
   $('#listaMerc').innerHTML = !S.loc ? '<div class="empty">Informe sua localização para ver os mercados a até 30 km.<br><button type="button" class="pri" data-loc style="margin-top:12px">Informar localização</button></div>' :
     ms.length ? ms.map(m => { const pat = ehLojaPro(m.id);
-      return '<div class="mk"><div class="t" data-rota="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Como chegar a ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + ' · ' + esc(nPre[m.id] || 0) + ' preços' + (m.geoAprox ? ' · local aproximado' : '') + '</div>' + infoMerc(m) +
+      return '<div class="mk"><div class="t" data-verm="' + esc(m.id) + '" role="button" tabindex="0" style="cursor:pointer" aria-label="Ver os preços de ' + esc(m.nome) + '"><span>' + esc(m.nome) + (pat ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span class="dist">' + esc(fmtKm(dist(m))) + '</span></div><div class="muted">' + esc(tipo[m.tipo] || m.tipo) + (m.geoAprox ? ' · local aproximado' : '') + '</div>' + (n => '<button type="button" class="link" data-verm="' + esc(m.id) + '">' + (n ? 'Ver ' + pl(n, 'preço', 'preços') : 'Ainda sem preços') + '</button>')(nPre[m.id] || 0) + infoMerc(m) +
         '<div><button type="button" class="link" data-rota="' + esc(m.id) + '">Como chegar</button>' + (S.podeEscrever !== false ? '<button type="button" class="link" data-preco="' + esc(m.id) + '">Informar preço</button>' : '') + '<button type="button" class="link" data-geo="' + esc(m.id) + '">Editar mercado</button>' + '</div></div>'; }).join('') :
     '<div class="empty">' + semMerc() + (S.mercEstado === 'ok' ? '<br>Cadastre os lugares onde você compra.' : '') + '</div>';
   $('#admBox').hidden = true; // a gestão das lojas parceiras fica em adm.html
 }
-function modoMerc(m, nota){
+// ===== escolher mercado: o <select> escondido guarda o valor; o botão mostra e abre a janela de busca =====
+let emSel = '', emOrd = 'km', mercVolta = null, mercDup = '';
+try { if (localStorage.getItem('lc-ordm') === 'az') emOrd = 'az'; } catch (e) {}
+const kmEsc = m => { const g = emSel === 'prMerc2' ? kmGps(m) : null; return g != null ? g : dist(m); };
+function opcoesMerc(ms, kmDe, vazio){ return (vazio != null ? '<option value="">' + esc(vazio) + '</option>' : '') + ms.map(m => { const d = kmDe(m); return '<option value="' + esc(m.id) + '">' + esc(m.nome + (d != null ? ' · ' + fmtKm(d) : '')) + '</option>'; }).join(''); }
+function pintarMerc(id){
+  const sel = $('#' + id), b = document.querySelector('[data-esc="' + id + '"]'), m = S.merc.get(sel.value), op = sel.selectedOptions[0], d = m && ((id === 'prMerc2' ? kmGps(m) : null) ?? dist(m));
+  b.innerHTML = sel.value ? '<span>' + esc(m ? m.nome : op.textContent) + (m ? '<small>' + esc([m.local, d != null ? fmtKm(d) : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</span><i>Trocar</i>' : '<span>Escolher o mercado</span><i>Buscar</i>';
+}
+function abrirEscM(id){
+  emSel = id; $('#emBusca').value = ''; $('#emBusca').hidden = false; ultimoFoco = document.querySelector('[data-esc="' + id + '"]'); listarEscM(); $('#shEscM').hidden = false; $('#shEscM .box').scrollTop = 0;
+  setTimeout(() => $('#tEscM').focus(), 30); // sem abrir o teclado, para a lista aparecer inteira
+}
+function listarEscM(){
+  const q = norm($('#emBusca').value), ts = q.split(' ').filter(Boolean), todos = [...S.merc.values()].filter(m => { const d = kmEsc(m); return d != null && (d <= LIMITE_KM || visivel(m)); });
+  const ms = todos.filter(m => { const t = norm(m.nome + ' ' + (m.local || '')); return ts.every(x => t.includes(x)); }).sort((a, b) => emOrd === 'az' ? a.nome.localeCompare(b.nome, 'pt-BR', {numeric: true}) || kmEsc(a) - kmEsc(b) : kmEsc(a) - kmEsc(b));
+  document.querySelectorAll('#shEscM [data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === emOrd)));
+  $('#emNovo').textContent = q ? 'Cadastrar “' + $('#emBusca').value.trim().slice(0, 60) + '”' : 'Não está na lista? Cadastrar mercado';
+  $('#emInfo').textContent = !S.loc ? 'Informe sua localização na tela inicial para ver os mercados por perto.' : !ms.length ? (q ? 'Nenhum mercado com esse nome até 30 km. Você pode cadastrar.' : 'Nenhum mercado cadastrado até 30 km.') : pl(ms.length, 'mercado', 'mercados') + (emOrd === 'az' ? ', em ordem alfabética' : ', do mais perto ao mais longe de você');
+  const at = $('#' + emSel).value;
+  $('#emLista').innerHTML = (emSel === 'ccMerc' && at && !q ? '<button type="button" class="row" data-em=""><div class="nm">Não informar o mercado</div></button>' : '') + ms.map(m => '<button type="button" class="row" data-em="' + esc(m.id) + '"' + (m.id === at ? ' aria-current="true"' : '') + '><div><div class="nm">' + esc(m.nome) + '</div><div class="muted">' + esc([m.local, m.geoAprox ? 'local aproximado' : ''].filter(Boolean).join(' · ')) + '</div></div><span class="dist">' + esc(fmtKm(kmEsc(m))) + '</span></button>').join('');
+}
+function definirMerc(id, mid, nome){
+  const sel = $('#' + id); if (mid && ![...sel.options].some(o => o.value === mid)) sel.add(new Option(nome || (S.merc.get(mid) || {}).nome || '', mid));
+  sel.value = mid; sel.dispatchEvent(new Event('change')); pintarMerc(id);
+}
+document.querySelectorAll('[data-esc]').forEach(b => b.addEventListener('click', () => abrirEscM(b.dataset.esc)));
+$('#emBusca').addEventListener('input', listarEscM);
+$('#emBusca').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('#shEscM').addEventListener('click', e => {
+  const o = e.target.closest('[data-ord]'); if (o) { emOrd = o.dataset.ord; try { localStorage.setItem('lc-ordm', emOrd); } catch (x) {} listarEscM(); return; }
+  const l = e.target.closest('[data-em]'); if (l) { definirMerc(emSel, l.dataset.em); fechar($('#shEscM')); }
+});
+$('#emNovo').addEventListener('click', () => {
+  const nome = $('#emBusca').value.trim().slice(0, 120), id = emSel; if (precisaIdentificar('Entre para cadastrar mercados.')) return;
+  fechar($('#shEscM'));
+  if (id === 'notaMerc') { const nf = S.notaLida; if (!nf) return; fechar($('#shNota')); modoMerc(null, nf); }
+  else modoMerc(null, null, id);
+  $('#mNome').value = nome;
+});
+function modoMerc(m, nota, volta){
+  mercDup = ''; mercVolta = volta || null;
   S.notaPendente = nota || null; const mn = $('#mNota'); mn.hidden = !nota;
   if (nota) mn.innerHTML = 'Cadastrando o mercado da nota fiscal (CNPJ ' + esc(fmtCnpj(nota.cnpj)) + '). Ao salvar, você já informa os preços da nota. Se estiver no mercado, toque em <b>Estou no mercado agora</b>.';
+  if (volta) { mn.hidden = false; mn.textContent = volta === 'ccMerc' ? 'Ao salvar, você volta para a sua compra com este mercado escolhido.' : 'Ao salvar, você volta para o preço com este mercado escolhido.'; }
   $('#mEdit').value = m ? m.id : ''; $('#tMerc').textContent = m ? 'Editar mercado' : 'Novo mercado'; $('#bMercSalvar').textContent = m ? 'Salvar alterações' : 'Salvar mercado';
   $('#mNome').value = m ? m.nome : ''; $('#mTipo').value = m && ['mercado','atacarejo','atacado'].includes(m.tipo) ? m.tipo : 'mercado'; $('#mLocal').value = m ? (m.local || '') : '';
   $('#mReg').value = ''; $('#mCoord').value = m && temGeo(m) && !m.geoAprox ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : '';
@@ -1168,6 +1261,7 @@ function modoMerc(m, nota){
 $('#bNovoMerc').addEventListener('click', () => { if (precisaIdentificar('Entre para cadastrar mercados.')) return; modoMerc(null); });
 $('#listaMerc').addEventListener('click', async e => {
   if (e.target.closest('[data-loc]')) { $('#bLoc').click(); return; }
+  const vm = e.target.closest('[data-verm]'); if (vm) { abrirMercP(vm.dataset.verm); return; }
   const rt = e.target.closest('[data-rota]'); if (rt) { abrirRota(rt.dataset.rota); return; }
   const pm = e.target.dataset.preco; if (pm) { abrirPreco({mercadoId: pm}); return; }
   const g = e.target.dataset.geo; if (g) { if (precisaIdentificar('Entre para atualizar os dados do mercado.')) return; modoMerc(S.merc.get(g)); return; }
@@ -1184,12 +1278,15 @@ $('#fMerc').addEventListener('submit', async e => {
   // ao editar, sem local novo, mantém o local que já estava
   if (!c && !r && !edit) { toast('Informe onde fica o mercado.'); return; }
   const geo = c ? {lat: c.lat, lng: c.lng, geoAprox: false} : r ? {lat: r[1], lng: r[2], geoAprox: true} : {};
+  if (!edit && mercDup !== norm(nome)) { const ig = [...S.merc.values()].find(m => temGeo(m) && norm(m.nome) === norm(nome) && km(m, geo) < (m.geoAprox || geo.geoAprox ? 5 : 1)); if (ig) { mercDup = norm(nome); toast('Já existe “' + ig.nome + '”' + (ig.local ? ' em ' + ig.local : '') + '. Se for outro, toque em Salvar de novo.'); return; } }
   try {
     if (edit) { const dep = Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim()}, geo); const ant = S.merc.get(edit); await S.db.doc('mercados/' + edit).update(Object.assign({}, dep, assinatura())); registrarEdicao('mercado', edit, ant, dep); toast('Mercado atualizado. Obrigado!'); }
     else {
-      const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6), nota = S.notaPendente;
-      await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, assinatura(), nota ? {cnpj: nota.cnpj} : {}, geo)); toast('Mercado cadastrado');
+      const id = segId(nome.toLowerCase()) + '-' + Math.random().toString(36).slice(2,6), nota = S.notaPendente, volta = mercVolta, ft = volta === 'ccMerc' && cc && cc.foto || {}, cj = nota ? nota.cnpj : ft.chave && ft.cnpj && ![...S.merc.values()].some(m => m.cnpj === ft.cnpj) ? ft.cnpj : '';
+      await S.db.doc('mercados/' + id).set(Object.assign({nome, tipo: $('#mTipo').value, local: $('#mLocal').value.trim() || (r ? r[0] : ''), criado: Date.now()}, assinatura(), cj ? {cnpj: cj} : {}, geo)); toast('Mercado cadastrado');
       S.notaPendente = null; fechar($('#shMerc'));
+      if (volta) { mercVolta = null; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100));
+        if (volta === 'ccMerc' ? cc : visivel(S.merc.get(id)) || kmGps(S.merc.get(id)) <= LIMITE_KM && S.merc.has(id)) definirMerc(volta, id, nome); else if (volta !== 'ccMerc') toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
       if (nota) { S.nota = {mercadoId: id, t: Date.now()}; for (let i = 0; i < 30 && !S.merc.has(id); i++) await new Promise(ok => setTimeout(ok, 100)); if (visivel(S.merc.get(id))) seguirNota(id, nota); else toast('Mercado cadastrado, mas fica a mais de 30 km de você. Confira o local.'); }
       return;
     }
@@ -1270,7 +1367,7 @@ $('#rotaOpc').addEventListener('click', e => {
   setTimeout(() => fechar($('#shRota')), 400);
 });
 $('#rotaTrocar').addEventListener('click', () => renderRota(true));
-$('#listaMerc').addEventListener('keydown', e => { const r = e.target.closest('div[data-rota]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirRota(r.dataset.rota); } });
+$('#listaMerc').addEventListener('keydown', e => { const r = e.target.closest('div[data-verm]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirMercP(r.dataset.verm); } });
 let prSel = null, voltarPreco = false, prConfirma = false;
 // GPS na hora de informar o preço: sugere o mercado onde a pessoa está e avisa se o escolhido fica longe
 let prGps = null, prGpsConf = false, prMexeu = false, prGpsPedido = 0;
@@ -1296,14 +1393,14 @@ function localizarPreco(o){
     // reordena a lista pela distância real de agora
     const sel = $('#prMerc2'), atual = sel.value, ms = [...S.merc.values()].filter(m => temGeo(m) && !ehRef(m)).sort((a, b) => kmGps(a) - kmGps(b));
     const visiveis = ms.filter(m => kmGps(m) <= 30 || [...sel.options].some(op => op.value === m.id));
-    if (visiveis.length) sel.innerHTML = visiveis.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(kmGps(m))) + '</option>').join('');
+    if (visiveis.length) sel.innerHTML = opcoesMerc(visiveis, kmGps);
     const perto = ms.find(m => !m.geoAprox && kmGps(m) <= LIM_GPS()), manter = (o.mercadoId || prMexeu) && [...sel.options].some(op => op.value === atual);
-    sel.value = manter ? atual : (perto || visiveis.find(m => !m.geoAprox) || visiveis[0] || {}).id;
+    sel.value = manter ? atual : (perto || visiveis.find(m => !m.geoAprox) || visiveis[0] || {}).id; pintarMerc('prMerc2'); if (!$('#shEscM').hidden && emSel === 'prMerc2') listarEscM();
     infoPreco(); avisoGps();
     if (!perto && !o.mercadoId) {
       const el2 = $('#prGps'); el2.classList.add('alerta');
       el2.innerHTML = 'Nenhum mercado cadastrado onde você está' + (ms[0] ? ' (o mais perto fica a ' + esc(fmtKm(kmGps(ms[0]))) + ')' : '') + '. <button type="button" class="link" id="bGpsNovoMerc">Cadastrar este mercado</button>';
-      $('#bGpsNovoMerc').onclick = () => { const g = prGps; fechar($('#shPreco')); modoMerc(null); $('#mCoord').value = g.lat.toFixed(5) + ', ' + g.lng.toFixed(5); const d = $('#mCoord').closest('details'); if (d) d.open = true; };
+      $('#bGpsNovoMerc').onclick = () => { const g = prGps; modoMerc(null, null, 'prMerc2'); $('#mCoord').value = g.lat.toFixed(5) + ', ' + g.lng.toFixed(5); const d = $('#mCoord').closest('details'); if (d) d.open = true; };
     }
   }, err => {
     if (pedido !== prGpsPedido) return;
@@ -1463,20 +1560,14 @@ function abrirNota(nf){
   const doCnpj = ms.find(m => m.cnpj === nf.cnpj);
   S.notaLida = nf;
   $('#notaInfo').innerHTML = '<div class="lbl">CNPJ do emissor</div><div class="nm" style="font-size:18px">' + esc(fmtCnpj(nf.cnpj)) + '</div><div class="muted">Emitida em ' + esc(mesTxt) + (doCnpj ? ' · ' + esc(doCnpj.nome) : '') + '</div><p class="dica" style="margin-top:8px">Os preços que você informar agora saem com o selo <b>Com nota fiscal</b>. Abra a nota para conferir os valores.</p>';
-  $('#notaMerc').innerHTML = ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
-  $('#notaMerc').value = doCnpj ? doCnpj.id : ms[0].id;
-  $('#bNotaNovoMerc').hidden = !!doCnpj;
-  if (!doCnpj) $('#notaInfo').insertAdjacentHTML('beforeend', '<p class="muted" style="margin:8px 0 0">Este CNPJ ainda não está ligado a nenhum mercado. Escolha o mercado na lista ou cadastre um novo.</p>');
+  $('#notaMerc').innerHTML = opcoesMerc(ms, dist, '');
+  $('#notaMerc').value = doCnpj ? doCnpj.id : ''; pintarMerc('notaMerc');
+  if (!doCnpj) $('#notaInfo').insertAdjacentHTML('beforeend', '<p class="muted" style="margin:8px 0 0">É a primeira nota deste mercado no Prezzino. Escolha qual é ou cadastre; nas próximas, o app reconhece sozinho.</p>');
   const a = $('#notaLink'); a.hidden = !nf.url; if (nf.url) a.href = nf.url;
   abrir('shNota');
 }
-$('#bNotaNovoMerc').addEventListener('click', () => {
-  const nf = S.notaLida; if (!nf) return;
-  if (precisaIdentificar('Entre para cadastrar o mercado desta nota.')) return;
-  fechar($('#shNota')); modoMerc(null, nf);
-});
 $('#bNotaOk').addEventListener('click', async () => {
-  const mid = $('#notaMerc').value, m = S.merc.get(mid), nf = S.notaLida; if (!m || !nf) return;
+  const mid = $('#notaMerc').value, m = S.merc.get(mid), nf = S.notaLida; if (!nf) return; if (!m) { toast('Escolha o mercado desta nota.'); abrirEscM('notaMerc'); return; }
   if (m.cnpj && m.cnpj !== nf.cnpj) { toast('Esse mercado tem outro CNPJ. Escolha o mercado certo.'); return; }
   if (!m.cnpj && S.podeEscrever !== false) { if (S.identificado) try { await S.db.doc('mercados/' + mid).update(Object.assign({cnpj: nf.cnpj}, assinatura())); } catch (e) {} }
   S.nota = {mercadoId: mid, t: Date.now()};
@@ -1756,7 +1847,7 @@ function abrirConcluir(o){
   cc = {compra: c, itens: c ? [] : o.itens, marc, est: e, foto: null, itensCupom: [], dataTocada: false, mercTocado: false};
   $('#shCompra').hidden = true; $('#tConcluir').textContent = c ? 'Valor da compra' : marc.length ? 'Concluir compra' : 'Lançar uma compra'; $('#ccEstado').hidden = true; $('#ccFoto').hidden = false;
   $('#ccValor').value = c && c.pago ? c.pago.toFixed(2).replace('.', ',') : ''; $('#ccData').value = c ? c.data : hoje(); $('#ccData').max = hoje();
-  const ms = S.loc ? mercVis().sort((a, b) => dist(a) - dist(b)) : []; $('#ccMerc').innerHTML = '<option value="">Não informar</option>' + (c && c.mercadoId && !ms.some(m => m.id === c.mercadoId) ? '<option value="' + esc(c.mercadoId) + '">' + esc(c.mercado) + '</option>' : '') + ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join(''); $('#ccMerc').value = (c && c.mercadoId) || '';
+  const ms = S.loc ? mercVis().sort((a, b) => dist(a) - dist(b)) : []; $('#ccMerc').innerHTML = opcoesMerc(ms, dist, 'Não informar') + (c && c.mercadoId && !ms.some(m => m.id === c.mercadoId) ? '<option value="' + esc(c.mercadoId) + '">' + esc(c.mercado) + '</option>' : ''); $('#ccMerc').value = (c && c.mercadoId) || ''; pintarMerc('ccMerc');
   $('#ccSobraL').hidden = !sobra; $('#ccSobra').checked = true; $('#ccSobraT').textContent = sobra === 1 ? 'Manter na lista o item que não comprei' : 'Manter na lista os ' + sobra + ' itens que não comprei';
   infoCC(); abrir('shConcluir');
 }
@@ -1767,7 +1858,7 @@ function aplicarCupom(d){
   if (!cc) return false; const dup = jaLancado(d.chave); if (dup) { cc.foto = null; cc.itensCupom = []; $('#ccValor').value = cc.compra && cc.compra.pago ? $('#ccValor').value : ''; infoCC('Este cupom já foi lançado na compra de ' + dataBR(dup.data) + ', de ' + brl(valorDe(dup)) + '.'); return false; }
   cc.foto = Object.assign(cc.foto || {}, Object.fromEntries(Object.entries(d).filter(([, v]) => v)));
   if (d.data && !cc.dataTocada && !cc.compra) $('#ccData').value = d.data;
-  if (d.cnpj && !cc.mercTocado && !$('#ccMerc').value) { const m = [...S.merc.values()].find(x => x.cnpj === d.cnpj), ant = S.compras.find(c => c.cnpj === d.cnpj && c.mercadoId), id = (m && m.id) || (ant && ant.mercadoId); if (id && [...$('#ccMerc').options].some(x => x.value === id)) $('#ccMerc').value = id; }
+  if (d.cnpj && !cc.mercTocado && !$('#ccMerc').value) { const m = [...S.merc.values()].find(x => x.cnpj === d.cnpj), ant = S.compras.find(c => c.cnpj === d.cnpj && c.mercadoId), id = (m && m.id) || (ant && ant.mercadoId); if (id && [...$('#ccMerc').options].some(x => x.value === id)) { $('#ccMerc').value = id; pintarMerc('ccMerc'); } }
   return true;
 }
 async function lerCupomTotal(f){
@@ -1791,7 +1882,7 @@ function itemCompra(it, mid, cup){
 $('#fConcluir').addEventListener('submit', e => {
   e.preventDefault(); if (!cc || !S.uid) return; const txt = $('#ccValor').value.trim(), v = lerPreco(txt), mid = $('#ccMerc').value, m = S.merc.get(mid), ft = cc.foto || {}, dt = $('#ccData').value;
   if (txt && !(v > 0)) { toast('Confira o valor, por exemplo 234,50.'); return; } if (!txt && !cc.marc.length) { toast('Informe quanto você pagou.'); $('#ccValor').focus(); return; } if (!dt || dt > hoje()) { toast('Confira a data da compra.'); return; }
-  const comum = {data: dt, pago: v > 0 ? v : 0, mercadoId: mid, mercado: m ? m.nome : (cc.compra && cc.compra.mercadoId === mid && cc.compra.mercado) || ''}; if (ft.chave) comum.chave = ft.chave; if (ft.cnpj) comum.cnpj = ft.cnpj;
+  const comum = {data: dt, pago: v > 0 ? v : 0, mercadoId: mid, mercado: m ? m.nome : (cc.compra && cc.compra.mercadoId === mid && cc.compra.mercado) || (mid && $('#ccMerc').selectedOptions[0].textContent) || ''}; if (ft.chave) comum.chave = ft.chave; if (ft.cnpj) comum.cnpj = ft.cnpj;
   let id, compra; const cup = cc.itensCupom;
   if (cc.compra) { id = cc.compra.id; compra = Object.assign({}, cc.compra, comum); gravarJa(colUser('compras').doc(id).update(comum)); }
   else {
@@ -1887,8 +1978,8 @@ function abrirPreco(o = {}){
   if (!S.loc) { toast('Informe sua localização primeiro.'); $('#bLoc').click(); return; }
   const ms = mercVis().sort((a,b) => dist(a) - dist(b));
   if (!ms.length) { toast('Nenhum mercado a até 30 km. Cadastre o mercado primeiro.'); modoMerc(null); return; }
-  $('#prMerc2').innerHTML = ms.map(m => '<option value="' + esc(m.id) + '">' + esc(m.nome) + ' · ' + esc(fmtKm(dist(m))) + '</option>').join('');
-  $('#prMerc2').value = o.mercadoId && S.merc.has(o.mercadoId) ? o.mercadoId : ms[0].id;
+  prGps = null; $('#prMerc2').innerHTML = opcoesMerc(ms, dist);
+  $('#prMerc2').value = o.mercadoId && S.merc.has(o.mercadoId) ? o.mercadoId : ms[0].id; pintarMerc('prMerc2');
   $('#tPreco').textContent = notaAtiva($('#prMerc2').value) ? 'Preços da nota fiscal' : 'Informar preço';
   prSel = o.codigo ? S.prod.get(segId(o.codigo)) || null : null;
   $('#prVal2').value = ''; limparCampo('#prBusca'); $('#prRes').innerHTML = ''; prConfirma = false;
@@ -2256,7 +2347,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 15; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 16; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
