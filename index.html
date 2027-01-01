@@ -93,7 +93,7 @@ ul.items{list-style:none;margin:0;padding:0}
 </style>
 <main class="wrap">
 <section id="v-lista">
-  <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem vende perto de você</p></div>
+  <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem vende perto de você <span class="tag teste">Versão de testes</span></p></div>
   <div class="card resumo" id="resumo"></div>
   <div class="card" id="cxGastoMes" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
@@ -111,6 +111,7 @@ ul.items{list-style:none;margin:0;padding:0}
     <ul class="items" id="ulItens"></ul>
     <div class="acoesL"><button type="button" class="link" id="bListas">Minhas listas</button><button type="button" class="link" id="bSalvarL" hidden>Salvar esta lista</button><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
   </div>
+<p class="avisoP">Valores estimados com preços informativos. Vale o preço do mercado.</p>
 </section>
 
 <style>
@@ -132,6 +133,7 @@ ul.items{list-style:none;margin:0;padding:0}
     </div>
     <div id="listaProd"></div>
   </div>
+<p class="avisoP">Preços informados por clientes, lojas e encartes. Confirme no mercado.</p>
 </section>
 
 <section id="v-mercados" hidden>
@@ -141,6 +143,7 @@ ul.items{list-style:none;margin:0;padding:0}
     <div id="listaMerc"></div>
     <div id="admBox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button type="button" id="bAbrirImp">Importar catálogo de loja (Loja Pro)</button></div>
   </div>
+<p class="avisoP">Endereços e distâncias podem ter erros. Confirme antes de sair.</p>
 </section>
 
 <section id="v-gastos" hidden></section>
@@ -158,10 +161,9 @@ ul.items{list-style:none;margin:0;padding:0}
     <p class="muted" style="margin:10px 0 0">No automático, o app segue o modo claro ou escuro do celular.</p>
   </div>
   <div class="card sec" id="cxInstMais">
-    <div class="hdi"><h2>Instalar no celular</h2><button type="button" class="info" data-info="ajInst" aria-expanded="false" aria-controls="ajInst" aria-label="Como instalar">i</button></div>
-    <p class="muted" style="margin:8px 0 0">Coloque o Prezzino na tela inicial e abra como um app, em tela cheia.</p>
-    <div id="instMaisBtn"></div>
-    <p class="dica" id="ajInst" hidden><b>iPhone:</b> no Safari, toque em Compartilhar › Adicionar à Tela de Início. <b>Android:</b> no Chrome, toque nos três pontos › Instalar app (ou Adicionar à tela inicial).</p>
+    <div class="hdi"><h2>Instalar no celular</h2></div>
+    <p class="muted" style="margin:8px 0 0">Deixe sua lista de compras na tela do celular e abra com um toque.</p>
+    <button type="button" class="pri" data-inst-abrir style="width:100%;margin-top:10px">Ver como instalar</button>
   </div>
   <div class="card sec" id="cxGastos"></div>
   <div class="card sec" id="cxMeusAlertas"></div>
@@ -185,15 +187,15 @@ ul.items{list-style:none;margin:0;padding:0}
     <p><b>Cada preço mostra a origem e a data:</b> verificado pela loja, conferido com nota fiscal ou informado por cliente.</p>
     <p><b>Sua localização</b> fica só neste aparelho e serve para achar mercados por perto. Você pode apagá-la no botão do topo.</p>
     <p><b>Sua lista, seus gastos e seus alertas</b> ficam privados: sem conta, ligados a este aparelho; com conta, ligados a ela. Fotos de código de barras e de nota fiscal são lidas no aparelho e não são guardadas. Do cupom ficam só o valor, a data, o mercado e o número da nota, para não lançar duas vezes. As lojas não têm acesso aos seus gastos, e o app não os mostra à equipe. Se você cria uma conta, a equipe vê seu nome, e-mail, data de criação, último acesso e os preços e correções que você enviou.</p>
-    <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Nenhum dado individual é vendido.</p>
+    <p><b>Estatísticas anônimas:</b> ao concluir uma compra, o app registra só o dia, a região aproximada e a quantidade de itens, sem nome nem conta, para medir o uso. Na primeira abertura, conta uma visita (e uma instalação, se houver) e por qual link a pessoa chegou. Nenhum dado individual é vendido.</p>
     <p><b>Catálogo de produtos:</b> inclui nomes e fotos do <a href="https://br.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base colaborativa aberta (licença ODbL; fotos CC BY-SA).</p>
-    <p class="muted" style="margin-bottom:0">Pedidos sobre seus dados: fale com o responsável pelo Prezzino.</p>
+    <p style="margin-bottom:0"><a href="termos.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Termos de Uso e Privacidade</a><br><span class="muted">Pedidos sobre seus dados: prezzinolista@gmail.com</span></p>
   </div>
 </section>
 </main>
 
 <style>
-#shEscM [data-ord][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tEscM:focus{outline:none}#shMercP{z-index:9}#shMercP .box{min-height:min(70vh,620px);align-content:start}#tMercP:focus{outline:none}#mpOrig[hidden]{display:none}#mpOrig button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#mpLista .tag{display:inline-block}.escM{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:52px;height:auto;padding:8px 14px;font-weight:600}.escM small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.escM i{font-style:normal;font-weight:600;color:var(--acc);white-space:nowrap}#emNovo{width:100%;min-height:48px;height:auto;padding:8px 14px}#shEscM .box{min-height:min(70vh,620px);align-content:start}#emLista .row[aria-current=true] .nm::after{content:" ✓"}#shEscM{z-index:11}#shMerc{z-index:12}#shLogin,#shVerif{z-index:13}.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
+#shEscM [data-ord][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tEscM:focus{outline:none}#shInst{z-index:13}#shTermos{z-index:14}#shTermos .box{gap:14px}#tTermos:focus{outline:none}#shTermos a{color:var(--acc);font-weight:600;display:inline-flex;min-height:40px;align-items:center}.avT{list-style:none;margin:0;padding:0;display:grid;gap:10px}.avT li{background:var(--creme);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}.tag.teste{background:light-dark(#ffe3b3,#4a3510);color:light-dark(#6b4200,#ffd58f);font-size:12px}.avisoP{margin:14px 4px 0;font-size:14px;color:var(--ink2)}#shTermos button:disabled{opacity:.5}#tInst:focus{outline:none}.pI{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:p}.pI li{counter-increment:p;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;background:var(--creme);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.35}.pI li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center}.pI .gl{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center}.pI .gl svg{width:26px;height:26px}.pI small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}#instCorpo .escolha{display:grid;grid-template-columns:1fr 1fr;gap:10px}#instCorpo button,#instCorpo .btnlike{min-height:52px;font-size:17px}#instCorpo .link{min-height:44px;font-size:16px}.icoApp{flex:none;width:72px;height:72px;border-radius:18px;display:block}#shMercP{z-index:9}#shMercP .box{min-height:min(70vh,620px);align-content:start}#tMercP:focus{outline:none}#mpOrig[hidden]{display:none}#mpOrig button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#mpLista .tag{display:inline-block}.escM{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:52px;height:auto;padding:8px 14px;font-weight:600}.escM small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.escM i{font-style:normal;font-weight:600;color:var(--acc);white-space:nowrap}#emNovo{width:100%;min-height:48px;height:auto;padding:8px 14px}#shEscM .box{min-height:min(70vh,620px);align-content:start}#emLista .row[aria-current=true] .nm::after{content:" ✓"}#shEscM{z-index:11}#shMerc{z-index:12}#shLogin,#shVerif{z-index:13}.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
 .f2>div{display:grid;gap:4px;align-content:start}.fixo{position:sticky;bottom:0}
 .usar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.usar input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.usar.ja{color:var(--ink2)}
 .lsal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -311,7 +313,7 @@ body.loja .nm{font-size:19px}
 body.loja .item input[type=checkbox]{width:34px;height:34px}
 body.loja #cxOfertas,body.loja #cxAlertas,body.loja #anLista{display:none!important}
 #listaProd .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}#listaProd .linha .link{flex:none}.oferta .pof{color:var(--ink);font-size:17px}.avisoG{margin-top:10px;background:var(--creme);border-radius:16px;padding:12px 16px}
-.anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anuT{display:grid;align-items:center}.anuT>.anu{grid-area:1/1;min-width:0}.anuT>.prox{visibility:hidden}.anuT>.on{animation:anuE .35s ease}@keyframes anuE{from{opacity:0}}.anuP{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink2);font-size:14px}.anuP[hidden]{display:none}.anuP .link{min-height:40px;padding:0}.anu.sem{grid-template-columns:1fr}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
+.anu{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.anuT{display:grid;align-items:center}.anuT>.anu{grid-area:1/1;min-width:0}.anuT>.prox{visibility:hidden}.anuT>.on{animation:anuE .35s ease}@keyframes anuE{from{opacity:0}}.anuP{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink2);font-size:14px}.anuP[hidden]{display:none}.anuP .link{min-height:40px;padding:0}.anu.sem{grid-template-columns:1fr}.anD{width:84px;height:84px;display:block}.anu img{width:84px;height:84px;object-fit:cover;border-radius:14px}.anu a{display:inline-flex;align-items:center;min-height:40px;color:var(--acc);font-weight:600}
 a.mapa{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
 a.mapa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a.mapa .pin{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--acc2);color:var(--acc)}
@@ -575,7 +577,7 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <div id="rotaOpc" style="display:grid;gap:8px"></div>
   <label class="chk" id="rotaLembrarBox"><input type="checkbox" id="rotaLembrar" checked><span>Usar sempre este app de mapas</span></label>
   <button type="button" class="link" id="rotaTrocar" hidden>Escolher outro app de mapas</button>
-  <p class="muted" style="margin:0;font-size:13px">O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
+  <p class="muted" style="margin:0;font-size:13px">O endereço pode ter erros: confirme com o mercado antes de sair. O app de mapas abre fora do Prezzino. Se ele não estiver instalado, a rota abre no navegador.</p>
 </div></div>
 
 <div class="sheet" id="shVerif" hidden role="dialog" aria-modal="true" aria-labelledby="tVerif"><div class="box">
@@ -635,6 +637,24 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <a id="notaLink" target="_blank" rel="noopener noreferrer" hidden>Abrir a nota no site da Sefaz</a>
 </div></div>
 
+<!-- termos: só some depois do aceite -->
+<div class="sheet" id="shTermos" hidden role="dialog" aria-modal="true" aria-labelledby="tTermos"><form class="box" id="fTermos">
+  <div class="bh"><h2 id="tTermos" tabindex="-1">Antes de começar</h2><span class="tag teste">Versão de testes</span></div>
+  <ul class="avT">
+    <li><b>O Prezzino está em testes.</b> Pode ter falhas, mudar ou ficar fora do ar.</li>
+    <li><b>Os preços são uma referência.</b> Vêm de clientes, lojas e encartes, e podem estar errados ou desatualizados. Vale o preço do mercado.</li>
+    <li><b>A localização pode ter erros.</b> Confirme endereço e horário do mercado antes de sair.</li>
+    <li><b>Na medida permitida pela lei, o Prezzino não responde</b> por diferença de preço, falta de produto ou erro na localização do estabelecimento.</li>
+  </ul>
+  <p style="margin:0"><a href="termos.html" target="_blank" rel="noopener">Ler os Termos de Uso</a> · <a href="termos.html#privacidade" target="_blank" rel="noopener">Privacidade</a></p>
+  <label class="chk" style="font-size:17px"><input type="checkbox" id="teOk"><span>Li e concordo com os Termos de Uso e sei que esta é uma versão de testes.</span></label>
+  <button type="submit" class="pri" id="teIr" disabled>Concordar e continuar</button>
+  <p class="muted" style="margin:0;font-size:14px">Não concorda? Basta fechar o aplicativo.</p>
+</form></div>
+
+<!-- instalar: pergunta e passo a passo para cada celular -->
+<div class="sheet" id="shInst" hidden role="dialog" aria-modal="true" aria-labelledby="tInst"><div class="box"><div class="bh"><h2 id="tInst" tabindex="-1"></h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><div id="instCorpo" style="display:grid;gap:14px"></div></div></div>
+
 <!-- preços de um mercado -->
 <div class="sheet" id="shMercP" hidden role="dialog" aria-modal="true" aria-labelledby="tMercP"><div class="box">
   <div class="bh"><h2 id="tMercP" tabindex="-1"></h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
@@ -644,6 +664,7 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <div class="chips" id="mpOrig" role="group" aria-label="Quem informou o preço"></div>
   <p class="muted" id="mpTxt" role="status" style="margin:0"></p>
   <div id="mpLista"></div>
+  <p class="avisoP">Preços e endereço são informativos e podem ter mudado. Confirme com o mercado.</p>
 </div></div>
 
 <!-- escolher mercado -->
@@ -731,7 +752,7 @@ const limparCampo = id => { const i = $(id); i.value = ''; i.dispatchEvent(new E
 // folhas (sheets)
 let ultimoFoco = null;
 function abrir(id){ ultimoFoco = document.activeElement; const s = $('#' + id); s.hidden = false; const f = s.querySelector('input:not([type=hidden]),select,button.pri'); if (f) setTimeout(() => f.focus(), 30); }
-function fechar(s){ s.hidden = true; if (s.id === 'shScan') limparMiniatura(); if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus(); }
+function fechar(s){ if (s.id === 'shTermos' && !aceitou()) return; s.hidden = true; if (s.id === 'shScan') limparMiniatura(); if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus(); }
 // fotos de código de barras: nada é enviado nem guardado; a memória é liberada assim que a leitura acaba
 const soltarImg = x => { try { if (x && typeof x.close === 'function') x.close(); } catch (e) {} };
 function limparMiniatura(){ const cv = $('#scanCv'); if (cv) { cv.width = 0; cv.height = 0; } }
@@ -841,7 +862,7 @@ async function carregarListas(){
 const somaDias = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 
 // localização
-const REG = [['Plano Piloto',-15.7939,-47.8828],['Asa Norte',-15.7630,-47.8830],['Asa Sul',-15.8140,-47.9000],['Lago Norte',-15.7330,-47.8460],['Lago Sul',-15.8420,-47.8420],['Sudoeste e Octogonal',-15.7990,-47.9260],['Cruzeiro',-15.7900,-47.9370],['SIA e Estrutural',-15.7840,-47.9970],['Guará',-15.8270,-47.9800],['Candangolândia',-15.8510,-47.9510],['Núcleo Bandeirante',-15.8710,-47.9680],['Park Way',-15.9000,-47.9600],['Águas Claras',-15.8390,-48.0270],['Vicente Pires',-15.8030,-48.0300],['Taguatinga',-15.8330,-48.0560],['Ceilândia',-15.8190,-48.1080],['Samambaia',-15.8760,-48.0870],['Riacho Fundo',-15.8830,-48.0170],['Riacho Fundo II',-15.9030,-48.0480],['Recanto das Emas',-15.9150,-48.0640],['Gama',-16.0170,-48.0650],['Santa Maria',-16.0190,-48.0130],['São Sebastião',-15.9020,-47.7720],['Jardim Botânico',-15.8700,-47.7900],['Paranoá',-15.7760,-47.7790],['Itapoã',-15.7480,-47.7690],['Sobradinho',-15.6530,-47.7900],['Sobradinho II',-15.6330,-47.8250],['Planaltina (DF)',-15.6200,-47.6480],['Brazlândia',-15.6700,-48.2000],['Valparaíso de Goiás',-16.0680,-47.9760],['Novo Gama',-16.0590,-48.0420],['Cidade Ocidental',-16.0760,-47.9250],['Luziânia',-16.2530,-47.9500],['Águas Lindas de Goiás',-15.7610,-48.2810],['Formosa',-15.5370,-47.3340],['Planaltina de Goiás',-15.4530,-47.6140],['Anápolis',-16.3281,-48.9534],['Goiânia',-16.6869,-49.2648],['São Paulo',-23.5505,-46.6333]];
+const REG = [['Plano Piloto',-15.7939,-47.8828],['Asa Norte',-15.7630,-47.8830],['Asa Sul',-15.8140,-47.9000],['Lago Norte',-15.7330,-47.8460],['Lago Sul',-15.8420,-47.8420],['Sudoeste e Octogonal',-15.7990,-47.9260],['Cruzeiro',-15.7900,-47.9370],['SIA e Estrutural',-15.7840,-47.9970],['Guará',-15.8270,-47.9800],['Candangolândia',-15.8510,-47.9510],['Núcleo Bandeirante',-15.8710,-47.9680],['Park Way',-15.9000,-47.9600],['Águas Claras',-15.8390,-48.0270],['Vicente Pires',-15.8030,-48.0300],['Taguatinga',-15.8330,-48.0560],['Ceilândia',-15.8190,-48.1080],['Samambaia',-15.8760,-48.0870],['Riacho Fundo',-15.8830,-48.0170],['Riacho Fundo II',-15.9030,-48.0480],['Recanto das Emas',-15.9150,-48.0640],['Gama',-16.0170,-48.0650],['Santa Maria',-16.0190,-48.0130],['São Sebastião',-15.9020,-47.7720],['Jardim Botânico',-15.8700,-47.7900],['Paranoá',-15.7760,-47.7790],['Itapoã',-15.7480,-47.7690],['Sobradinho',-15.6530,-47.7900],['Sobradinho II',-15.6330,-47.8250],['Planaltina (DF)',-15.6200,-47.6480],['Brazlândia',-15.6700,-48.2000],['Valparaíso de Goiás',-16.0680,-47.9760],['Novo Gama',-16.0590,-48.0420],['Cidade Ocidental',-16.0760,-47.9250],['Luziânia',-16.2530,-47.9500],['Águas Lindas de Goiás',-15.7610,-48.2810],['Formosa',-15.5370,-47.3340],['Planaltina de Goiás',-15.4530,-47.6140],['Anápolis',-16.3281,-48.9534],['Goiânia',-16.6869,-49.2648],['São Paulo',-23.5505,-46.6333],['Varjão',-15.7100,-47.8790],['Sol Nascente e Pôr do Sol',-15.8270,-48.1390],['Arniqueira',-15.8570,-48.0110],['Fercal',-15.6010,-47.8690],['Água Quente',-15.9430,-48.2280],['Arapoanga',-15.6420,-47.6480]];
 const hav = (a, b) => { const r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lng-a.lng)*r, h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 12742 * Math.asin(Math.sqrt(h)); };
 // distância geodésica no elipsoide WGS-84 (Vincenty); em km
 function km(a, b){
@@ -1416,9 +1437,41 @@ function contarAn(a, k){
   const mais = firebase.firestore.FieldValue.increment; S.db.doc('anuncios_dia/' + a.id + '__' + hoje()).set({anuncio: a.id, dono: a.dono, dia: hoje(), v: mais(k === 'v' ? 1 : 0), c: mais(k === 'c' ? 1 : 0)}, {merge: true}).catch(() => {});
 }
 const TEMPO_AN = 5000; let giroAn = 0, andouAn = 0, pausaAn = 0, paradoAn = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const anuncios = () => { const h = hoje(); return !S.loc ? [] : S.anun.filter(a => a.inicio <= h && a.fim >= h && km(S.loc, a) <= a.raio).sort((a, b) => a.id.localeCompare(b.id)); };
+const anPagos = () => { const h = hoje(); return !S.loc ? [] : S.anun.filter(a => a.inicio <= h && a.fim >= h && km(S.loc, a) <= a.raio).sort((a, b) => a.id.localeCompare(b.id)); };
+// chamadas do próprio Prezzino, com o nome da região: enchem o espaço enquanto não há anunciantes e dão lugar a eles
+const REG_NO = /^(Plano Piloto|Lago |Sudoeste|Cruzeiro|SIA|Guará|Núcleo|Park Way|Riacho|Recanto|Gama|Jardim|Paranoá|Itapoã|Varjão|Sol Nascente|Novo Gama)/, REG_NA = /^(Asa |Candangolândia|Cidade Ocidental|Fercal)/;
+const naReg = r => (REG_NO.test(r) ? 'no ' : REG_NA.test(r) ? 'na ' : 'em ') + r, daReg = r => (REG_NO.test(r) ? 'do ' : REG_NA.test(r) ? 'da ' : 'de ') + r;
+const DES = (c, d) => '<svg class="anD" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" rx="18" fill="' + c + '"/>' + d + '</svg>';
+const ARTE = {
+  cesta: DES('#1d4d43', '<path d="M18 37h48l-5 27a5 5 0 0 1-5 4H28a5 5 0 0 1-5-4z" fill="#f6b53c"/><path d="M29 37l9-19M55 37l-9-19" stroke="#fff3dd" stroke-width="5" stroke-linecap="round"/><path d="M34 46v13M42 46v13M50 46v13" stroke="#1d4d43" stroke-width="4" stroke-linecap="round"/>'),
+  encarte: DES('#f6b53c', '<rect x="20" y="15" width="44" height="54" rx="6" fill="#fff"/><rect x="27" y="23" width="30" height="7" rx="3.5" fill="#1d4d43"/><circle cx="35" cy="45" r="8" fill="#d9ece5"/><circle cx="52" cy="45" r="5" fill="#d9ece5"/><path d="M27 60h30" stroke="#1d4d43" stroke-width="4" stroke-linecap="round"/>'),
+  fala: DES('#d9ece5', '<path d="M16 22h52a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H42L28 70V58H16a5 5 0 0 1-5-5V27a5 5 0 0 1 5-5z" fill="#1d4d43"/><path d="M25 35h34M25 46h21" stroke="#f6b53c" stroke-width="5" stroke-linecap="round"/>'),
+  loja: DES('#1d4d43', '<path d="M17 24h50l5 15H12z" fill="#f6b53c"/><path d="M19 39h46v29H19z" fill="#fff3dd"/><rect x="26" y="47" width="14" height="21" rx="2" fill="#1d4d43"/><rect x="46" y="47" width="13" height="11" rx="2" fill="#1d4d43"/>'),
+  cupom: DES('#d9ece5', '<path d="M24 13h36v57l-6-5-6 5-6-5-6 5-6-5-6 5z" fill="#fff"/><path d="M32 26h20M32 36h20M32 46h11" stroke="#1d4d43" stroke-width="4" stroke-linecap="round"/><circle cx="55" cy="52" r="9" fill="#f6b53c"/>'),
+  espaco: DES('#f6b53c', '<path d="M16 36l34-15v40L16 48z" fill="#1d4d43"/><path d="M26 50l4 17h9l-4-14z" fill="#1d4d43"/><path d="M59 31l9-6M60 41h12M59 51l9 6" stroke="#1d4d43" stroke-width="5" stroke-linecap="round"/>'),
+  celular: DES('#1d4d43', '<rect x="26" y="11" width="32" height="62" rx="7" fill="#fff3dd"/><rect x="33" y="25" width="18" height="18" rx="5" fill="#f6b53c"/><path d="M42 49v12M36 56l6 6 6-6" stroke="#1d4d43" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+};
+let casaK = '', casaL = [];
+function anCasa(){
+  const k = [S.loc && S.loc.lat, S.loc && S.loc.lng, S.raio, S.preco.size, S.merc.size, S.prod.size, ehStandalone(), Math.floor(Date.now() / 60e3)].join(); if (k === casaK) return casaL; casaK = k;
+  const r = regPerto(S.loc.lat, S.loc.lng), onde = r ? naReg(r) : 'perto de você', l = [], h = hoje(), enc = [...S.preco.values()].filter(x => x.fonte === 'encarte' && x.ate >= h && noRaio(S.merc.get(x.mercadoId)));
+  const c = (id, arte, titulo, texto, bt, acao, alvo) => l.push({casa: true, id: 'casa-' + id, regiao: r || '', arte, titulo, texto, bt, acao, alvo: alvo || ''});
+  c('lista', 'cesta', 'Vai ao mercado ' + onde + '? Comece pela lista', 'Anote o que falta em casa e veja quanto a compra deve dar.', 'Fazer minha lista', 'lista');
+  // o menor preço de encarte de dois produtos do dia a dia, sempre com a loja e a validade
+  const cods = ['ref-arroz-5kg', 'ref-cafe-em-po-500g', 'ref-oleo-de-soja-900ml', 'ref-leite-uht-1l', 'ref-feijao-carioca-1kg', 'ref-acucar-cristal-5kg'].filter(x => enc.some(y => y.codigo === x) && S.prod.has(x));
+  for (let i = 0; i < Math.min(2, cods.length); i++) { const o = enc.filter(x => x.codigo === cods[(SORTE + i) % cods.length]).sort((a, b) => a.preco - b.preco)[0], q = S.prod.get(o.codigo), m = S.merc.get(o.mercadoId); c('enc' + i, 'encarte', q.nome.replace(/ \(genérico\)/, '') + ' ' + [q.qtd, q.un].filter(Boolean).join(' ') + ' por ' + brl(o.preco), 'Menor preço de encarte até ' + S.raio + ' km: ' + m.nome + ', até ' + o.ate.slice(8) + '/' + o.ate.slice(5, 7) + '.', 'Ver as ofertas desta loja', 'mercado', m.id); }
+  c('preco', 'fala', 'Viu um preço bom ' + onde + '?', 'Informe no app e ajude seus vizinhos a economizar.', 'Informar preço', 'preco');
+  c('gasto', 'cupom', 'Quanto você gasta no mercado por mês?', 'Fotografe o cupom ao concluir a compra e acompanhe.', 'Ver meus gastos', 'gastos');
+  if (!ehStandalone()) c('inst', 'celular', 'Sua lista de compras na tela do celular', 'Abra com um toque e marque os itens, mesmo sem internet. É grátis.', 'Como instalar', 'instalar');
+  c('loja', 'loja', 'Tem mercado ' + onde + '?', 'Mostre seus preços a quem mora perto e faz a lista no app.', 'Quero ser parceiro', 'loja');
+  c('marca', 'espaco', 'Anuncie para quem mora ' + onde, 'Este espaço pode ser da sua marca ou do seu comércio.', 'Criar anúncio', 'anuncie');
+  return casaL = l;
+}
+// com anunciantes, as chamadas da casa ficam só em duas; com quatro ou mais, saem
+const anuncios = () => { if (!S.loc) return []; const l = anPagos(), c = anCasa(); return l.length >= 4 ? l : l.concat(l.length ? c.filter((x, i) => i < 2) : c); };
 const anuncioDe = (l, i) => l[(SORTE + giroAn + i) % l.length];
 function htmlAnuncio(a, cl){
+  if (a.casa) return '<div class="anu ' + cl + '">' + ARTE[a.arte] + '<div><div class="muted">Prezzino' + (a.regiao ? ' · ' + esc(a.regiao) : '') + '</div><div class="nm">' + esc(a.titulo) + '</div><div class="muted">' + esc(a.texto) + '</div><button type="button" class="link" style="padding:0" data-casa="' + esc(a.acao) + '" data-alvo="' + esc(a.alvo) + '">' + esc(a.bt) + '</button></div></div>';
   if (a.temImg && !imgAn.has(a.id)) { imgAn.set(a.id, ''); S.db.doc('anuncios_img/' + a.id).get().then(d => { if (d.exists) { imgAn.set(a.id, d.data().d); renderAnuncios(); } }).catch(() => {}); }
   const pr = a.produto && S.merc.has(a.mercadoId) && precoLista(a.produto, a.mercadoId), pc = pr && S.prod.get(segId(a.produto));
   if (pr && !pc && !pedAn.has(a.id)) { pedAn.add(a.id); carregarProduto(a.produto).then(renderAnuncios); }
@@ -1442,7 +1495,7 @@ function renderAnuncios(){
 setInterval(() => {
   const el = ['#anLista', '#anMerc'].map($).find(e => { if (e.hidden || !e.offsetParent) return false; const q = e.getBoundingClientRect(), m = (q.top + q.bottom) / 2; return m > 0 && m < innerHeight; });
   if (!el || document.hidden || document.querySelector('.sheet:not([hidden]),dialog[open]')) return;
-  const l = anuncios(), i = el.id === 'anMerc' ? 1 : 0; if (!l.length) return; andouAn += 250; if (andouAn >= 1000) contarAn(anuncioDe(l, i), 'v');
+  const l = anuncios(), i = el.id === 'anMerc' ? 1 : 0; if (!l.length) return; andouAn += 250; if (andouAn >= 1000 && !anuncioDe(l, i).casa) contarAn(anuncioDe(l, i), 'v');
   if (andouAn < TEMPO_AN || l.length < 2 || paradoAn || Date.now() < pausaAn || el.matches(':hover') && matchMedia('(hover: hover)').matches || el.contains(document.activeElement)) return;
   andouAn = 0; giroAn++; renderAnuncios();
 }, 250);
@@ -1450,6 +1503,12 @@ document.addEventListener('pointerdown', e => { if (e.target.closest('#anLista,#
 document.addEventListener('click', e => { if (e.target.closest('nav.tabs')) andouAn = 0; const b = e.target.closest('[data-anpausa]'); if (!b) return; paradoAn = !paradoAn; andouAn = 0; pausaAn = 0; b.blur(); renderAnuncios(); });
 document.addEventListener('click', async e => { const bp = e.target.closest('[data-anp]'); if (bp) { const a = S.anun.find(y => y.id === bp.dataset.anp); if (a) { contarAn(a, 'c'); S.sel = a.produto; await carregarProduto(a.produto); renderPainel(); abrir('shProd'); } return; }
   const x = e.target.closest('[data-an]'); if (x) { const a = S.anun.find(y => y.id === x.dataset.an); if (a) contarAn(a, 'c'); } if (e.target.closest('nav.tabs')) setTimeout(renderAnuncios, 50); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-casa]'); if (!b) return; const x = b.dataset.casa, ir = v => document.querySelector('nav.tabs [data-v="' + v + '"]').click();
+  if (x === 'mercado') { if (S.merc.has(b.dataset.alvo)) { abrirMercP(b.dataset.alvo); mpOrig = 'encarte'; listarMercP(); } }
+  else if (x === 'lista') { ir('lista'); setTimeout(() => $('#addNome').focus(), 60); } else if (x === 'preco') abrirPreco(); else if (x === 'gastos') irGastos(); else if (x === 'instalar') abrirInst(true);
+  else location.href = (x === 'loja' ? 'loja.html' : 'anuncie.html') + (location.search.includes('demo') ? '?demo' : '');
+});
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
 function renderOfertas(){
   const el = $('#cxOfertas'), h = hoje();
@@ -1495,7 +1554,7 @@ $('#cxAlertas').addEventListener('click', e => { const b = e.target.closest('[da
 
 // aba Mais: gastos, alertas, painel do piloto
 function renderMais(){
-  $('#cxInstMais').hidden = ehStandalone(); $('#instMaisBtn').innerHTML = pedidoInstalar ? '<button type="button" class="pri" data-instalar style="width:100%;margin-top:10px">Instalar app</button>' : '';
+  $('#cxInstMais').hidden = ehStandalone();
   $('#cxConta').innerHTML = S.logado
     ? '<div class="hd"><h2>Sua conta</h2><button type="button" class="link" id="bSair">Sair</button></div><p class="muted" style="margin:0">Conectado como <b>' + esc(S.conta) + '</b>.</p>' + (S.identificado ? '<p class="muted" style="margin:6px 0 0">Conta identificada: você pode atualizar mercados, produtos e preços.</p>' : '<p style="margin:8px 0 0">Confirme seu e-mail para poder atualizar mercados, produtos e preços. <button type="button" class="link" id="bVerifConta">Confirmar e-mail</button></p>') + '<details style="margin-top:6px"><summary>Dados técnicos</summary><p class="muted" style="margin:6px 0 0;word-break:break-all">Código de usuário: ' + esc(S.uid) + '</p></details>'
     : '<div class="hd"><h2>Sua conta</h2></div><p class="muted" style="margin-top:0">Você está usando sem conta. Sua lista fica guardada neste aparelho.</p><button type="button" class="pri" data-login style="width:100%">Entrar ou criar conta</button>';
@@ -2311,8 +2370,8 @@ function assinarUsuario(){
 }
 // nome, e-mail e último acesso, uma vez por dia, para a equipe administrar as contas; a lista e os gastos não vão
 async function registrarConta(u){
-  const k = u.uid + ' ' + hoje(); try { if (localStorage.getItem('lc-conta') === k) return; } catch (e) {} if (!navigator.onLine) return;
-  try { const ref = S.db.doc('usuarios/' + u.uid), d = await ref.get(), g = (u.providerData || []).some(x => x.providerId === 'google.com'), o = {email: u.email || '', tipo: g ? 'google' : 'senha', ultimo: hoje()};
+  const tv = aceitou() ? TERMOS_V : '', k = u.uid + ' ' + hoje() + tv; try { if (localStorage.getItem('lc-conta') === k) return; } catch (e) {} if (!navigator.onLine) return;
+  try { const ref = S.db.doc('usuarios/' + u.uid), d = await ref.get(), g = (u.providerData || []).some(x => x.providerId === 'google.com'), o = {email: u.email || '', tipo: g ? 'google' : 'senha', ultimo: hoje()}; if (tv) o.termos = tv;
     if (d.exists) await ref.update(o); else { const c = u.metadata && new Date(u.metadata.creationTime); await ref.set(Object.assign(o, {nome: (u.displayName || '').slice(0, 120), criado: c && !isNaN(c) ? c.getFullYear() + '-' + String(c.getMonth() + 1).padStart(2, '0') + '-' + String(c.getDate()).padStart(2, '0') : hoje()})); } try { localStorage.setItem('lc-conta', k); } catch (e) {} } catch (e) {}
 }
 async function aoMudarConta(u){
@@ -2324,7 +2383,7 @@ async function aoMudarConta(u){
   if (S.identificado) { try { const t = await u.getIdTokenResult(); if (!t.claims.email_verified) await u.getIdToken(true); } catch (e) {} }
   S.canEdit = false;
   if (S.logado) { try { S.canEdit = (await S.db.doc('admins/' + u.uid).get()).exists; } catch (e) {} }
-  assinarUsuario(); render(); S.bloqueado = false;
+  assinarUsuario(); render(); contarChegada(); S.bloqueado = false;
   if (S.logado) { registrarConta(u); S.db.doc('bloqueados/' + u.uid).get().then(d => { S.bloqueado = d.exists; }).catch(() => {}); }
 }
 (async () => {
@@ -2347,7 +2406,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 16; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 17; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
@@ -2366,25 +2425,114 @@ const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(
 const icoShare = '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
 function instFechado(){ try { const v = localStorage.getItem('lc-inst'); if (v === 'instalado') return true; return !!v && Date.now() - +v < 14 * 864e5; } catch (e) { return false; } }
 function marcarInst(v){ try { localStorage.setItem('lc-inst', v); } catch (e) {} }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; render(); });
-addEventListener('appinstalled', () => { pedidoInstalar = null; marcarInst('instalado'); toast('Prezzino instalado na tela inicial!'); render(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; render(); if (instEsp) pedirInstalar(); else if (!$('#shInst').hidden && instTela === 'android:chrome') telaInst('android', 'chrome'); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; marcarInst('instalado'); render(); if (!$('#shInst').hidden) telaPronto(); else toast('Prezzino instalado na tela inicial!'); });
 // aparece só depois do primeiro item na lista, fora do app instalado, e some por 14 dias se a pessoa fechar
 function renderInstalar(){
   const el = $('#cxInstalar'), modo = pedidoInstalar ? 'a' : 'i';
-  const mostrar = !ehStandalone() && !instFechado() && S.itens.size > 0 && (!!pedidoInstalar || ehIOS);
+  const mostrar = !ehStandalone() && !instFechado() && S.itens.size > 0 && ehFoneTab;
   el.hidden = !mostrar; if (!mostrar || el.dataset.modo === modo) return;
   el.dataset.modo = modo;
-  el.innerHTML = '<div class="hd" style="margin-bottom:6px"><h2 style="font-size:19px">Instale o Prezzino</h2><button type="button" class="ic" data-inst-fechar aria-label="Agora não">✕</button></div>' +
-    '<p class="muted" style="margin:0 0 10px">Abre em tela cheia direto da tela inicial e funciona mesmo sem internet no mercado.</p>' +
-    (pedidoInstalar ? '<button type="button" class="pri" data-instalar style="width:100%">Instalar app</button>'
-      : '<ol class="passos"><li>Toque em <b>Compartilhar</b> ' + icoShare + ' no navegador</li><li>Toque em <b>Adicionar à Tela de Início</b> (role a lista, se precisar)</li><li>Toque em <b>Adicionar</b></li></ol>');
+  el.innerHTML = '<div class="hd" style="margin-bottom:6px"><h2 style="font-size:19px">Instale o Prezzino</h2><button type="button" class="ic" data-inst-fechar aria-label="Agora não">✕</button></div><p class="muted" style="margin:0 0 10px">Sua lista de compras abre com um toque, mesmo sem internet no mercado.</p><button type="button" class="pri" data-inst-abrir style="width:100%">Ver como instalar</button>';
+}
+// ===== janela de instalação =====
+const UA = navigator.userAgent, ehAndroid = /Android/i.test(UA), ehFoneTab = ehIOS || ehAndroid;
+const dentroDe = /Instagram/.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(UA) ? 'Facebook' : /musical_ly|BytedanceWebview|TikTok/i.test(UA) ? 'TikTok' : /LinkedInApp/.test(UA) ? 'LinkedIn' : ehIOS && /GSA\//.test(UA) ? 'Google' : /; wv\)/.test(UA) ? 'outro aplicativo' : '';
+const NAV = {ios: {safari: 'Safari', chrome: 'Chrome', outro: 'Outro navegador'}, android: {chrome: 'Chrome', samsung: 'Internet (Samsung)', firefox: 'Firefox', outro: 'Outro navegador'}};
+const navDe = () => ehIOS ? (/CriOS/.test(UA) ? 'chrome' : /FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|YaBrowser/.test(UA) ? 'outro' : 'safari') : /SamsungBrowser/.test(UA) ? 'samsung' : /Firefox/.test(UA) ? 'firefox' : /EdgA|OPR\/|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|UCBrowser|DuckDuckGo|YaBrowser/.test(UA) ? 'outro' : 'chrome';
+const gl = d => '<span class="gl"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg></span>', G = {
+  share: gl('<path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), mais: gl('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>'), ok: gl('<path d="M5 12l5 5 9-10"/>'),
+  pv: gl('<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>'), ph: gl('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>'),
+  tr: gl('<path d="M4 7h16M4 12h16M4 17h16"/>'), desce: gl('<path d="M12 4v12M7 12l5 5 5-5M5 21h14"/>')};
+const li = (t, g, s2) => '<li><span>' + t + (s2 ? '<small>' + s2 + '</small>' : '') + '</span>' + (g || '') + '</li>';
+function passosInst(so, nav){
+  const fim = li('Toque em <b>Adicionar</b>, no alto da tela', G.ok, 'Se aparecer “Abrir como App da Web”, deixe ligado.'), add = li('Role a lista e toque em <b>Adicionar à Tela de Início</b>', G.mais, 'Não apareceu? Toque em “Ver mais” ou, no fim da lista, em “Editar Ações”.');
+  if (so === 'ios') {
+    const v = +(UA.match(/Version\/(\d+)/) || [])[1] || 0;
+    if (nav === 'safari') return (v && v < 26 ? li('Toque em <b>Compartilhar</b>, na barra de baixo', G.share, 'A barra sumiu? Role a página um pouco para baixo.') : li('Toque no <b>menu</b> da barra de endereço e depois em <b>Compartilhar</b>', G.ph, 'Se o quadrado com a seta já aparecer na barra, toque direto nele.')) + add + fim;
+    if (nav === 'chrome') return li('Toque em <b>Compartilhar</b>, ao lado do endereço, no alto', G.share) + add + fim;
+    return li('Abra o menu do navegador e toque em <b>Compartilhar</b>', G.share) + add + fim;
+  }
+  const conf = li('Confirme em <b>Instalar</b> ou <b>Adicionar</b>', G.ok);
+  if (nav === 'samsung') return li('Toque no <b>menu</b>, no canto de baixo', G.tr) + li('Toque em <b>Adicionar página a</b> e depois em <b>Tela inicial</b>', G.mais, 'Em alguns aparelhos aparece uma seta para baixo ao lado do endereço: ela instala direto.') + conf;
+  if (nav === 'firefox') return li('Toque nos <b>três pontinhos</b>', G.pv) + li('Toque em <b>Adicionar à tela inicial</b>', G.mais, 'Pode aparecer como “Instalar” ou dentro de “Mais”.') + conf;
+  if (nav === 'outro') return li('Abra o <b>menu</b> do navegador', G.pv, 'Três pontinhos ou três risquinhos, no alto ou embaixo.') + li('Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar</b>', G.mais, 'Não achou? Abra este endereço no Chrome.') + conf;
+  return li('Toque nos <b>três pontinhos</b>, no alto da tela', G.pv) + li('Toque em <b>Adicionar à tela inicial</b>', G.mais, 'Em alguns celulares aparece “Instalar app”.') + li('Toque em <b>Instalar</b>', G.desce, 'Na pergunta seguinte, escolha Instalar, e não Criar atalho.');
+}
+let instTela = '', instEsp = false;
+const tituloInst = t => { $('#tInst').textContent = t; $('#shInst .box').scrollTop = 0; setTimeout(() => $('#tInst').focus({preventScroll: true}), 30); };
+function abrirInst(direto){
+  ultimoFoco = document.activeElement; instEsp = false; $('#shInst').hidden = false; if (direto) { simInst(); return; }
+  instTela = 'pergunta'; tituloInst('Deseja instalar o aplicativo?');
+  $('#instCorpo').innerHTML = '<div style="display:flex;gap:16px;align-items:center"><img class="icoApp" src="icon-192.png" alt=""><p style="margin:0;font-size:19px;font-weight:600;line-height:1.3">Sua lista de compras sempre à mão, no celular.</p></div><ul class="vant" style="margin:0;font-size:17px"><li>Anote o que falta em casa na hora em que lembrar</li><li>Marque cada item no mercado, mesmo sem internet</li><li>Guarde a lista e repita na próxima compra</li></ul><p class="muted" style="margin:0;font-size:16px">E ainda: veja preços por perto e quanto a compra deve dar. É grátis.</p><p class="muted" style="margin:0;font-size:15px"><span class="tag teste">Versão de testes</span> Sua opinião ajuda a melhorar.</p><button type="button" class="pri" data-i="sim">Sim, quero instalar</button><button type="button" data-i="nao">Agora não, só quero usar</button>';
+}
+function simInst(){
+  if (dentroDe) { telaDentro(); return; }
+  if (pedidoInstalar) { pedirInstalar(); return; }
+  if (!ehFoneTab) { telaQual(); return; }
+  const n = navDe(); if (ehAndroid && n !== 'firefox') { // o navegador pode levar um instante para liberar a instalação com um toque
+    instEsp = true; instTela = 'espera'; tituloInst('Preparando a instalação…'); $('#instCorpo').innerHTML = '<p class="muted" style="margin:0">Só um instante.</p>'; setTimeout(() => { if (instEsp) { instEsp = false; if (!$('#shInst').hidden) telaInst('android', n); } }, 2500); return;
+  }
+  telaInst(ehIOS ? 'ios' : 'android', n);
+}
+async function pedirInstalar(){
+  instEsp = false; const q = pedidoInstalar; if (!q) return; pedidoInstalar = null; let r = null;
+  instTela = 'espera'; tituloInst('Toque em Instalar'); $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">O celular abriu uma janela de confirmação. Toque em <b>Instalar</b>.</p>';
+  try { await q.prompt(); r = await q.userChoice; } catch (e) {}
+  if (r && r.outcome === 'accepted') { marcarInst('instalado'); telaPronto(); } else if (!$('#shInst').hidden) telaInst('android', ehAndroid ? navDe() : 'chrome'); render();
+}
+function telaInst(so, nav){
+  instTela = so + ':' + nav; tituloInst(so === 'ios' ? 'Instalar no iPhone' : 'Instalar no Android');
+  $('#instCorpo').innerHTML = (pedidoInstalar && so === 'android' ? '<button type="button" class="pri" data-i="ja">Instalar com um toque</button><p class="muted" style="margin:0">Ou siga os passos:</p>' : '') + '<p style="margin:0;font-size:17px">' + (nav === 'outro' ? 'Siga estes passos:' : 'Você está no <b>' + NAV[so][nav] + '</b>? Siga estes passos:') + '</p><ol class="pI">' + passosInst(so, nav) + '</ol><p class="muted" style="margin:0;font-size:16px">Depois, abra o Prezzino pelo ícone novo na tela do celular.</p><button type="button" class="pri" data-i="ver">Entendi, vou instalar</button>' +
+    '<details><summary>Meu celular ou navegador é outro</summary><div class="chips" style="margin-top:10px">' + Object.entries(NAV).flatMap(([x, l]) => Object.entries(l).filter(([n]) => x !== so || n !== nav).map(([n, t]) => '<button type="button" data-i="' + x + ':' + n + '">' + (x === 'ios' ? 'iPhone' : 'Android') + ' · ' + t + '</button>')).join('') + '</div></details>';
+}
+function telaQual(){ instTela = 'qual'; tituloInst('Qual é o seu celular?'); $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">Abra <b>' + esc(location.host) + '</b> no celular e siga os passos do seu aparelho.</p><div class="escolha"><button type="button" class="pri" data-i="ios:safari">iPhone</button><button type="button" class="pri" data-i="android:chrome">Android</button></div><p class="muted" style="margin:0">Samsung, Motorola, Xiaomi, Realme, LG e Positivo são Android.</p>'; }
+function telaDentro(){
+  instTela = 'dentro'; tituloInst('Falta um passo'); const nv = ehIOS ? 'Safari' : 'Chrome';
+  $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">Você abriu o Prezzino dentro do <b>' + esc(dentroDe) + '</b>. Para instalar, abra no <b>' + nv + '</b>.</p>' + (ehAndroid ? '<a class="btnlike pri" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-decoration:none" href="intent://' + esc(location.host + location.pathname) + '?instalar=1#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a><p class="muted" style="margin:0">Se não abrir, faça assim:</p>' : '') +
+    '<ol class="pI">' + li('Toque em <b>Copiar o endereço</b>, aqui embaixo') + li('Abra o <b>' + nv + '</b> no seu celular') + li('Cole o endereço na barra do alto ou de baixo e abra') + '</ol><button type="button"' + (ehIOS ? ' class="pri"' : '') + ' data-i="copiar">Copiar o endereço</button><p class="muted" style="margin:0">Também dá para tocar em ••• e escolher “Abrir no navegador”.</p>';
+}
+function telaPronto(){ instTela = 'pronto'; tituloInst('Prontinho!'); $('#instCorpo').innerHTML = '<div style="display:flex;gap:16px;align-items:center"><img class="icoApp" src="icon-192.png" alt=""><p style="margin:0;font-size:17px">Procure este ícone na tela do seu celular e abra o Prezzino por ele. Pode levar alguns segundos para aparecer.</p></div><button type="button" class="pri" data-i="fim">Entendi</button>'; }
+$('#shInst').addEventListener('click', async e => {
+  const b = e.target.closest('[data-i]'); if (!b) return; const x = b.dataset.i;
+  if (x === 'sim') { if (dentroDe) simInst(); else exigirTermos(simInst); } else if (x === 'ja') pedirInstalar(); else if (x === 'nao') { marcarInst(String(Date.now())); fechar($('#shInst')); render(); exigirTermos(() => toast('Tudo bem. Para instalar depois, vá em Mais.')); }
+  else if (x === 'ver') { marcarInst(String(Date.now())); fechar($('#shInst')); render(); } else if (x === 'fim') fechar($('#shInst'));
+  else if (x === 'copiar') { const u = location.origin + location.pathname + '?instalar=1'; try { await navigator.clipboard.writeText(u); b.textContent = 'Copiado! Agora abra o ' + (ehIOS ? 'Safari' : 'Chrome'); } catch (err) { prompt('Copie este endereço:', u); } }
+  else if (x.includes(':')) telaInst(...x.split(':'));
+});
+// ===== termos: aceite guardado no aparelho, com versão e data; na conta, a equipe vê qual versão foi aceita =====
+const TERMOS_V = '2027-01-01'; let depoisTermos = null, termosMem = false;
+function aceitou(){ try { const t = JSON.parse(localStorage.getItem('lc-termos') || 'null'); return !!t && t.v === TERMOS_V || termosMem; } catch (e) { return termosMem; } }
+const semTermos = () => location.search.includes('demo') || /github\.io$/.test(location.host);
+function exigirTermos(f){
+  if (aceitou() || semTermos()) { if (f) f(); return; } depoisTermos = f || null; if (!$('#shTermos').hidden) return;
+  $('#teOk').checked = false; $('#teIr').disabled = true; $('#shTermos').hidden = false; $('#shTermos .box').scrollTop = 0; setTimeout(() => $('#tTermos').focus({preventScroll: true}), 30);
+}
+$('#teOk').addEventListener('change', () => { $('#teIr').disabled = !$('#teOk').checked; });
+$('#fTermos').addEventListener('submit', e => {
+  e.preventDefault(); if (!$('#teOk').checked) return; termosMem = true; try { localStorage.setItem('lc-termos', JSON.stringify({v: TERMOS_V, em: new Date().toISOString()})); } catch (x) {}
+  $('#shTermos').hidden = true; const f = depoisTermos; depoisTermos = null; if (S.logado && auth && auth.currentUser) registrarConta(auth.currentUser); if (f) f();
+});
+// sem aceite, qualquer uso do app volta para os termos
+const garantirTermos = () => setTimeout(() => { if (!aceitou() && !document.querySelector('.sheet:not([hidden])')) exigirTermos(); }, 0);
+document.addEventListener('click', garantirTermos); document.addEventListener('keyup', garantirTermos);
+// pergunta uma vez, na primeira abertura no celular; ?instalar=1 (vindo de outro aplicativo) pergunta de novo
+function perguntarInst(){
+  const pede = /[?&]instalar\b/.test(location.search); let ja = false; try { ja = !!localStorage.getItem('lc-pergI'); } catch (e) {}
+  if (ehStandalone() || !ehFoneTab || /github\.io$/.test(location.host) || location.search.includes('demo') && !pede || !pede && (ja || instFechado()) || document.querySelector('.sheet:not([hidden]),dialog[open]')) { garantirTermos(); return; }
+  try { localStorage.setItem('lc-pergI', '1'); } catch (e) {} abrirInst(false);
+}
+setTimeout(perguntarInst, 900);
+// ===== de onde as pessoas vêm: uma visita e uma instalação por aparelho, sem nome, conta nem localização =====
+const origemUrl = () => { const q = new URLSearchParams(location.search), o = q.get('o') || q.get('utm_source') || (q.get('gclid') || q.get('gbraid') || q.get('wbraid') ? 'google-ads' : ''); return o.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30); };
+let antigo = false; try { antigo = !!(localStorage.getItem('lc-loc') || localStorage.getItem('lc-conta')); const o = origemUrl(); if (o && !localStorage.getItem('lc-origem')) localStorage.setItem('lc-origem', o); } catch (e) {}
+function contarChegada(){
+  const ap = ehStandalone(), k = ap ? 'lc-ctI' : 'lc-ctV'; if (!S.db || !auth || !auth.currentUser || location.search.includes('demo')) return;
+  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); if (antigo && !localStorage.getItem('lc-origem')) return; S.db.collection('eventos').add({tipo: ap ? 'instalou' : 'visita', dia: hoje(), origem: localStorage.getItem('lc-origem') || ''}).catch(() => {}); } catch (e) {}
 }
 document.addEventListener('click', async e => {
+  if (e.target.closest('[data-inst-abrir]')) { abrirInst(true); return; }
   if (e.target.closest('[data-inst-fechar]')) { marcarInst(String(Date.now())); $('#cxInstalar').dataset.modo = ''; render(); return; }
-  if (!e.target.closest('[data-instalar]') || !pedidoInstalar) return;
-  const p = pedidoInstalar; pedidoInstalar = null;
-  try { await p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'dismissed') marcarInst(String(Date.now())); } catch (x) {}
-  $('#cxInstalar').dataset.modo = ''; render();
 });
 
 // ===== quem pode alterar dados públicos (mercados, produtos e preços): só conta identificada =====
@@ -2562,7 +2710,7 @@ async function importarOff(){
   importarOff.rodando = false; render();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
-$('#verApp').textContent = 'Versão ' + VERSAO_APP + ' · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
+$('#verApp').textContent = 'Versão ' + VERSAO_APP + ' (testes)' + ' · ' + location.host + (ehStandalone() ? ' · app instalado' : '');
 renderSeg(); render();
 }
 </script>

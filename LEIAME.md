@@ -108,6 +108,10 @@ A demonstração usa dados inventados e não grava nada.
 
 **Papéis:** o **Responsável** faz tudo. A **Equipe** aprova anúncios, cuida de mercados, produtos e correções e bloqueia contas, mas não vê o Financeiro, não muda contratos e não exclui contas. A aba Equipe mostra quem tem acesso e o que cada um fez.
 
+**Divulgação:** use um link por lugar, com `?o=nome` no fim (ex.: `?o=feira-guara`). Em Adm › Hoje › Divulgação aparecem quantas pessoas abriram e instalaram por link.
+
+**Termos de Uso:** ficam em `termos.html`. A pessoa precisa concordar antes de instalar ou usar.
+
 **Preços de um mercado:** na aba Mercados, toque no nome do mercado. Aparecem os preços da loja, dos clientes e dos encartes, com busca e filtro por origem.
 
 **Cobrança:** no contrato (Lojas parceiras › Contrato), informe o valor por mês e o próximo vencimento. Em **Financeiro**, use **Cobrar** para mandar a mensagem com a chave Pix e **Receber** para registrar o pagamento: o vencimento avança sozinho. Sem pagamento, o acesso, o selo e os destaques da loja saem do ar 5 dias depois do vencimento. O app não recebe dinheiro: o Pix vai direto para a sua conta.

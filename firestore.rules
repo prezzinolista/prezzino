@@ -260,6 +260,10 @@ service cloud.firestore {
 
     // ----- estatística sem identificação: qualquer pessoa conectada grava, só a equipe lê -----
     match /eventos/{id} {
+      // visita e instalação: só o dia e o link de origem, sem pessoa nem lugar
+      allow create: if request.auth != null && novo().keys().hasOnly(['tipo', 'dia', 'origem'])
+        && novo().tipo in ['visita', 'instalou'] && dataRecente(novo().dia)
+        && novo().origem is string && novo().origem.size() <= 30 && novo().origem.matches('[a-z0-9-]*');
       allow create: if request.auth != null
         && novo().keys().hasOnly(['tipo', 'dia', 'itens', 'comPreco', 'regiao'])
         && novo().tipo == 'lista_concluida' && dataRecente(novo().dia)
@@ -282,7 +286,8 @@ service cloud.firestore {
       allow get: if admin() || (request.auth != null && request.auth.uid == uid);
       allow list, delete: if admin();
       allow create, update: if admin() || (logado() && request.auth.uid == uid
-        && camposConta().hasOnly(['nome', 'email', 'tipo', 'criado', 'ultimo'])
+        && camposConta().hasOnly(['nome', 'email', 'tipo', 'criado', 'ultimo', 'termos'])
+        && (!('termos' in novo()) || texto(novo().termos, 20))
         && novo().email == request.auth.token.email && textoOuVazio(novo().nome, 120)
         && novo().tipo in ['google', 'senha'] && dataRecente(novo().ultimo));
     }

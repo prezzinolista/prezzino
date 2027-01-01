@@ -3,7 +3,7 @@
 Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 
 ## Situação
-- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 15 no ar em 31/12/2026; a 16 foi entregue em 01/01/2027).
+- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 15 no ar em 31/12/2026; 16 no GitHub em 01/01/2027; a 17 foi entregue no mesmo dia).
 - Antes de publicar `firestore.rules`, guarde uma cópia das regras ativas no Firebase e compare.
 - As regras foram testadas em simulação (31 verificações), não no emulador oficial. Depois de publicar, teste um preço e uma correção.
 
@@ -86,4 +86,14 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - Mercado criado a partir de um cupom com a chave lida já nasce com o CNPJ. Nome repetido por perto pede confirmação.
 - Tocar no mercado abre `shMercP`: todos os preços válidos, com origem (loja, clientes, encartes) e data. Em loja parceira, o preço da lista da loja substitui os outros do mesmo produto. Não gera leituras a mais no banco.
 - As regras do banco não mudaram.
+
+## Instalação, termos, anúncios da casa e divulgação (01/01/2027, versão 17)
+- O app é, antes de tudo, uma lista de compras: convite, anúncios e Google Ads falam primeiro da lista; preços e gastos são apoio.
+- Primeira abertura no celular: pergunta "Deseja instalar o aplicativo?", aceite dos termos e passo a passo conforme o aparelho (`abrirInst`, `passosInst`): iPhone (Safari, Chrome, outros), Android (Chrome, Samsung, Firefox, outros) e dentro de Instagram, Facebook, TikTok ou app do Google (abrir no navegador). `?instalar=1` pergunta de novo.
+- Termos: `termos.html`; aceite obrigatório por aparelho (`lc-termos`: versão e data) e na conta (`usuarios.termos`). Ao mudar o texto, trocar `TERMOS_V` no `build16.py` e a data na página: todos aceitam de novo. Falta colocar nome e CPF/CNPJ do responsável e passar por um advogado.
+- "Versão de testes" aparece no topo, no convite, nos termos e em Mais.
+- Anúncios da casa (`anCasa`): gerados no aparelho, com o nome da região, sem gravar no banco. Com 1 a 3 anunciantes ficam 2; com 4 ou mais, somem. Nunca inventar anúncio de marca ou loja real.
+- `REG` ganhou Varjão, Sol Nascente e Pôr do Sol, Arniqueira, Fercal, Água Quente e Arapoanga, com centro aproximado.
+- `eventos` aceita `visita` e `instalou` com `origem` (`?o=nome`, `utm_source` ou clique do Google). Adm › Hoje › Divulgação. Exige as regras novas.
+- Montagem: `python3 monta.py` parte da versão 15 e aplica build13 a build16.
 
