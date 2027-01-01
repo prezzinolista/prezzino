@@ -3,7 +3,7 @@
 Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 
 ## Situação
-- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 15 no ar em 31/12/2026; 16 no GitHub em 01/01/2027; a 17 foi entregue no mesmo dia).
+- Esta pasta tem o app completo e atualizado. Publicado em https://prezzino-57e18.web.app (versão 15 no ar em 31/12/2026; 16 no GitHub em 01/01/2027; 17 no ar em 01/01/2027; a 18 foi entregue no mesmo dia).
 - Antes de publicar `firestore.rules`, guarde uma cópia das regras ativas no Firebase e compare.
 - As regras foram testadas em simulação (31 verificações), não no emulador oficial. Depois de publicar, teste um preço e uma correção.
 
@@ -97,3 +97,20 @@ Leia este arquivo para retomar o trabalho em outra conta ou conversa.
 - `eventos` aceita `visita` e `instalou` com `origem` (`?o=nome`, `utm_source` ou clique do Google). Adm › Hoje › Divulgação. Exige as regras novas.
 - Montagem: `python3 monta.py` parte da versão 15 e aplica build13 a build16.
 
+## Pedido de parceria e Google Ads (01/01/2027, versão 18)
+- "Quero ser parceiro" (anúncio da casa, aba Mais e página Lojas sem assinatura) abre o pedido `shLead` com os três planos. `?parceiro=1` abre direto. A conta só é pedida ao enviar. O pedido aparece em Adm › Lojas parceiras.
+- Google Ads: conta da prezzinolista, campanha "DF Lista de compras Teste 1", ativada em 01/01, de 02 a 15/01/2027, R$ 15 por dia, limite de R$ 1,50 por clique, dois grupos, IA Max e aplicação automática desligadas. Conferir os termos de pesquisa por volta do dia 5.
+
+
+
+## Lista melhor e indicação a amigos (também na versão 18, 01/01/2027)
+- A pedido do dono, o que seria a 19 entrou na 18, que ainda não tinha sido publicada.
+- "Sua lista" é o primeiro cartão. Itens separados por setor (`SETORES`, `PAL_SETOR`): vale a palavra que aparece primeiro no nome. "Organizar setores" muda a ordem (uma só por pessoa, não por mercado), corrige o setor de um item e permite a lista de A a Z.
+- Barra do carrinho (`#carr`): soma os itens marcados e avisa com 90% e ao passar do limite da compra. O preço da prateleira (`preco` no item) é particular e não vira preço público.
+- "Você sempre compra": itens de 2 ou mais compras em 180 dias, quando já passou 60% do intervalo médio. Só com conta.
+- Voz (`ouvirVoz`, `entenderLista`): a pessoa confere antes de pôr na lista. Digitar com vírgulas também separa. No iPhone instalado, a voz pode não estar liberada: o app sugere o microfone do teclado.
+- Preferências em `data/users/{uid}/lists/config/lista` (ordem, corr, az, teto). Não exige mudar as regras.
+- "Indicar a um amigo" (abre o WhatsApp na escolha de contatos; sem ler a agenda) na aba Mais, na compra guardada e, com o app instalado, nas chamadas da região. O link `?instalar=1&o=amigo` aparece em Adm › Hoje › Divulgação como "amigo", sem dizer quem indicou.
+- `termos.html`: incluído o item sobre voz. A versão dos termos não mudou.
+- Próximo passo combinado: lista compartilhada da família. Despensa, receitas e avisos por localização ficaram para depois.
+- Tag do Google (AW-18670091376): não instalada, de propósito. A contagem por `?o=` já mostra visitas e instalações; a tag traz rastreamento de terceiros e exigiria pedir consentimento e mudar a política de privacidade.

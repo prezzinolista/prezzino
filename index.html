@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Prezzino"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Prezzino: sua lista de compras no celular"><meta property="og:description" content="Monte a lista, marque os itens no mercado e veja quanto a compra deve dar. Grátis, em versão de testes."><meta property="og:image" content="https://prezzino-57e18.web.app/icon-512.png"><meta property="og:url" content="https://prezzino-57e18.web.app/">
 <meta name="description" content="Lista de compras que estima quanto a compra vai custar e mostra o mercado mais barato e o mais perto de você.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,6 +78,18 @@ details summary::-webkit-details-marker{display:none}
 .bar i{display:block;height:100%;background:var(--ink2)}
 .mk.best .bar i{background:var(--acc)}
 .add{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:8px;margin-bottom:6px}
+#bVoz{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--amb);color:var(--amb-ink)}#fAdd:has(#addNome:placeholder-shown) .addb,#fAdd:has(#addNome:not(:placeholder-shown)) #bVoz{display:none!important}body.loja .item{padding:18px 12px!important}
+.setor{list-style:none;padding:16px 0 4px;font-size:14px;font-weight:700;color:var(--acc);display:flex;justify-content:space-between;gap:8px}.setor span{color:var(--ink2);font-weight:500}.setor+.item{border-top:0}
+.item .pr button{border:0;background:none;padding:0 0 0 10px;min-height:36px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.item .pr .por{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
+#carr{position:sticky;bottom:calc(98px + env(safe-area-inset-bottom));z-index:4;background:#1D4D44;color:#fff;border-radius:20px;padding:12px 16px;margin-top:12px;box-shadow:0 10px 24px rgba(23,48,43,.22)}#carr[hidden]{display:none}
+#carr .l1{display:flex;justify-content:space-between;align-items:center;gap:12px}#carr .vt{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}#carr .l1>*{min-width:0}#carr .l1>button{flex:none}#carr small{font-size:14px;color:#d5e5df;display:block}
+#carr button{white-space:nowrap;background:none;border:0;color:#fff;min-height:40px;padding:0 4px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}#carr button.cc{background:#F4B53F;color:#3A2A06;text-decoration:none;border-radius:999px;padding:0 16px}
+#carr .bt{height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;margin:8px 0 4px}#carr .bt i{display:block;height:100%;background:#F4B53F}#carr.passou .bt i{background:#FF9C85}#carr.passou .tx{font-weight:700;color:#fff}#carr :focus-visible{outline:3px solid #F4B53F}
+@media (max-width:350px){#carr .vt{font-size:21px}#carr button{font-size:14px}}
+#sempre{margin:10px 0 2px}#sempre[hidden]{display:none}#sempre .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}#sempre .ch button{max-width:100%;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--creme);color:var(--ink);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.loja #sempre{display:none}
+.ord{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}.ord button{width:44px;height:44px;min-height:44px;padding:0}.ord button:disabled{opacity:.3}
+.trS{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.trS select{width:100%}
+#vozTxt{min-height:84px;background:var(--creme);border-radius:16px;padding:14px 16px;font-size:18px;margin:0}
 ul.items{list-style:none;margin:0;padding:0}
 .item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
@@ -94,23 +107,26 @@ ul.items{list-style:none;margin:0;padding:0}
 <main class="wrap">
 <section id="v-lista">
   <div class="ola"><h2>Vamos fazer a <span>compra certa</span></h2><p>Preços de quem vende perto de você <span class="tag teste">Versão de testes</span></p></div>
+  <div class="card" id="cxLista" style="margin-bottom:16px">
+    <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
+    <form class="add" id="fAdd">
+      <input id="addNome" data-limpar role="combobox" aria-controls="sugAdd" aria-autocomplete="list" placeholder="Adicionar produto" aria-label="Produto ou código de barras" autocomplete="off">
+      <span class="ic btnlike" id="bScanLista" data-alvo="lista"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="lista" aria-label="Escanear código de barras (foto)"></span>
+      <button type="button" class="ic" id="bVoz" aria-label="Adicionar por voz"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="pri addb" type="submit" aria-label="Adicionar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+    <div id="sugAdd" class="sug" role="listbox" aria-label="Sugestões de produtos" hidden></div>
+    <div id="sempre" hidden></div>
+    <ul class="items" id="ulItens"></ul>
+    <div class="acoesL"><button type="button" class="link" id="bListas">Minhas listas</button><button type="button" class="link" id="bSalvarL" hidden>Salvar esta lista</button><button type="button" class="link" id="bSetores" hidden>Organizar setores</button><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
+    <div id="carr" hidden></div>
+  </div>
   <div class="card resumo" id="resumo"></div>
   <div class="card" id="cxGastoMes" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxAlertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxOfertas" hidden style="margin-bottom:16px"></div>
   <div class="card" id="anLista" hidden style="margin-bottom:16px"></div>
   <div class="card" id="cxInstalar" hidden style="margin-bottom:16px"></div>
-  <div class="card">
-    <div class="hd" style="margin-bottom:10px"><h2>Sua lista</h2><button type="button" class="link" id="bModoMerc" aria-pressed="false">Modo mercado</button></div>
-    <form class="add" id="fAdd">
-      <input id="addNome" data-limpar role="combobox" aria-controls="sugAdd" aria-autocomplete="list" placeholder="Adicionar produto" aria-label="Produto ou código de barras" autocomplete="off">
-      <span class="ic btnlike" id="bScanLista" data-alvo="lista"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><input type="file" class="foto" accept="image/*" data-alvo="lista" aria-label="Escanear código de barras (foto)"></span>
-      <button class="pri addb" type="submit" aria-label="Adicionar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    </form>
-    <div id="sugAdd" class="sug" role="listbox" aria-label="Sugestões de produtos" hidden></div>
-    <ul class="items" id="ulItens"></ul>
-    <div class="acoesL"><button type="button" class="link" id="bListas">Minhas listas</button><button type="button" class="link" id="bSalvarL" hidden>Salvar esta lista</button><button type="button" class="link" id="bLimpar" hidden>Tirar os marcados</button></div>
-  </div>
 <p class="avisoP">Valores estimados com preços informativos. Vale o preço do mercado.</p>
 </section>
 
@@ -150,6 +166,7 @@ ul.items{list-style:none;margin:0;padding:0}
 
 <section id="v-mais" hidden>
   <div class="card sec" id="cxConta"></div>
+  <div class="card sec"><div class="hd" style="margin-bottom:4px"><h2>Indicar a um amigo</h2></div><p class="muted" style="margin:0">Mande o link para quem também faz compras. O link abre o Prezzino e mostra como instalar.</p><a class="btnlike pri" data-zap target="_blank" rel="noopener" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Enviar pelo WhatsApp</a><p class="muted" style="margin:8px 0 0;font-size:14px">O WhatsApp abre com a mensagem pronta e você escolhe os contatos.</p><button type="button" class="link" data-indicar style="padding:0">Enviar de outro jeito</button></div>
   <div class="card sec"><div class="hd" style="margin-bottom:4px"><h2>Versão do app</h2></div><p class="muted" id="verApp" style="margin:0"></p><button type="button" class="link" id="bVerNova" style="padding:0">Procurar atualização</button></div>
   <div class="card sec" id="cxTema">
     <div class="hd" style="margin-bottom:10px"><h2>Aparência</h2></div>
@@ -195,7 +212,7 @@ ul.items{list-style:none;margin:0;padding:0}
 </main>
 
 <style>
-#shEscM [data-ord][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tEscM:focus{outline:none}#shInst{z-index:13}#shTermos{z-index:14}#shTermos .box{gap:14px}#tTermos:focus{outline:none}#shTermos a{color:var(--acc);font-weight:600;display:inline-flex;min-height:40px;align-items:center}.avT{list-style:none;margin:0;padding:0;display:grid;gap:10px}.avT li{background:var(--creme);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}.tag.teste{background:light-dark(#ffe3b3,#4a3510);color:light-dark(#6b4200,#ffd58f);font-size:12px}.avisoP{margin:14px 4px 0;font-size:14px;color:var(--ink2)}#shTermos button:disabled{opacity:.5}#tInst:focus{outline:none}.pI{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:p}.pI li{counter-increment:p;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;background:var(--creme);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.35}.pI li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center}.pI .gl{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center}.pI .gl svg{width:26px;height:26px}.pI small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}#instCorpo .escolha{display:grid;grid-template-columns:1fr 1fr;gap:10px}#instCorpo button,#instCorpo .btnlike{min-height:52px;font-size:17px}#instCorpo .link{min-height:44px;font-size:16px}.icoApp{flex:none;width:72px;height:72px;border-radius:18px;display:block}#shMercP{z-index:9}#shMercP .box{min-height:min(70vh,620px);align-content:start}#tMercP:focus{outline:none}#mpOrig[hidden]{display:none}#mpOrig button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#mpLista .tag{display:inline-block}.escM{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:52px;height:auto;padding:8px 14px;font-weight:600}.escM small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.escM i{font-style:normal;font-weight:600;color:var(--acc);white-space:nowrap}#emNovo{width:100%;min-height:48px;height:auto;padding:8px 14px}#shEscM .box{min-height:min(70vh,620px);align-content:start}#emLista .row[aria-current=true] .nm::after{content:" ✓"}#shEscM{z-index:11}#shMerc{z-index:12}#shLogin,#shVerif{z-index:13}.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
+#shEscM [data-ord][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tEscM:focus{outline:none}.plR{background:var(--creme);border-radius:14px;padding:12px 14px;align-items:flex-start}#shInst{z-index:13}#shTermos{z-index:14}#shTermos .box{gap:14px}#tTermos:focus{outline:none}#shTermos a{color:var(--acc);font-weight:600;display:inline-flex;min-height:40px;align-items:center}.avT{list-style:none;margin:0;padding:0;display:grid;gap:10px}.avT li{background:var(--creme);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}.tag.teste{background:light-dark(#ffe3b3,#4a3510);color:light-dark(#6b4200,#ffd58f);font-size:12px}.avisoP{margin:14px 4px 0;font-size:14px;color:var(--ink2)}#shTermos button:disabled{opacity:.5}#tInst:focus{outline:none}.pI{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:p}.pI li{counter-increment:p;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;background:var(--creme);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.35}.pI li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center}.pI .gl{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center}.pI .gl svg{width:26px;height:26px}.pI small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}#instCorpo .escolha{display:grid;grid-template-columns:1fr 1fr;gap:10px}#instCorpo button,#instCorpo .btnlike{min-height:52px;font-size:17px}#instCorpo .link{min-height:44px;font-size:16px}.icoApp{flex:none;width:72px;height:72px;border-radius:18px;display:block}#shMercP{z-index:9}#shMercP .box{min-height:min(70vh,620px);align-content:start}#tMercP:focus{outline:none}#mpOrig[hidden]{display:none}#mpOrig button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#mpLista .tag{display:inline-block}.escM{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:52px;height:auto;padding:8px 14px;font-weight:600}.escM small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.escM i{font-style:normal;font-weight:600;color:var(--acc);white-space:nowrap}#emNovo{width:100%;min-height:48px;height:auto;padding:8px 14px}#shEscM .box{min-height:min(70vh,620px);align-content:start}#emLista .row[aria-current=true] .nm::after{content:" ✓"}#shEscM{z-index:11}#shMerc{z-index:12}#shLogin,#shVerif{z-index:13}.infoM{display:flex;flex-wrap:wrap;gap:4px 18px}.infoM a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}.acoesL{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:999px;font-size:14px}.valorG{font-size:22px!important;font-weight:700;min-height:52px}
 .f2>div{display:grid;gap:4px;align-content:start}.fixo{position:sticky;bottom:0}
 .usar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.usar input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}.usar.ja{color:var(--ink2)}
 .lsal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -625,6 +642,11 @@ input,select,textarea{scroll-margin:96px 0 24px}
   <label class="chk" id="ccSobraL"><input type="checkbox" id="ccSobra" checked><span id="ccSobraT"></span></label>
   <button class="pri" type="submit" id="ccOk">Guardar compra</button></form></div>
 <div class="sheet" id="shCompra" hidden role="dialog" aria-modal="true" aria-labelledby="tCompra"><div class="box"><div class="bh"><h2 id="tCompra">Compra</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><div id="compraCorpo" style="display:grid;gap:14px"></div></div></div>
+<div class="sheet" id="shIndica" hidden role="dialog" aria-modal="true" aria-labelledby="tIndica"><div class="box"><div class="bh"><h2 id="tIndica">Indicar a um amigo</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="muted" style="margin:0">O WhatsApp abre com esta mensagem e você escolhe os contatos. O Prezzino não vê a sua agenda.</p><p id="inTxt" style="margin:0;background:var(--creme);border-radius:16px;padding:14px 16px;overflow-wrap:anywhere"></p><a class="btnlike pri" id="inZap" data-zap target="_blank" rel="noopener" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-decoration:none">Enviar pelo WhatsApp</a><button type="button" id="inOutro">Enviar de outro jeito</button><button type="button" class="link" id="inCopia">Copiar mensagem e link</button></div></div>
+<div class="sheet" id="shTeto" hidden role="dialog" aria-modal="true" aria-labelledby="tTeto"><form class="box" id="fTeto"><div class="bh"><h2 id="tTeto">Limite desta compra</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="muted" style="margin:0">O app soma os itens que você marca e avisa quando estiver perto do limite. Só você vê.</p><label class="lbl" for="ttValor">Quanto quer gastar hoje (R$)</label><input id="ttValor" inputmode="decimal" autocomplete="off" placeholder="200,00"><p class="muted" id="ttMes" style="margin:0" hidden></p><button class="pri" type="submit">Salvar limite</button><button type="button" class="link" id="ttTirar" hidden>Tirar o limite</button></form></div>
+<div class="sheet" id="shPrat" hidden role="dialog" aria-modal="true" aria-labelledby="tPrat"><form class="box" id="fPrat"><div class="bh"><h2 id="tPrat">Preço na prateleira</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p style="margin:0;font-weight:600" id="ptNome"></p><p class="muted" style="margin:0">Digite o preço de uma unidade para a soma ficar certa. Ele vale só para a sua lista e não é publicado.</p><label class="lbl" for="ptValor">Preço de uma unidade (R$)</label><input id="ptValor" inputmode="decimal" autocomplete="off" placeholder="0,00"><button class="pri" type="submit">Usar este preço</button><button type="button" class="link" id="ptTirar" hidden>Voltar ao preço estimado</button></form></div>
+<div class="sheet" id="shSetores" hidden role="dialog" aria-modal="true" aria-labelledby="tSetores"><div class="box"><div class="bh"><h2 id="tSetores">Organizar setores</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><label class="chk"><input type="checkbox" id="stAz"><span>Não separar por setor, mostrar de A a Z</span></label><div><h3 style="font-size:17px;margin:0 0 4px">Ordem dos setores</h3><p class="muted" style="margin:0 0 8px">Deixe na ordem em que você anda no seu mercado.</p><div id="stOrdem"></div><button type="button" class="link" id="stPadrao">Voltar à ordem do Prezzino</button></div><div id="stItensCx"><h3 style="font-size:17px;margin:0 0 4px">Algum item no setor errado?</h3><p class="muted" style="margin:0 0 8px">Mude aqui. O app lembra na próxima lista.</p><div id="stItens"></div></div></div></div>
+<div class="sheet" id="shVoz" hidden role="dialog" aria-modal="true" aria-labelledby="tVoz"><div class="box"><div class="bh"><h2 id="tVoz">Adicionar por voz</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="muted" style="margin:0" id="vozDica">Fale os produtos de uma vez. Por exemplo: “arroz, feijão e dois leites”.</p><p id="vozTxt" aria-live="polite"></p><button type="button" class="pri" id="vozOk">Pronto</button><p class="muted" style="margin:0;font-size:14px">Quem transforma a fala em texto é o serviço de voz do seu navegador ou celular. O Prezzino não grava o áudio.</p></div></div>
 <div class="sheet" id="shLimite" hidden role="dialog" aria-modal="true" aria-labelledby="tLimite"><form class="box" id="fLimite"><div class="bh"><h2 id="tLimite">Limite do mês</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div><p class="muted" style="margin:0">O app mostra quanto falta e avisa quando você passar. Só você vê.</p><label class="lbl" for="lmValor">Quanto quer gastar por mês (R$)</label><input id="lmValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 900" class="valorG"><button class="pri" type="submit">Salvar limite</button><button type="button" class="link" id="lmTirar">Tirar o limite</button></form></div>
 
 <!-- nota fiscal -->
@@ -680,12 +702,17 @@ input,select,textarea{scroll-margin:96px 0 24px}
 <!-- parceiro -->
 <div class="sheet" id="shLead" hidden role="dialog" aria-modal="true" aria-labelledby="tLead"><form class="box" id="fLead">
   <div class="bh"><h2 id="tLead">Quero ser parceiro</h2><button type="button" class="ic" data-fechar aria-label="Fechar">✕</button></div>
+  <p style="margin:0">Mostre seus preços a quem mora perto e faz a lista de compras no app.</p>
+  <div class="lbl">Qual plano interessa?</div>
+  <div id="lPlanos" style="display:grid;gap:8px"></div>
+  <p class="muted" style="margin:0">Enviar o pedido é grátis e sem compromisso. Nada é cobrado pelo app.</p>
+  <div class="lbl">Seus dados</div>
   <input id="lNome" placeholder="Nome do mercado" required aria-label="Nome do mercado">
   <input id="lResp" placeholder="Seu nome" required aria-label="Seu nome">
   <input id="lContato" placeholder="WhatsApp ou e-mail" required aria-label="WhatsApp ou e-mail">
-  <div class="f2"><select id="lPlano" aria-label="Plano de interesse"><option>Loja Pro</option><option>Loja Básica</option><option>Rede</option></select><input id="lLocal" placeholder="Bairro e cidade" aria-label="Bairro e cidade"></div>
+  <input id="lLocal" placeholder="Bairro e cidade" aria-label="Bairro e cidade">
   <label class="chk"><input type="checkbox" id="lOk"><span>Autorizo o contato do Prezzino sobre os planos. Estes dados ficam visíveis só para a equipe do app.</span></label>
-  <button class="pri" type="submit">Enviar</button>
+  <button class="pri" type="submit" id="lEnviar">Enviar pedido</button>
 </form></div>
 
 <!-- oferta (editores) -->
@@ -723,9 +750,10 @@ const camposBusca = (nome, marca) => ({busca: norm(nome), buscaMarca: norm(marca
 // foto do produto (Open Food Facts guarda só o caminho)
 const fotoProd = p => p && p.img ? (/^https:/.test(p.img) ? p.img : 'https://images.openfoodfacts.org/images/products/' + p.img) : '';
 const imgProd = p => { const u = fotoProd(p); return u ? '<img class="fp" src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; };
-S.listas = []; S.limite = 0; S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
+S.cfg = {}; S.listas = []; S.limite = 0; S.busca = null; S.todosMerc = []; S.ofertas = new Map(); S.alertas = new Map(); S.compras = []; S.nota = null; S.notaLida = null; S.leads = []; S.eventos = [];
 
-function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3000); }
+function posAviso(){ const k = $('#carr'), q = k && k.offsetParent && !document.querySelector('.sheet:not([hidden])') ? k.getBoundingClientRect() : null; $('#toast').style.bottom = q && q.top < innerHeight && q.top > 120 ? (innerHeight - q.top + 10) + 'px' : ''; }
+function toast(t){ const el = $('#toast'); el.textContent = t; posAviso(); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3000); }
 // ajudas escondidas atrás do botão "i"; o estado sobrevive às atualizações da tela
 const abertos = new Set();
 document.addEventListener('click', e => {
@@ -935,18 +963,19 @@ $('#bGps').addEventListener('click', () => gps((lat, lng) => setLoc({lat, lng, n
 function render(){ document.querySelectorAll('[data-informar]').forEach(b => b.hidden = S.podeEscrever === false); renderLoc(); renderLista(); renderAlertas(); renderOfertas(); renderAnuncios(); renderProdutos(); renderMercados(); renderImport(); renderMais(); renderInstalar(); renderGastos(); }
 
 function renderLista(){
-  const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || String(a.nome).localeCompare(b.nome));
+  const porSetor = !S.cfg.az, ordS = ordemSetores(), pos = new Map([...S.itens.values()].map(i => [i.id, porSetor ? ordS.indexOf(setorDe(i)) : 0]));
+  const itens = [...S.itens.values()].sort((a,b) => (a.marcado - b.marcado) || (a.marcado ? 0 : pos.get(a.id) - pos.get(b.id)) || String(a.nome).localeCompare(b.nome)); let grupo = '';
   const ul = $('#ulItens');
   if (!itens.length) { const u = S.compras.find(c => (c.lista || []).length); ul.innerHTML = '<li class="empty">Sua lista está vazia.<br>Digite um produto ou escaneie o código de barras.' + (u ? '<br><button type="button" class="pri" data-repetir="' + esc(u.id) + '" style="margin-top:14px">Repetir última compra</button>' : '') + (S.listas.length ? '<br><button type="button" data-abrelistas style="margin-top:10px">Usar uma lista salva</button>' : '') + '</li>'; }
   else ul.innerHTML = itens.map(it => {
-    const ps = it.codigo ? precosUsar(it.codigo) : [], md = mediana(ps);
-    return '<li class="item' + (it.marcado ? ' done' : '') + '" data-id="' + esc(it.id) + '"><input type="checkbox" ' + (it.marcado ? 'checked' : '') + ' aria-label="Marcar ' + esc(it.nome) + '">' +
-      '<div class="nm"' + (it.codigo ? ' data-c="' + esc(it.codigo) + '" role="button" tabindex="0"' : '') + '>' + esc(it.nome) + '</div><div class="pr">' + (md == null ? '<span class="muted">—</span>' : esc(brl(md * it.qtd))) + '</div>' +
-      '<div class="sub"><span class="muted">' + (md == null ? 'sem preço por perto' : esc(brl(ps[0].preco)) + (ps.length > 1 ? ' a ' + esc(brl(ps[ps.length-1].preco)) : '') + ' cada' + (ps.every(x => diasDe(x.data) > 7) ? ' · <span class="velho">preço antigo</span>' : '')) + '</span>' +
+    const ps = it.codigo ? precosUsar(it.codigo) : [], md = mediana(ps), u = precoItem(it), g = it.marcado ? 'No carrinho' : porSetor ? setorDe(it) : '', cab = g && g !== grupo ? '<li class="setor" role="presentation">' + esc(g) + ' <span>' + esc(itens.filter(x => x.marcado ? g === 'No carrinho' : porSetor && setorDe(x) === g).length) + '</span></li>' : ''; grupo = g;
+    return cab + '<li class="item' + (it.marcado ? ' done' : '') + '" data-id="' + esc(it.id) + '"><input type="checkbox" ' + (it.marcado ? 'checked' : '') + ' aria-label="Marcar ' + esc(it.nome) + '">' +
+      '<div class="nm"' + (it.codigo ? ' data-c="' + esc(it.codigo) + '" role="button" tabindex="0"' : '') + '>' + esc(it.nome) + '</div><div class="pr">' + '<button type="button" data-prat aria-label="' + esc((u == null ? 'Pôr o preço de ' : 'Mudar o preço de ') + it.nome) + '"' + (u == null ? ' class="por">Pôr preço' : '>' + esc(brl(u * it.qtd))) + '</button></div>' +
+      '<div class="sub"><span class="muted">' + (it.preco > 0 ? esc(brl(it.preco)) + ' cada, preço da prateleira' : md == null ? 'sem preço por perto' : esc(brl(ps[0].preco)) + (ps.length > 1 && ps[ps.length-1].preco > ps[0].preco ? ' a ' + esc(brl(ps[ps.length-1].preco)) : '') + ' cada' + (ps.every(x => diasDe(x.data) > 7) ? ' · <span class="velho">preço antigo</span>' : '')) + '</span>' +
       '<span class="step"><button type="button" data-a="-" aria-label="' + (it.qtd > 1 ? 'Menos' : 'Remover') + '">' + (it.qtd > 1 ? '−' : icoX) + '</button><span>' + esc(it.qtd) + '</span><button type="button" data-a="+" aria-label="Mais">+</button></span></div></li>';
   }).join('');
-  $('#bLimpar').hidden = !itens.some(it => it.marcado); $('#bSalvarL').hidden = !itens.length;
-  renderResumo(itens);
+  $('#bLimpar').hidden = !itens.some(it => it.marcado); $('#bSalvarL').hidden = $('#bSetores').hidden = !itens.length;
+  renderCarrinho(itens); renderSempre(); renderResumo(itens);
 }
 
 function renderResumo(itens){
@@ -973,24 +1002,183 @@ function renderResumo(itens){
   if (!fis.length) h += '<div class="linha"><span class="muted">' + semMerc() + '</span>' + (S.mercEstado === 'ok' ? '<button type="button" class="link" data-ir="mercados">Cadastrar</button>' : '') + '</div>';
   else if (comPreco.length && !linhas.length) h += '<div class="linha"><span class="muted">Sem preços até ' + esc(S.raio) + ' km.</span><button type="button" class="link" data-loc>Aumentar</button></div>';
   if (linhas.length > 1) { const mx = Math.max(...linhas.map(r => r.t)) || 1; h += '<details><summary>Comparar ' + esc(linhas.length) + ' mercados</summary>' + linhas.map((r,i) => '<div class="mk' + (i ? '' : ' best') + '"><div class="t"><span>' + esc(r.m.nome) + (ehLojaPro(r.m.id) ? ' <span class="tag ver">Verificada</span>' : '') + '</span><span>' + esc(brl(r.t)) + '</span></div><div class="muted"><span class="dist">' + esc(fmtKm(r.d)) + '</span> · ' + esc(r.n) + ' de ' + esc(comPreco.length) + ' itens</div><div class="bar"><i style="width:' + (100*r.t/mx).toFixed(1) + '%"></i></div></div>').join('') + '</details>'; }
-  if (itens.some(it => it.marcado)) h += '<div class="linha"><span class="muted">Terminou as compras?</span><button type="button" class="link" data-concluir>Concluir compra</button></div>';
   if (fis.length) h += '<button type="button" class="ambar" data-ir="mercados">Ver mercados por perto</button>';
   el.innerHTML = h;
 }
+// ===== setores =====
+const SETORES = ['Hortifrúti', 'Padaria', 'Açougue e peixaria', 'Laticínios e frios', 'Mercearia', 'Café, biscoitos e doces', 'Bebidas', 'Congelados', 'Higiene e beleza', 'Bebês', 'Limpeza e casa', 'Pets', 'Outros'];
+// a palavra que aparece primeiro no nome decide ("molho de tomate" é mercearia; "tomate" é hortifrúti); no empate, a expressão mais longa
+const PAL_SETOR = [
+  [0, 'abacate abacaxi abobora abobrinha acelga agriao aipim alface alho alho-poro ameixa amora banana batata batata-doce berinjela beterraba brocolis caju caqui cara cebola cebolinha cenoura cheiro-verde cheiro verde chuchu coco seco coco verde coentro cogumelo couve couve-flor ervilha torta espinafre figo gengibre goiaba hortela inhame jabuticaba jaca jilo kiwi laranja limao maca macaxeira mamao mandioca mandioquinha manga manjericao maracuja maxixe melancia melao mexerica milho verde espiga morango nabo ovo pepino pequi pera pessego pimentao pimenta de cheiro quiabo rabanete repolho rucula salada salsa salsinha tangerina tomate uva vagem fruta verdura legume'],
+  [1, 'pao baguete bisnaguinha bisnaga broa bolo bolo simples bolo pronto croissant rosca doce rosca sonho torta torrada de pao brioche panetone'],
+  [2, 'acem alcatra asa bisteca bacalhau camarao carne carne moida contrafile contra file coracao de frango costela costelinha coxa coxao cupim file fraldinha frango figado lagarto linguica lombo maminha musculo ossobuco paleta patinho peito de frango peixe pernil picanha salmao sardinha fresca sobrecoxa tilapia merluza moela charque carne seca carne de sol'],
+  [3, 'apresuntado bacon bebida lactea chantilly cream cheese danone iogurte leite fermentado manteiga margarina mortadela muçarela mucarela mussarela nata paio peito de peru petit suisse presunto queijo requeijao ricota salame salsicha coalhada blanquet leite leite uht yakult massa de pastel massa de pizza'],
+  [4, 'acucar adocante amendoim cru amido arroz atum aveia azeite azeitona caldo canjica catchup ketchup colorau cominho creme de leite ervilha extrato farinha farofa fermento feijao fuba flocao grao-de-bico grao de bico leite de coco coco ralado lasanha massa lentilha louro macarrao maionese massa milho molho mostarda oleo oregano palmito pimenta-do-reino pimenta do reino polvilho sal sal grosso sardinha seleta shoyu soja tapioca tempero trigo vinagre miojo espaguete quinoa chia linhaca sopa batata palha leite em po leite condensado'],
+  [5, 'achocolatado bala barra de cereal biscoito bolacha bombom cafe capsula cereal cha chiclete chocolate cookie doce doce de leite gelatina geleia goiabada granola mel mistura para bolo nescau toddy pacoca pasta de amendoim pipoca pudim rosquinha salgadinho sucrilhos torrada uva-passa uva passa castanha amendoim nozes pirulito leite ninho wafer paçoca snack batata chips'],
+  [6, 'agua agua de coco aguardente bebida bebida vegetal cachaca cerveja chopp energetico espumante gin guarana coca coca-cola isotonico licor nectar refresco refrigerante rum suco tonica uisque vinho vodca vodka whisky gelo erva-mate cha gelado fanta pepsi sprite'],
+  [7, 'acai batata pre-frita empanado hamburguer lasanha congelada nugget pao de queijo pizza polpa sorvete picole steak congelado batata congelada'],
+  [8, 'absorvente alcool em gel algodao aparelho de barbear barbeador condicionador creme dental creme para pentear curativo desodorante enxaguante escova de dente esmalte espuma de barbear fio dental fralda geriatrica gilete haste hidratante lamina lenco lenco de papel papel higienico pasta de dente perfume protetor repelente corporal sabonete shampoo xampu cotonete removedor de esmalte preservativo maquiagem tintura creme'],
+  [9, 'fralda formula infantil leite infantil papinha lenco umedecido mamadeira chupeta pomada para assadura talco mucilon'],
+  [10, 'acendedor agua sanitaria alcool alvejante amaciante balde bucha carvao cera cloro desengordurante desinfetante detergente esponja filme filtro de papel fosforo guardanapo inseticida lampada lava-loucas lava loucas limpa limpa-vidros limpador lustra lustra-moveis luva multiuso palha de aco pano papel aluminio papel toalha papel filme pedra sanitaria pilha prendedor repelente repelente eletrico rodo sabao saco saco de lixo tira-manchas vassoura vela veja vanish copo descartavel prato descartavel isqueiro bombril sacola palito'],
+  [11, 'racao areia higienica areia petisco sache para gato sache para cao tapete higienico coleira antipulga']];
+// plural e singular viram a mesma palavra
+const sing = w => w.length < 4 ? w : w.replace(/(oes|aes)$/, 'ao').replace(/([aou])is$/, '$1l').replace(/eis$/, 'el').replace(/ns$/, 'm').replace(/([rz])es$/, '$1').replace(/s$/, '');
+const palavras = t => norm(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map(sing);
+let VOCS = null;
+function vocSetor(){
+  if (VOCS) return VOCS; VOCS = new Map(); const duas = new Set(FRASES_SETOR.map(f => palavras(f).join(' ')));
+  PAL_SETOR.forEach(([n, t]) => { const w = t.split(' '); for (let i = 0; i < w.length;) { let k = 4; for (; k > 1; k--) if (i + k <= w.length && duas.has(palavras(w.slice(i, i + k).join(' ')).join(' '))) break; VOCS.set(palavras(w.slice(i, i + k).join(' ')).join(' '), n); i += k; } });
+  return VOCS;
+}
+const FRASES_SETOR = ['cheiro verde', 'coco seco', 'coco verde', 'ervilha torta', 'milho verde espiga', 'pimenta de cheiro', 'bolo simples', 'bolo pronto', 'rosca doce', 'torrada de pao', 'carne moida', 'contra file', 'coracao de frango', 'peito de frango', 'sardinha fresca', 'carne seca', 'carne de sol', 'bebida lactea', 'cream cheese', 'leite fermentado', 'peito de peru', 'petit suisse', 'leite uht', 'massa de pastel', 'massa de pizza', 'amendoim cru', 'creme de leite', 'grao de bico', 'leite de coco', 'coco ralado', 'lasanha massa', 'pimenta do reino', 'sal grosso', 'batata palha', 'leite em po', 'leite condensado', 'barra de cereal', 'doce de leite', 'mistura para bolo', 'pasta de amendoim', 'uva passa', 'leite ninho', 'batata chips', 'agua de coco', 'bebida vegetal', 'cha gelado', 'batata pre-frita', 'lasanha congelada', 'pao de queijo', 'batata congelada', 'alcool em gel', 'aparelho de barbear', 'creme dental', 'creme para pentear', 'escova de dente', 'espuma de barbear', 'fio dental', 'fralda geriatrica', 'lenco de papel', 'papel higienico', 'pasta de dente', 'repelente corporal', 'removedor de esmalte', 'formula infantil', 'leite infantil', 'lenco umedecido', 'pomada para assadura', 'agua sanitaria', 'filtro de papel', 'lava loucas', 'limpa vidros', 'lustra moveis', 'palha de aco', 'papel aluminio', 'papel toalha', 'papel filme', 'pedra sanitaria', 'repelente eletrico', 'saco de lixo', 'tira manchas', 'copo descartavel', 'prato descartavel', 'areia higienica', 'sache para gato', 'sache para cao', 'tapete higienico', 'alho poro', 'batata doce', 'couve flor', 'coca cola', 'erva mate', 'milho verde'];
+const chSetor = it => norm(String(it.nome || '').split(' · ')[0]).slice(0, 80), memS = new Map();
+function setorNome(nome){
+  const k = norm(nome); if (memS.has(k)) return memS.get(k); const v = vocSetor(), w = palavras(nome); let n = -1;
+  for (let i = 0; i < w.length && n < 0; i++) for (let t = Math.min(4, w.length - i); t > 0; t--) { const x = v.get(w.slice(i, i + t).join(' ')); if (x != null) { n = x; break; } }
+  if (/\bcongelad[oa]s?\b/.test(k) && n >= 0) n = 7; if (/\bpara (caes|cao|gatos?)\b/.test(k)) n = 11; if (n === 0 && /\bem (lata|conserva|po)\b/.test(k)) n = 4;
+  memS.set(k, n); return n;
+}
+function setorDe(it){
+  const c = (S.cfg.corr || []).find(x => x.n === chSetor(it)); if (c && SETORES.includes(c.s)) return c.s;
+  const n = setorNome(it.nome); if (n >= 0) return SETORES[n];
+  const p = it.codigo && S.prod.get(segId(it.codigo)); return p && SETORES.includes(p.categoria) ? p.categoria : p && p.categoria === 'Limpeza' ? 'Limpeza e casa' : 'Outros';
+}
+const ordemSetores = () => { const o = (S.cfg.ordem || []).filter(x => SETORES.includes(x)); return o.concat(SETORES.filter(x => !o.includes(x))); };
+const gravarCfg = o => { Object.assign(S.cfg, o); if (S.db && S.uid) gravarJa(colUser('config').doc('lista').set(o, {merge: true})); renderLista(); };
+function pintarSetores(){
+  const o = ordemSetores(); $('#stAz').checked = !!S.cfg.az;
+  $('#stOrdem').innerHTML = o.map((x, i) => '<div class="ord"><span>' + esc(x) + '</span><button type="button" data-m="-1" data-i="' + i + '" aria-label="Subir ' + esc(x) + '"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-m="1" data-i="' + i + '" aria-label="Descer ' + esc(x) + '"' + (i < o.length - 1 ? '' : ' disabled') + '>↓</button></div>').join('');
+  const l = [...S.itens.values()].sort((a, b) => (setorDe(b) === 'Outros') - (setorDe(a) === 'Outros') || String(a.nome).localeCompare(b.nome)); $('#stItensCx').hidden = !l.length;
+  $('#stItens').innerHTML = l.map(it => '<label class="trS"><span>' + esc(it.nome) + '</span><select data-id="' + esc(it.id) + '">' + SETORES.map(x => '<option' + (x === setorDe(it) ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>').join('');
+}
+$('#bSetores').addEventListener('click', () => { pintarSetores(); abrir('shSetores'); });
+$('#stAz').addEventListener('change', e => gravarCfg({az: e.target.checked}));
+$('#stPadrao').addEventListener('click', () => { gravarCfg({ordem: []}); pintarSetores(); toast('Ordem do Prezzino de volta'); });
+$('#stOrdem').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const o = ordemSetores(), i = +b.dataset.i, j = i + +b.dataset.m; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; gravarCfg({ordem: o}); pintarSetores(); const n = $('#stOrdem [data-i="' + j + '"][data-m="' + b.dataset.m + '"]'); (n.disabled ? $('#stOrdem [data-i="' + j + '"]:not(:disabled)') : n).focus(); });
+$('#stItens').addEventListener('change', e => { const it = S.itens.get(e.target.dataset.id); if (!it) return; const n = chSetor(it); gravarCfg({corr: (S.cfg.corr || []).filter(x => x.n !== n).concat({n, s: e.target.value}).slice(-200)}); toast('Vai para ' + e.target.value); });
+// ===== carrinho =====
+// o preço que a pessoa viu na prateleira vale mais que a estimativa
+const precoItem = it => it.preco > 0 ? it.preco : it.codigo ? mediana(precosUsar(it.codigo)) : null;
+function somaItens(l){ let t = 0, n = 0; for (const it of l) { const u = precoItem(it); if (u != null) { t += u * it.qtd; n++; } } return {t: Math.round(t * 100) / 100, n}; }
+const nivelTeto = () => { const T = S.cfg.teto || 0, t = somaItens([...S.itens.values()].filter(i => i.marcado)).t; return !T ? 0 : t > T ? 2 : t >= T * 0.9 ? 1 : 0; };
+function avisarTeto(antes){ const n = nivelTeto(); if (n <= antes) return; const d = Math.abs(S.cfg.teto - somaItens([...S.itens.values()].filter(i => i.marcado)).t); toast(n === 2 ? 'Você passou ' + brl(d) + ' do limite desta compra' : d < 0.005 ? 'Você chegou ao limite desta compra' : 'Atenção: faltam ' + brl(d) + ' para o limite'); try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) {} }
+function renderCarrinho(itens){
+  const el = $('#carr'), mc = itens.filter(i => i.marcado), T = S.cfg.teto || 0; el.hidden = !itens.length; if (!itens.length) return;
+  const c = somaItens(mc), l = somaItens(itens), sem = (mc.length ? mc.length - c.n : itens.length - l.n), dif = Math.round((T - c.t) * 100) / 100; el.classList.toggle('passou', !!T && dif < 0);
+  const bl = '<button type="button" data-teto>' + (T ? 'Mudar limite' : 'Pôr limite') + '</button>', ns = sem ? ', ' + pl(sem, 'item', 'itens') + ' sem preço' : '';
+  el.innerHTML = !mc.length ? '<div class="l1"><div><small>Estimativa da lista' + esc(ns) + '</small><div class="vt">' + esc(brl(l.t)) + '</div>' + (T ? '<small>Limite de ' + esc(brl(T)) + '</small>' : '') + '</div>' + bl + '</div>'
+    : '<div class="l1"><div><small>No carrinho, ' + esc(mc.length) + ' de ' + esc(pl(itens.length, 'item', 'itens')) + esc(ns) + '</small><div class="vt">' + esc(brl(c.t)) + '</div></div><button type="button" class="cc" data-concluir>Concluir</button></div>' +
+      (T ? '<div class="bt"><i style="width:' + Math.min(100, Math.round(100 * c.t / T)) + '%"></i></div>' : '') +
+      '<div class="l1"><small class="tx">' + (T ? (dif < 0 ? 'Passou ' + esc(brl(-dif)) + ' do limite de ' : 'Faltam ' + esc(brl(dif)) + ' para o limite de ') + esc(brl(T)) : 'Lista toda ' + esc(brl(l.t))) + '</small>' + bl + '</div>';
+  posAviso();
+}
+$('#carr').addEventListener('click', e => {
+  if (e.target.closest('[data-concluir]')) { concluirCompra(); return; } if (!e.target.closest('[data-teto]')) return;
+  $('#ttValor').value = S.cfg.teto ? S.cfg.teto.toFixed(2).replace('.', ',') : ''; $('#ttTirar').hidden = !S.cfg.teto;
+  const sobra = S.limite ? Math.round((S.limite - somaMes(mesesAtras(0))) * 100) / 100 : 0; $('#ttMes').hidden = !S.limite; $('#ttMes').textContent = sobra > 0 ? 'Do seu limite do mês ainda restam ' + brl(sobra) + '.' : 'Você já chegou ao seu limite do mês.'; abrir('shTeto');
+});
+$('#fTeto').addEventListener('submit', e => { e.preventDefault(); const v = lerPreco($('#ttValor').value); if (!(v > 0)) { toast('Informe um valor, por exemplo 200.'); return; } gravarCfg({teto: v}); fechar($('#shTeto')); toast('Limite salvo'); });
+$('#ttTirar').addEventListener('click', () => { gravarCfg({teto: 0}); fechar($('#shTeto')); toast('Limite retirado'); });
+let pratId = '';
+function abrirPrat(it){ pratId = it.id; const u = precoItem(it); $('#ptNome').textContent = it.nome; $('#ptValor').value = it.preco > 0 ? it.preco.toFixed(2).replace('.', ',') : ''; $('#ptValor').placeholder = u == null ? '0,00' : u.toFixed(2).replace('.', ','); $('#ptTirar').hidden = !(it.preco > 0); abrir('shPrat'); }
+function gravarPrat(v){ const it = S.itens.get(pratId); fechar($('#shPrat')); if (!it || !S.db) return; const antes = nivelTeto(); it.preco = v; avisarTeto(antes); gravarJa(colUser().doc(it.id).update({preco: v})); renderLista(); }
+$('#fPrat').addEventListener('submit', e => { e.preventDefault(); const v = lerPreco($('#ptValor').value); if (!(v > 0)) { toast('Informe o preço, por exemplo 7,90.'); return; } gravarPrat(v); });
+$('#ptTirar').addEventListener('click', () => gravarPrat(0));
+// ===== indicar a um amigo: o link só diz que veio de uma indicação, sem dizer de quem =====
+const linkInd = () => location.origin + location.pathname.replace(/index\.html$/, '') + '?instalar=1&o=amigo', txtInd = 'Estou usando o Prezzino para fazer a lista de compras. Ele separa os itens por setor do mercado e mostra quanto a compra deve dar. É grátis e está em versão de testes.';
+// no celular abre o aplicativo direto na escolha de contatos; no computador, o WhatsApp Web
+const pintarZap = () => document.querySelectorAll('[data-zap]').forEach(a => { const t = encodeURIComponent(txtInd + ' ' + linkInd()), cel = ehIOS || ehAndroid; a.href = (cel ? 'whatsapp://send?text=' : 'https://wa.me/?text=') + t; if (cel) a.removeAttribute('target'); });
+function indicar(){ pintarZap(); $('#inTxt').textContent = txtInd + ' ' + linkInd(); $('#inOutro').hidden = !navigator.share; $('#inCopia').textContent = 'Copiar mensagem e link'; abrir('shIndica'); }
+$('#inOutro').addEventListener('click', async () => { try { await navigator.share({title: 'Prezzino', text: txtInd, url: linkInd()}); fechar($('#shIndica')); } catch (e) {} });
+setTimeout(pintarZap, 0);
+document.addEventListener('click', e => { if (e.target.closest('[data-indicar]')) indicar(); });
+$('#inCopia').addEventListener('click', async () => { const t = txtInd + ' ' + linkInd(); try { await navigator.clipboard.writeText(t); $('#inCopia').textContent = 'Copiado!'; } catch (e) { prompt('Copie a mensagem:', t); } });
+// ===== você sempre compra: o que apareceu em 2 compras ou mais e já está na hora de repor =====
+let sempre = [];
+function calcSempre(){
+  const na = new Set(); for (const i of S.itens.values()) { if (i.codigo) na.add(i.codigo); na.add(chSetor(i)); }
+  const m = new Map(), lim = Date.now() - 180 * 864e5;
+  for (const c of S.compras) { const t = Date.parse(c.data); if (!(t >= lim)) continue; const v = new Set(); for (const i of c.lista || []) { if (i.marcado === false) continue; const k = i.codigo || chSetor(i); if (!k || v.has(k)) continue; v.add(k); const o = m.get(k) || {i, d: new Set(), u: 0}; o.d.add(c.data); if (t >= o.u) { o.u = t; o.i = i; } m.set(k, o); } }
+  return [...m.values()].filter(o => { const n = o.d.size; if (n < 2 || (o.i.codigo && na.has(o.i.codigo)) || na.has(chSetor(o.i))) return false; const d = [...o.d].map(Date.parse), meio = (Math.max(...d) - Math.min(...d)) / (n - 1); return Date.now() - o.u >= meio * 0.6; }).sort((a, b) => b.d.size - a.d.size || a.u - b.u).slice(0, 6).map(o => itemLimpo(o.i));
+}
+function renderSempre(){
+  const el = $('#sempre'); sempre = calcSempre(); el.hidden = !sempre.length; if (!sempre.length) return;
+  el.innerHTML = '<div class="hd" style="margin:0"><b style="font-size:15px">Você sempre compra</b>' + (sempre.length > 1 ? '<button type="button" class="link" data-sptodos>Pôr todos</button>' : '') + '</div><div class="ch">' + sempre.map((i, k) => '<button type="button" data-sp="' + k + '" aria-label="Pôr ' + esc(i.nome) + ' na lista">+ ' + esc(i.nome.split(' · ')[0].replace(' (genérico)', '')) + '</button>').join('') + '</div>';
+}
+$('#sempre').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('sptodos' in b.dataset) { abrirUsar('Você sempre compra', sempre); return; } const i = sempre[+b.dataset.sp]; if (i) { b.disabled = true; addItem(i.nome, i.codigo, i.qtd); if (i.codigo) carregarProdutos([i.codigo]); } });
+// ===== vários itens de uma vez: falados ou digitados com vírgula =====
+const NUMF = {um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20};
+// o que a pessoa diz no dia a dia → genérico que tem preço
+const APEL = {'arroz': 'Arroz branco tipo 1', 'feijao': 'Feijão carioca', 'leite': 'Leite UHT integral', 'cafe': 'Café em pó', 'acucar': 'Açúcar cristal', 'oleo': 'Óleo de soja', 'macarrao': 'Macarrão espaguete', 'pao': 'Pão francês', 'ovo': 'Ovos brancos (dúzia)', 'sal': 'Sal refinado', 'azeite': 'Azeite de oliva extravirgem', 'detergente': 'Detergente líquido', 'sabao po': 'Sabão em pó', 'papel higienico': 'Papel higiênico folha dupla (4 rolos)', 'pasta dente': 'Creme dental', 'manteiga': 'Manteiga com sal', 'queijo': 'Queijo muçarela', 'mucarela': 'Queijo muçarela', 'mussarela': 'Queijo muçarela', 'queijo mucarela': 'Queijo muçarela', 'presunto': 'Presunto cozido fatiado', 'banana': 'Banana prata', 'laranja': 'Laranja pera', 'maca': 'Maçã gala', 'limao': 'Limão taiti', 'alface': 'Alface crespa', 'farinha trigo': 'Farinha de trigo', 'frango': 'Frango resfriado inteiro', 'cerveja': 'Cerveja em lata', 'agua': 'Água mineral sem gás', 'vinagre': 'Vinagre de álcool', 'mandioca': 'Mandioca', 'ketchup': 'Catchup', 'mamao': 'Mamão formosa', 'refrigerante': 'Refrigerante cola', 'leite integral': 'Leite UHT integral', 'leite desnatado': 'Leite UHT desnatado', 'leite semidesnatado': 'Leite UHT semidesnatado', 'atum': 'Atum em lata', 'sardinha': 'Sardinha em lata', 'milho': 'Milho verde em lata', 'ervilha': 'Ervilha em lata', 'saco lixo': 'Saco de lixo 30 L', 'papel higienico 12 rolo': 'Papel higiênico folha dupla (12 rolos)', 'biscoito recheado': 'Biscoito recheado', 'bolacha recheada': 'Biscoito recheado'};
+const TAM = {'arroz branco tipo 1': '5', 'acucar cristal': '5', 'agua mineral sem gas': '1,5', 'refrigerante cola': '2', 'sabao em po': '1', 'margarina': '500', 'arroz parboilizado': '5', 'acucar refinado': '1', 'refrigerante guarana': '2', 'sabonete': '90', 'carne moida': '1'};
+const semLiga = w => w.filter(x => !/^(de|da|do|em|com|para|o|a|os|as)$/.test(x)), chF = t => semLiga(palavras(t)).join(' ');
+let VOCF = null;
+async function vocFala(){
+  if (VOCF) return VOCF; const l = await lerGenericos(); if (!l.length) return new Map(); const m = new Map(), lim = n => n.replace(' (genérico)', '');
+  for (const g of l) for (const k of [chF(lim(g.nome)), chF(lim(g.nome).replace(/\(.*?\)/g, ''))]) { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(g)) m.get(k).push(g); }
+  for (const [k, n] of Object.entries(APEL)) { const g = l.filter(x => lim(x.nome) === n); if (g.length) m.set(k, g); } return VOCF = m;
+}
+function quebrarFala(nome, voc){
+  const br = nome.split(/\s+/).filter(Boolean), out = []; let i = 0;
+  while (i < br.length) { let k = Math.min(6, br.length - i); for (; k > 0; k--) { const c = chF(br.slice(i, i + k).join(' ')); if (c && voc.has(c) && !/^(de|da|do|em|com|para|e)$/i.test(br[i + k - 1])) break; } if (!k) return [nome]; out.push(br.slice(i, i + k).join(' ')); i += k; }
+  return out;
+}
+async function entenderLista(txt){
+  const voc = await vocFala(), out = [], num = Object.keys(NUMF).join('|');
+  // expressões com "e" que são um produto só; os números decimais não separam
+  let t = ' ' + String(txt).replace(/(\d),(\d)/g, '$1.$2').replace(/[\n;]/g, ',') + ' '; t = t.replace(/(água|agua) e sal/gi, '$1 & sal').replace(/coxa e sobrecoxa/gi, 'coxa & sobrecoxa').replace(/(pão|pao) e circo/gi, '$1 & circo').replace(new RegExp('(\\d+|' + num + '|três) (quilos?|kg|litros?) e mei[oa](?= )', 'gi'), (m0, n, u) => ((NUMF[norm(n)] || +n) + 0.5) + ' ' + u).replace(/^\s*((eu|quero|preciso( de)?|comprar|adicion[ae]r?|colo(ca|que)r?|põe|bota)\s+)+/i, ' ');
+  t = t.replace(/\s+(e|mais|também|tambem)\s+/gi, ',').replace(new RegExp('([^,\\s]) +(?=(?:\\d+(?:\\.\\d+)?|' + num + '|três|meia d[uú]zia|meio quilo)\\s+(?!kg|g|gramas?|ml|litros?|l|rolos?|un)[a-zà-ú])', 'gi'), (m, a, pos, s) => /(?:tipo|leve|pague|fps|n[ºo°]?)\s*$/i.test(s.slice(0, pos + 1)) || /(?:^|[,\s])(?:de|com)$/i.test(s.slice(0, pos + 1)) ? m : a + ',');
+  for (let f of t.split(',')) {
+    f = f.replace(/&/g, 'e').replace(/[.!?]+\s*$/, '').trim(); if (!f) continue; let q = 1, un = '', m, contou = false; const exato = [...S.prod.values()].find(p => p && !p.parcial && (norm(nomeProd(p)) === norm(f) || norm(p.nome) === norm(f))); if (exato) { out.push({nome: nomeProd(exato), codigo: exato.codigo, qtd: 1}); continue; }
+    if ((m = f.match(/^(?:um )?mei[oa] (quilo|kg|d[uú]zia)(?: de)? (.+)$/i))) { if (/d/i.test(m[1][0])) { q = 6; contou = true; } else { q = 500; un = 'g'; } f = m[2]; }
+    else if ((m = f.match(new RegExp('^(\\d+(?:\\.\\d+)?|' + num + '|três)\\s+(.+)$', 'i')))) { q = NUMF[norm(m[1])] || parseFloat(m[1]); f = m[2]; contou = q > 1; }
+    else if ((m = f.match(/^(\d+(?:\.\d+)?)(kg|g|ml|l)\b\s*(.+)$/i))) { q = parseFloat(m[1]); f = m[2] + ' ' + m[3]; }
+    if ((m = f.match(/^(quilos?|kg|gramas?|g|ml|mililitros?|litros?|l|d[uú]zias?)\s+(?:de |da |do )?(.+)$/i))) { const u = norm(m[1]); un = /^(q|kg)/.test(u) ? 'kg' : /^m/.test(u) ? 'ml' : /^g/.test(u) ? 'g' : /^l/.test(u) ? 'L' : 'dz'; f = m[2]; }
+    else f = f.replace(/^(pacotes?|caixas?|latas?|garrafas?|unidades?|ma[cç]os?|sacos?|potes?|p[eé]s?|barras?|vidros?|sach[eê]s?|cartelas?|bandejas?)\s+(de|da|do)\s+/i, (m0, u) => /^sac/i.test(u) && /de lixo/i.test(f) ? m0 : '');
+    f = f.trim(); if (!f) continue;
+    const partes = un ? [f] : quebrarFala(f, voc);
+    partes.forEach((nome, k) => {
+      const g = voc.get(chF(nome)) || [], pr = TAM[g[0] && norm(g[0].nome.replace(' (genérico)', ''))], qn = k ? 1 : q; let x = g.find(y => String(y.qtd) === pr) || g[0], n = qn, sufixo = '';
+      if (un === 'dz') { if (/^ovo/.test(chF(nome))) n = qn; else n = qn * 12; }
+      else if (un) { const v = qn, w = un === 'L' ? 'L' : un, eq = y => parseFloat(String(y.qtd).replace(',', '.')) === v && norm(y.un) === norm(w), um = y => String(y.qtd) === '1' && norm(y.un) === norm(w); x = g.find(eq); n = 1; if (!x && Number.isInteger(v) && (x = g.find(um))) n = v; if (!x) sufixo = ' ' + String(v).replace('.', ',') + ' ' + w; }
+      else if (!Number.isInteger(n)) n = 1;
+      // "6 bananas" são seis unidades, não seis quilos: entra só com o nome
+      if (x && !k && (contou || un === 'dz') && n > 1 && (!un || un === 'dz') && norm(x.un) === 'kg' && [0, 1, 2].includes(setorNome(nome))) x = null;
+      const rot = nome.charAt(0).toUpperCase() + nome.slice(1);
+      if (x) { S.prod.has(segId(x.codigo)) || S.prod.set(segId(x.codigo), Object.assign({id: segId(x.codigo), parcial: true}, x)); out.push({nome: nomeProd(x), codigo: x.codigo, qtd: Math.min(99, Math.max(1, n))}); } else out.push({nome: rot + sufixo, codigo: null, qtd: Math.min(99, Math.max(1, n))});
+    });
+  }
+  const j = new Map(); for (const i of out) { const k = i.codigo || norm(i.nome); if (j.has(k)) j.get(k).qtd += i.qtd; else j.set(k, i); } return [...j.values()].slice(0, 60);
+}
+let vozRec = null, vozFala = '';
+const semVoz = m => { if (!$('#shVoz').hidden) $('#shVoz').hidden = true; $('#addNome').focus(); toast(m || 'Use o microfone do teclado e separe os itens com “e”.'); };
+function ouvirVoz(){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) { semVoz('Toque no microfone do teclado e fale o produto.'); return; }
+  let rec; try { rec = new R(); } catch (e) { semVoz(); return; } vozRec = rec; vozFala = ''; rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  $('#vozTxt').textContent = 'Ouvindo…'; $('#vozOk').textContent = 'Pronto'; if ($('#shVoz').hidden) abrir('shVoz');
+  // alguns Android repetem o começo da frase em cada resultado: fica só o mais completo
+  rec.onresult = ev => { if (vozRec !== rec) return; let t = ''; for (const r of ev.results) { const x = r[0].transcript.trim(); t = norm(x).startsWith(norm(t)) ? x : t + ' ' + x; } vozFala = t.trim(); $('#vozTxt').textContent = vozFala || 'Ouvindo…'; };
+  rec.onerror = ev => { if (vozRec !== rec) return; if (/no-speech|aborted/.test(ev.error)) return; vozRec = null; semVoz(ev.error === 'network' ? 'A voz precisa de internet. Digite ou use o microfone do teclado.' : ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'A voz não está liberada aqui. Use o microfone do teclado.' : ''); };
+  rec.onend = async () => { if (vozRec !== rec) return; vozRec = null; if ($('#shVoz').hidden) return; if (!vozFala) { $('#vozTxt').textContent = 'Não ouvi nada.'; $('#vozOk').textContent = 'Falar de novo'; return; } const l = await entenderLista(vozFala); $('#shVoz').hidden = true; if (l.length) abrirUsar('Confira o que eu ouvi', l); };
+  try { rec.start(); } catch (e) { vozRec = null; semVoz(); }
+}
+$('#bVoz').addEventListener('click', ouvirVoz);
+$('#vozOk').addEventListener('click', () => { if (vozRec) { try { vozRec.stop(); } catch (e) {} } else ouvirVoz(); });
+new MutationObserver(() => { if ($('#shVoz').hidden && vozRec) { const r = vozRec; vozRec = null; try { r.abort(); } catch (e) {} } }).observe($('#shVoz'), {attributes: true, attributeFilter: ['hidden']});
 async function concluirCompra(){
   if (!S.db || !S.logado) { pedirLogin('Entre para guardar o histórico das suas compras.'); return; }
   const marc = [...S.itens.values()].filter(it => it.marcado); if (!marc.length) return;
   abrirConcluir({itens: [...S.itens.values()]});
 }
-$('#resumo').addEventListener('click', e => { if (e.target.closest('[data-concluir]')) { concluirCompra(); return; } if (e.target.closest('[data-loc]')) $('#bLoc').click(); const ir = e.target.closest('[data-ir]'); if (ir) document.querySelector('nav.tabs button[data-v=' + ir.dataset.ir + ']').click(); });
+$('#resumo').addEventListener('click', e => { if (e.target.closest('[data-loc]')) $('#bLoc').click(); const ir = e.target.closest('[data-ir]'); if (ir) document.querySelector('nav.tabs button[data-v=' + ir.dataset.ir + ']').click(); });
 
 $('#ulItens').addEventListener('click', async e => {
   const nm = e.target.closest('.nm[data-c]'); if (nm) { S.sel = nm.dataset.c; await carregarProduto(S.sel); renderPainel(); abrir('shProd'); return; }
   const li = e.target.closest('.item'); if (!li || !S.db) return;
-  const it = S.itens.get(li.dataset.id); if (!it) return;
+  const it = S.itens.get(li.dataset.id); if (!it) return; if (e.target.closest('[data-prat]')) { abrirPrat(it); return; }
   const ref = S.db.collection('data/users/' + S.uid).doc(it.id), a = e.target.closest('[data-a]')?.dataset.a;
   try {
-    if (e.target.type === 'checkbox') { try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} await ref.update({marcado: e.target.checked}); }
+    if (e.target.type === 'checkbox') { try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} const antes = nivelTeto(); it.marcado = e.target.checked; avisarTeto(antes); await ref.update({marcado: e.target.checked}); }
     else if (a === '+') await ref.update({qtd: it.qtd + 1});
     else if (a === '-') { if (it.qtd > 1) await ref.update({qtd: it.qtd - 1}); else await ref.delete(); }
   } catch (err) { erroGravar(err); }
@@ -1003,6 +1191,7 @@ async function addItem(nome, codigo, qtd){
 $('#fAdd').addEventListener('submit', async e => {
   e.preventDefault();
   const txt = $('#addNome').value.trim(); if (!txt) return;
+  if (/,\s*\D|;|\n/.test(txt)) { const l = await entenderLista(txt); if (l.length > 1) { limparCampo('#addNome'); mostrarSug([]); abrirUsar('Confira os itens', l); return; } }
   let p = [...S.prod.values()].find(p => p.codigo === txt || nomeProd(p) === txt || norm(p.nome) === norm(txt));
   if (!p && /^[0-9]{6,14}$/.test(txt)) { p = await carregarProduto(txt); if (!p) { const sug = await buscarExterno(txt); toast(sug ? 'Achamos no ' + sug.base + ': confira e cadastre' : 'Código não cadastrado: complete o cadastro'); voltarPreco = false; abrirModal(txt, null, sug); return; } }
   addItem(p ? nomeProd(p) : txt, p ? p.codigo : null, 1);
@@ -1015,7 +1204,7 @@ $('#bModoMerc').addEventListener('click', async () => {
   const on = !document.body.classList.contains('loja');
   document.body.classList.toggle('loja', on);
   $('#bModoMerc').setAttribute('aria-pressed', String(on)); $('#bModoMerc').textContent = on ? 'Sair do modo mercado' : 'Modo mercado';
-  if (on) { await pedirTela(); toast('Modo mercado: itens maiores e tela sempre acesa'); }
+  if (on) { $('#cxLista').scrollIntoView({block: 'start', behavior: 'smooth'}); await pedirTela(); toast('Modo mercado: itens maiores e tela sempre acesa'); }
   else { try { if (travaTela) await travaTela.release(); } catch (e) {} travaTela = null; }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.classList.contains('loja')) pedirTela(); });
@@ -1460,6 +1649,7 @@ function anCasa(){
   // o menor preço de encarte de dois produtos do dia a dia, sempre com a loja e a validade
   const cods = ['ref-arroz-5kg', 'ref-cafe-em-po-500g', 'ref-oleo-de-soja-900ml', 'ref-leite-uht-1l', 'ref-feijao-carioca-1kg', 'ref-acucar-cristal-5kg'].filter(x => enc.some(y => y.codigo === x) && S.prod.has(x));
   for (let i = 0; i < Math.min(2, cods.length); i++) { const o = enc.filter(x => x.codigo === cods[(SORTE + i) % cods.length]).sort((a, b) => a.preco - b.preco)[0], q = S.prod.get(o.codigo), m = S.merc.get(o.mercadoId); c('enc' + i, 'encarte', q.nome.replace(/ \(genérico\)/, '') + ' ' + [q.qtd, q.un].filter(Boolean).join(' ') + ' por ' + brl(o.preco), 'Menor preço de encarte até ' + S.raio + ' km: ' + m.nome + ', até ' + o.ate.slice(8) + '/' + o.ate.slice(5, 7) + '.', 'Ver as ofertas desta loja', 'mercado', m.id); }
+  if (ehStandalone()) c('indica', 'celular', 'Conhece alguém que faz compras?', 'Mande o Prezzino para essa pessoa. É grátis.', 'Indicar a um amigo', 'indica');
   c('preco', 'fala', 'Viu um preço bom ' + onde + '?', 'Informe no app e ajude seus vizinhos a economizar.', 'Informar preço', 'preco');
   c('gasto', 'cupom', 'Quanto você gasta no mercado por mês?', 'Fotografe o cupom ao concluir a compra e acompanhe.', 'Ver meus gastos', 'gastos');
   if (!ehStandalone()) c('inst', 'celular', 'Sua lista de compras na tela do celular', 'Abra com um toque e marque os itens, mesmo sem internet. É grátis.', 'Como instalar', 'instalar');
@@ -1506,8 +1696,8 @@ document.addEventListener('click', async e => { const bp = e.target.closest('[da
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-casa]'); if (!b) return; const x = b.dataset.casa, ir = v => document.querySelector('nav.tabs [data-v="' + v + '"]').click();
   if (x === 'mercado') { if (S.merc.has(b.dataset.alvo)) { abrirMercP(b.dataset.alvo); mpOrig = 'encarte'; listarMercP(); } }
-  else if (x === 'lista') { ir('lista'); setTimeout(() => $('#addNome').focus(), 60); } else if (x === 'preco') abrirPreco(); else if (x === 'gastos') irGastos(); else if (x === 'instalar') abrirInst(true);
-  else location.href = (x === 'loja' ? 'loja.html' : 'anuncie.html') + (location.search.includes('demo') ? '?demo' : '');
+  else if (x === 'lista') { ir('lista'); setTimeout(() => $('#addNome').focus(), 60); } else if (x === 'preco') abrirPreco(); else if (x === 'gastos') irGastos(); else if (x === 'instalar') abrirInst(true); else if (x === 'loja') abrirParceiro(); else if (x === 'indica') indicar();
+  else location.href = 'anuncie.html' + (location.search.includes('demo') ? '?demo' : '');
 });
 // ofertas patrocinadas: só de lojas Pro, sempre rotuladas, fora do ranking
 function renderOfertas(){
@@ -1578,13 +1768,19 @@ function renderMais(){
 }
 
 // interesse de mercados (cada conta grava só o próprio pedido; só editores leem)
-$('#bQueroParceiro').addEventListener('click', () => { if (!S.db || !S.logado) { pedirLogin('Entre para enviar seu pedido de parceria.'); return; } $('#fLead').reset(); abrir('shLead'); });
+const PLANOS = [['Loja Pro', 'R$ 149 por mês por loja. Lista de preços, selo de preço verificado e 5 destaques. 3 meses grátis para os 10 primeiros.'], ['Loja Básica', 'Grátis. Corrige os dados da loja e acompanha os preços informados.'], ['Rede', 'A partir de R$ 990 por mês. Várias lojas numa página só, 10 destaques por loja.']];
+$('#lPlanos').innerHTML = PLANOS.map(([n, t], i) => '<label class="chk plR"><input type="radio" name="lPlano" value="' + n + '"' + (i ? '' : ' checked') + '><span><b>' + n + '</b><br><span class="muted">' + t + '</span></span></label>').join('');
+// o formulário abre sem conta; a entrada só é pedida na hora de enviar, sem perder o que foi preenchido
+function abrirParceiro(){ $('#fLead').reset(); const r = S.loc && regPerto(S.loc.lat, S.loc.lng); $('#lLocal').value = r || ''; abrir('shLead'); ultimoFoco = null; $('#shLead .box').scrollTop = 0; setTimeout(() => document.activeElement && document.activeElement.blur(), 60); }
+$('#bQueroParceiro').addEventListener('click', abrirParceiro);
+if (/[?&]parceiro\b/.test(location.search)) setTimeout(() => { if ($('#shInst').hidden) exigirTermos(abrirParceiro); }, 1000);
 $('#fLead').addEventListener('submit', async e => {
   e.preventDefault();
   if (!$('#lOk').checked) { toast('Marque a autorização de contato.'); return; }
+  if (!S.db || !S.logado) { pedirLogin('Entre ou crie uma conta para enviar o pedido. O que você preencheu continua aqui.'); return; }
   try {
-    await S.db.doc('interesse/' + S.uid).set({mercado: $('#lNome').value.trim().slice(0, 120), responsavel: $('#lResp').value.trim().slice(0, 80), contato: $('#lContato').value.trim().slice(0, 120), plano: $('#lPlano').value, local: $('#lLocal').value.trim().slice(0, 80), dia: hoje(), criado: Date.now()});
-    fechar($('#shLead')); toast('Recebemos! Vamos entrar em contato.');
+    await S.db.doc('interesse/' + S.uid).set({mercado: $('#lNome').value.trim().slice(0, 120), responsavel: $('#lResp').value.trim().slice(0, 80), contato: $('#lContato').value.trim().slice(0, 120), plano: $('#fLead').elements.lPlano.value, local: $('#lLocal').value.trim().slice(0, 80), dia: hoje(), criado: Date.now()});
+    fechar($('#shLead')); toast('Pedido enviado! Vamos entrar em contato.');
   } catch (err) { erroGravar(err); }
 });
 
@@ -1899,7 +2095,7 @@ function lerDadosCupom(texto){
 // ===== concluir compra =====
 let cc = null;
 const valorDe = c => c.pago > 0 ? c.pago : c.total || 0;
-function estimar(itens){ let t = 0, n = 0; for (const it of itens) { const md = it.codigo ? mediana(precosUsar(it.codigo)) : null; if (md != null) { t += md * it.qtd; n++; } } return {t: Math.round(t * 100) / 100, n}; }
+function estimar(itens){ let t = 0, n = 0; for (const it of itens) { const md = precoItem(it); if (md != null) { t += md * it.qtd; n++; } } return {t: Math.round(t * 100) / 100, n}; }
 function abrirConcluir(o){
   if (!S.logado) { pedirLogin('Entre para guardar suas compras e acompanhar os gastos.'); return; }
   const c = o.compra, marc = c ? [] : o.itens.filter(i => i.marcado), sobra = c ? 0 : o.itens.length - marc.length, e = c ? {t: c.total || 0, n: c.comPreco || 0} : estimar(marc);
@@ -2000,6 +2196,7 @@ function abrirCompra(id, dados, titulo){
     '<div id="cxConvite" hidden></div>' + (titulo ? '<div><div class="lbl" style="margin-bottom:4px">Total de ' + esc(nomeMesG(m)) + ': ' + esc(brl(tm)) + '</div>' + htmlLimite(tm, m) + '</div>' : '') + htmlComparar(Object.assign({id}, c)) +
     (comp.length ? '<details><summary>Ver os itens comprados</summary>' + comp.map(i => '<div class="cmp"><span>' + esc(i.nome) + '</span><span class="muted">' + esc(i.qtd) + ' un.</span></div>').join('') + '</details>' : '') +
     '<div style="display:grid;gap:8px">' + ((c.lista || []).length && !titulo ? '<button type="button" class="pri" data-repetir="' + esc(id) + '">Repetir esta compra</button>' : '') + (titulo ? '<button type="button" class="pri" data-gastos data-sair>Ver meus gastos</button>' : '') + '<button type="button" id="bCorrigir">' + (c.pago > 0 ? 'Corrigir valor, data ou mercado' : 'Informar o valor do caixa') + '</button>' + (titulo ? '' : '<button type="button" class="link" id="bApagarC">Apagar esta compra</button>') + '</div>';
+  if (titulo === 'Compra guardada') $('#compraCorpo').insertAdjacentHTML('beforeend', '<button type="button" class="link" data-indicar style="justify-self:start">Gostou? Indique o Prezzino a um amigo</button>');
   abrir('shCompra');
 }
 $('#compraCorpo').addEventListener('click', e => {
@@ -2355,11 +2552,11 @@ let auth = null, subsUser = [];
 function pararUser(){ subsUser.forEach(u => { try { u(); } catch (e) {} }); subsUser = []; }
 function assinarUsuario(){
   pararUser(); const db = S.db, uid = S.uid;
-  S.itens.clear(); S.compras = []; S.listas = []; S.limite = 0; S.alertas.clear(); S.leads = []; S.eventos = [];
+  S.itens.clear(); S.cfg = {}; S.compras = []; S.listas = []; S.limite = 0; S.alertas.clear(); S.leads = []; S.eventos = [];
   subsUser.push(ouvir(db.collection('data/users/' + uid), snap => { S.itens.clear(); for (const d of snap.docs) S.itens.set(d.id, Object.assign({id: d.id}, d.data())); render(); }));
   subsUser.push(db.collection('data/users/' + uid + '/lists/listas').limit(40).onSnapshot(snap => { S.listas = snap.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (b.mudada || 0) - (a.mudada || 0)); renderListas(); }, () => {}));
+  subsUser.push(db.collection('data/users/' + uid + '/lists/config').onSnapshot(snap => { const g = snap.docs.find(d => d.id === 'gastos'), c = snap.docs.find(d => d.id === 'lista'); S.limite = (S.logado && g && g.data().limite) || 0; S.cfg = (c && c.data()) || {}; renderGastos(); renderLista(); }, () => {}));
   if (S.logado) {
-    subsUser.push(db.collection('data/users/' + uid + '/lists/config').onSnapshot(snap => { const g = snap.docs.find(d => d.id === 'gastos'); S.limite = (g && g.data().limite) || 0; renderGastos(); }, () => {}));
     subsUser.push(db.collection('data/users/' + uid + '/lists/compras').orderBy('criado', 'desc').limit(150).onSnapshot(snap => { S.compras = snap.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => {}));
     subsUser.push(db.collection('data/users/' + uid + '/lists/alertas').onSnapshot(snap => { S.alertas.clear(); for (const d of snap.docs) S.alertas.set(d.id, Object.assign({id: d.id}, d.data())); carregarProdutos([...S.alertas.values()].map(a => a.codigo)); render(); }, () => {}));
   }
@@ -2406,7 +2603,7 @@ async function aoMudarConta(u){
 // ===== instalar como app: botão de verdade no Android (Chrome); passo a passo no iPhone/iPad =====
 let pedidoInstalar = null;
 // ===== versão nova: o app instalado fica na memória do celular e não recarrega sozinho =====
-const VERSAO_APP = 17; let versaoNova = 0, saiuEm = 0, checouEm = 0;
+const VERSAO_APP = 18; let versaoNova = 0, saiuEm = 0, checouEm = 0;
 const ocupado = () => fotoPendente || !!document.querySelector('.sheet:not([hidden]),dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !!document.activeElement.value;
 async function lerVersao(){ const t = await (await fetch('sw.js?' + Date.now(), {cache: 'no-store'})).text(), m = t.match(/prezzino-v(\d+)/); return m ? +m[1] : 0; }
 async function trocarVersao(){ try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) {} location.reload(); }
@@ -2489,7 +2686,7 @@ function telaInst(so, nav){
 function telaQual(){ instTela = 'qual'; tituloInst('Qual é o seu celular?'); $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">Abra <b>' + esc(location.host) + '</b> no celular e siga os passos do seu aparelho.</p><div class="escolha"><button type="button" class="pri" data-i="ios:safari">iPhone</button><button type="button" class="pri" data-i="android:chrome">Android</button></div><p class="muted" style="margin:0">Samsung, Motorola, Xiaomi, Realme, LG e Positivo são Android.</p>'; }
 function telaDentro(){
   instTela = 'dentro'; tituloInst('Falta um passo'); const nv = ehIOS ? 'Safari' : 'Chrome';
-  $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">Você abriu o Prezzino dentro do <b>' + esc(dentroDe) + '</b>. Para instalar, abra no <b>' + nv + '</b>.</p>' + (ehAndroid ? '<a class="btnlike pri" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-decoration:none" href="intent://' + esc(location.host + location.pathname) + '?instalar=1#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a><p class="muted" style="margin:0">Se não abrir, faça assim:</p>' : '') +
+  $('#instCorpo').innerHTML = '<p style="margin:0;font-size:17px">Você abriu o Prezzino dentro do <b>' + esc(dentroDe) + '</b>. Para instalar, abra no <b>' + nv + '</b>.</p>' + (ehAndroid ? '<a class="btnlike pri" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-decoration:none" href="intent://' + esc(location.host + location.pathname) + '?instalar=1' + (origemUrl() ? '&amp;o=' + esc(origemUrl()) : '') + '#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a><p class="muted" style="margin:0">Se não abrir, faça assim:</p>' : '') +
     '<ol class="pI">' + li('Toque em <b>Copiar o endereço</b>, aqui embaixo') + li('Abra o <b>' + nv + '</b> no seu celular') + li('Cole o endereço na barra do alto ou de baixo e abra') + '</ol><button type="button"' + (ehIOS ? ' class="pri"' : '') + ' data-i="copiar">Copiar o endereço</button><p class="muted" style="margin:0">Também dá para tocar em ••• e escolher “Abrir no navegador”.</p>';
 }
 function telaPronto(){ instTela = 'pronto'; tituloInst('Prontinho!'); $('#instCorpo').innerHTML = '<div style="display:flex;gap:16px;align-items:center"><img class="icoApp" src="icon-192.png" alt=""><p style="margin:0;font-size:17px">Procure este ícone na tela do seu celular e abra o Prezzino por ele. Pode levar alguns segundos para aparecer.</p></div><button type="button" class="pri" data-i="fim">Entendi</button>'; }
@@ -2497,7 +2694,7 @@ $('#shInst').addEventListener('click', async e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const x = b.dataset.i;
   if (x === 'sim') { if (dentroDe) simInst(); else exigirTermos(simInst); } else if (x === 'ja') pedirInstalar(); else if (x === 'nao') { marcarInst(String(Date.now())); fechar($('#shInst')); render(); exigirTermos(() => toast('Tudo bem. Para instalar depois, vá em Mais.')); }
   else if (x === 'ver') { marcarInst(String(Date.now())); fechar($('#shInst')); render(); } else if (x === 'fim') fechar($('#shInst'));
-  else if (x === 'copiar') { const u = location.origin + location.pathname + '?instalar=1'; try { await navigator.clipboard.writeText(u); b.textContent = 'Copiado! Agora abra o ' + (ehIOS ? 'Safari' : 'Chrome'); } catch (err) { prompt('Copie este endereço:', u); } }
+  else if (x === 'copiar') { const u = location.origin + location.pathname + '?instalar=1' + (origemUrl() ? '&o=' + origemUrl() : ''); try { await navigator.clipboard.writeText(u); b.textContent = 'Copiado! Agora abra o ' + (ehIOS ? 'Safari' : 'Chrome'); } catch (err) { prompt('Copie este endereço:', u); } }
   else if (x.includes(':')) telaInst(...x.split(':'));
 });
 // ===== termos: aceite guardado no aparelho, com versão e data; na conta, a equipe vê qual versão foi aceita =====
@@ -2519,7 +2716,7 @@ document.addEventListener('click', garantirTermos); document.addEventListener('k
 // pergunta uma vez, na primeira abertura no celular; ?instalar=1 (vindo de outro aplicativo) pergunta de novo
 function perguntarInst(){
   const pede = /[?&]instalar\b/.test(location.search); let ja = false; try { ja = !!localStorage.getItem('lc-pergI'); } catch (e) {}
-  if (ehStandalone() || !ehFoneTab || /github\.io$/.test(location.host) || location.search.includes('demo') && !pede || !pede && (ja || instFechado()) || document.querySelector('.sheet:not([hidden]),dialog[open]')) { garantirTermos(); return; }
+  if (ehStandalone() || !ehFoneTab || /github\.io$/.test(location.host) || location.search.includes('demo') && !pede || !pede && (ja || instFechado() || /[?&]parceiro\b/.test(location.search)) || document.querySelector('.sheet:not([hidden]),dialog[open]')) { garantirTermos(); return; }
   try { localStorage.setItem('lc-pergI', '1'); } catch (e) {} abrirInst(false);
 }
 setTimeout(perguntarInst, 900);
@@ -2570,8 +2767,9 @@ function pedirLogin(motivo){ const p = $('#loginMotivo'); p.textContent = motivo
 const msgAuth = c => ({'auth/invalid-email': 'E-mail inv\u00e1lido.', 'auth/missing-password': 'Digite a senha.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Este e-mail j\u00e1 tem conta. Toque em Entrar.', 'auth/popup-closed-by-user': 'Login cancelado.', 'auth/cancelled-popup-request': 'Login cancelado.', 'auth/popup-blocked': 'O navegador bloqueou a janela de login. Tente de novo.', 'auth/network-request-failed': 'Sem conex\u00e3o. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.', 'auth/unauthorized-domain': 'Este endere\u00e7o ainda n\u00e3o est\u00e1 autorizado no Firebase (veja o LEIAME).', 'auth/operation-not-allowed': 'Este tipo de login n\u00e3o est\u00e1 ativado no Firebase.'}[c] || 'N\u00e3o foi poss\u00edvel entrar (' + (c || 'erro') + ').');
 // leva a lista feita sem conta para a conta em que a pessoa entrou
 let listasAnon = [];
-const guardarAnon = u => { const a = u && u.isAnonymous; listasAnon = a ? S.listas.slice() : []; return a ? [...S.itens.values()] : []; };
-async function levarLista(itens){ if (auth.currentUser) for (const l of listasAnon.splice(0)) { try { await S.db.doc('data/users/' + auth.currentUser.uid + '/lists/listas/' + l.id).set({nome: l.nome, itens: l.itens, criado: l.criado, mudada: l.mudada}); } catch (e) {} } if (!itens.length || !auth.currentUser) return; const col = S.db.collection('data/users/' + auth.currentUser.uid); for (const it of itens) { try { await col.add({nome: it.nome, codigo: it.codigo || null, qtd: it.qtd || 1, marcado: !!it.marcado, criado: it.criado || Date.now()}); } catch (e) {} } }
+const guardarAnon = u => { const a = u && u.isAnonymous; listasAnon = a ? S.listas.slice() : []; cfgAnon = a && Object.keys(S.cfg).length ? Object.assign({}, S.cfg) : null; return a ? [...S.itens.values()] : []; };
+let cfgAnon = null;
+async function levarLista(itens){ if (auth.currentUser && cfgAnon) { const c = cfgAnon; cfgAnon = null; try { const x = S.db.doc('data/users/' + auth.currentUser.uid + '/lists/config/lista'), d = await x.get(); if (!d.exists) await x.set(c); } catch (e) {} } if (auth.currentUser) for (const l of listasAnon.splice(0)) { try { await S.db.doc('data/users/' + auth.currentUser.uid + '/lists/listas/' + l.id).set({nome: l.nome, itens: l.itens, criado: l.criado, mudada: l.mudada}); } catch (e) {} } if (!itens.length || !auth.currentUser) return; const col = S.db.collection('data/users/' + auth.currentUser.uid); for (const it of itens) { try { await col.add(Object.assign({nome: it.nome, codigo: it.codigo || null, qtd: it.qtd || 1, marcado: !!it.marcado, criado: it.criado || Date.now()}, it.preco > 0 ? {preco: it.preco} : {})); } catch (e) {} } }
 function aposEntrar(){ fechar($('#shLogin')); toast('Pronto! Voc\u00ea entrou.'); }
 const dadosEmail = () => { const e = $('#lgEmail').value.trim(), p = $('#lgSenha').value; if (!e) { toast('Digite seu e-mail.'); $('#lgEmail').focus(); return null; } if (p.length < 6) { toast('A senha precisa de pelo menos 6 caracteres.'); $('#lgSenha').focus(); return null; } return [e, p]; };
 $('#bGoogle').addEventListener('click', async () => {
